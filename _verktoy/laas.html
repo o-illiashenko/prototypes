@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Beskyttet prototype</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#1c2330; --muted:#5d6675; --line:#d5d9e0; --accent:#0a5ad4; --err:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --ink:#eef0f4; --muted:#a3abb8; --line:#363c47; --accent:#7fb0ff; --err:#ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px; background:var(--bg); color:var(--ink);
+         font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  form { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p { margin:0 0 20px; color:var(--muted); font-size:14px; }
+  label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+  input { width:100%; padding:10px 12px; font:inherit; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; }
+  input:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  button { margin-top:16px; width:100%; padding:10px 12px; font:inherit; font-weight:600; color:#fff; background:#0a5ad4; border:0; border-radius:8px; cursor:pointer; }
+  button[disabled] { opacity:.6; cursor:progress; }
+  #msg { min-height:20px; margin:10px 0 0; font-size:14px; color:var(--err); }
+</style>
+</head>
+<body>
+<form id="f" autocomplete="off">
+  <h1>Beskyttet prototype</h1>
+  <p>Skriv inn passordet du har fått for å åpne prototypen.</p>
+  <label for="pw">Passord</label>
+  <input id="pw" type="password" autocomplete="current-password" required autofocus>
+  <button id="go" type="submit">Åpne</button>
+  <div id="msg" role="alert"></div>
+</form>
+<script id="params" type="application/json">{{PARAMS}}</script>
+<script id="data" type="application/octet-stream">{{DATA}}</script>
+<script>
+(() => {
+  const P = JSON.parse(document.getElementById('params').textContent);
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const store = 'proto-key:' + location.pathname;
+  const msg = document.getElementById('msg'), go = document.getElementById('go');
+  const subtle = window.crypto && window.crypto.subtle;
+
+  async function decrypt(key) {
+    const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(P.iv) }, key, unb64(document.getElementById('data').textContent.trim()));
+    return new TextDecoder().decode(pt);
+  }
+  function render(html) { document.open(); document.write(html); document.close(); }
+  async function keyFromPassword(pw) {
+    const base = await subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(P.salt), iterations: P.iter },
+      base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  }
+
+  if (!subtle) { msg.textContent = 'Denne siden må åpnes over https.'; go.disabled = true; return; }
+
+  // Samme fane, samme økt: slipp å skrive passordet på nytt ved oppfrisking.
+  try {
+    const saved = sessionStorage.getItem(store);
+    if (saved) subtle.importKey('raw', unb64(saved), 'AES-GCM', false, ['decrypt']).then(decrypt).then(render)
+      .catch(() => { try { sessionStorage.removeItem(store); } catch (e) {} });
+  } catch (e) {}
+
+  document.getElementById('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    msg.textContent = ''; go.disabled = true; go.textContent = 'Åpner …';
+    try {
+      const key = await keyFromPassword(document.getElementById('pw').value);
+      const html = await decrypt(key);
+      try { sessionStorage.setItem(store, toB64(await subtle.exportKey('raw', key))); } catch (e) {}
+      render(html);
+    } catch (e) {
+      msg.textContent = 'Feil passord. Prøv igjen.';
+      go.disabled = false; go.textContent = 'Åpne';
+      document.getElementById('pw').select();
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prototyper</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#1c2330; --muted:#5d6675; --line:#d5d9e0; --accent:#0a5ad4; --err:#b3261e; --chip:#eef1f6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --ink:#eef0f4; --muted:#a3abb8; --line:#363c47; --accent:#7fb0ff; --err:#ff8a80; --chip:#2a303a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+         font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  [hidden] { display:none !important; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* Lås */
+  #gate { min-height:100vh; display:grid; place-items:center; padding:16px; }
+  #gate form { width:100%; max-width:380px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px; }
+  #gate h1 { font-size:20px; margin:0 0 20px; }
+  label.field { display:block; font-size:14px; font-weight:600; margin-bottom:6px; }
+  input[type=password], input[type=search] { width:100%; padding:10px 12px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  .check { display:flex; gap:8px; align-items:center; margin-top:14px; font-size:14px; color:var(--muted); }
+  .primary { margin-top:16px; width:100%; padding:10px 12px; font:inherit; font-weight:600; color:#fff; background:#0a5ad4; border:0; border-radius:8px; cursor:pointer; }
+  .primary[disabled] { opacity:.6; cursor:progress; }
+  #msg { min-height:20px; margin:10px 0 0; font-size:14px; color:var(--err); }
+
+  /* Liste */
+  main { max-width:820px; margin:0 auto; padding:40px 16px 64px; }
+  header { display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:20px; }
+  header h1 { font-size:28px; margin:0; letter-spacing:-.01em; }
+  header p { margin:2px 0 0; color:var(--muted); font-size:14px; }
+  .ghost { font:inherit; font-size:14px; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:8px; padding:6px 12px; cursor:pointer; white-space:nowrap; }
+  .ghost:hover { border-color:var(--muted); }
+  #q { margin-bottom:16px; }
+  ul { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  li { position:relative; display:flex; gap:16px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  li:hover { border-color:var(--accent); }
+  .body { flex:1; min-width:0; }
+  .name { font-size:17px; font-weight:600; color:var(--ink); text-decoration:none; }
+  .name::after { content:""; position:absolute; inset:0; border-radius:12px; }   /* hele kortet er klikkbart */
+  .desc { margin:2px 0 0; color:var(--muted); font-size:14px; overflow-wrap:anywhere; }
+  .meta { margin-top:8px; display:flex; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--muted); }
+  .chip { background:var(--chip); border-radius:999px; padding:2px 10px; }
+  li .ghost { position:relative; z-index:1; }
+  .empty { color:var(--muted); padding:24px 0; }
+  @media (max-width:560px) { li { flex-direction:column; align-items:stretch; } header { flex-direction:column; } }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form id="f">
+    <h1>Prototyper</h1>
+    <label class="field" for="pw">Passord</label>
+    <input id="pw" type="password" autocomplete="current-password" required autofocus>
+    <label class="check"><input id="keep" type="checkbox" checked> Husk meg på denne enheten</label>
+    <button id="go" class="primary" type="submit">Åpne</button>
+    <div id="msg" role="alert"></div>
+  </form>
+</div>
+
+<main id="app" hidden>
+  <header>
+    <div>
+      <h1>Prototyper</h1>
+      <p id="count"></p>
+    </div>
+    <button id="lock" class="ghost" type="button">Lås siden</button>
+  </header>
+  <input id="q" type="search" placeholder="Søk i navn og beskrivelse" aria-label="Søk i prototyper" hidden>
+  <ul id="list"></ul>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<script>
+(() => {
+  const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
+  const STORE = 'proto-startside-key';
+  const subtle = window.crypto && window.crypto.subtle;
+  const $ = (id) => document.getElementById(id);
+  const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  let items = [];
+
+  const loadData = () => fetch('data.json', { cache: 'no-store' }).then((r) => {
+    if (!r.ok) throw new Error('data'); return r.json();
+  });
+
+  async function privateFromPassword(data, pw) {
+    const base = await subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+    const k = await subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(data.kdf.salt), iterations: data.kdf.iter },
+      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return subtle.decrypt({ name: 'AES-GCM', iv: unb64(data.priv.iv) }, k, unb64(data.priv.ct));   // kaster ved feil passord
+  }
+
+  async function openItems(data, pkcs8) {
+    const priv = await subtle.importKey('pkcs8', pkcs8, CURVE, false, ['deriveBits']);
+    const out = [];
+    for (const it of data.items) {
+      try {
+        const eph = await subtle.importKey('raw', unb64(it.eph), CURVE, false, []);
+        const shared = await subtle.deriveBits({ name: 'ECDH', public: eph }, priv, 256);
+        const hk = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
+        const key = await subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('prototypes-entry-v1') },
+          hk, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(it.iv) }, key, unb64(it.ct));
+        out.push({ slug: it.slug, ...JSON.parse(new TextDecoder().decode(pt)) });
+      } catch (e) {
+        out.push({ slug: it.slug, name: it.slug, desc: 'Kunne ikke lese beskrivelsen.', added: '' });
+      }
+    }
+    return out.sort((a, b) => (b.added || '').localeCompare(a.added || '') || a.name.localeCompare(b.name, 'nb'));
+  }
+
+  const fmtDate = (iso) => {
+    const d = new Date(iso + 'T12:00:00');
+    return isNaN(d) ? '' : d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  function render() {
+    const q = $('q').value.trim().toLowerCase();
+    const shown = items.filter((it) => !q || (it.name + ' ' + it.desc + ' ' + it.slug).toLowerCase().includes(q));
+    const list = $('list'); list.textContent = '';
+    for (const it of shown) {
+      const url = new URL(it.slug + '/', location.href).href;
+      const li = document.createElement('li');
+      const body = document.createElement('div'); body.className = 'body';
+      const a = document.createElement('a'); a.className = 'name'; a.href = it.slug + '/'; a.textContent = it.name;
+      body.append(a);
+      if (it.desc) { const p = document.createElement('p'); p.className = 'desc'; p.textContent = it.desc; body.append(p); }
+      const meta = document.createElement('div'); meta.className = 'meta';
+      const chips = [it.locked ? '🔒 Passord' : 'Åpen', fmtDate(it.added), '/' + it.slug + '/'].filter(Boolean);
+      for (const c of chips) { const s = document.createElement('span'); s.className = 'chip'; s.textContent = c; meta.append(s); }
+      body.append(meta);
+      const copy = document.createElement('button'); copy.type = 'button'; copy.className = 'ghost'; copy.textContent = 'Kopier lenke';
+      copy.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); copy.textContent = 'Kopiert ✓'; }
+        catch (e) { prompt('Kopier lenken:', url); }
+        setTimeout(() => { copy.textContent = 'Kopier lenke'; }, 1600);
+      });
+      li.append(body, copy); list.append(li);
+    }
+    $('count').textContent = items.length === 1 ? '1 prototype' : items.length + ' prototyper';
+    $('q').hidden = items.length < 6;
+    $('empty').hidden = shown.length > 0;
+    $('empty').textContent = items.length ? 'Ingen treff.' : 'Ingen prototyper ennå.';
+  }
+
+  async function enter(data, pkcs8) {
+    items = await openItems(data, pkcs8);
+    $('gate').hidden = true; $('app').hidden = false;
+    render();
+  }
+
+  $('q').addEventListener('input', render);
+  $('lock').addEventListener('click', () => {
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    location.reload();
+  });
+
+  if (!subtle) { $('msg').textContent = 'Denne siden må åpnes over https.'; $('go').disabled = true; return; }
+
+  // Husket på denne enheten: gå rett inn.
+  (async () => {
+    let saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) {}
+    if (!saved) return;
+    try { await enter(await loadData(), unb64(saved)); }
+    catch (e) { try { localStorage.removeItem(STORE); } catch (e2) {} }
+  })();
+
+  $('f').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const go = $('go'), msg = $('msg');
+    msg.textContent = ''; go.disabled = true; go.textContent = 'Åpner …';
+    let data;
+    try { data = await loadData(); }
+    catch (e) { msg.textContent = 'Fant ikke listen (data.json). Prøv igjen om litt.'; go.disabled = false; go.textContent = 'Åpne'; return; }
+    try {
+      const pkcs8 = await privateFromPassword(data, $('pw').value);
+      if ($('keep').checked) { try { localStorage.setItem(STORE, toB64(pkcs8)); } catch (e) {} }
+      await enter(data, pkcs8);
+    } catch (e) {
+      msg.textContent = 'Feil passord. Prøv igjen.';
+      $('pw').select();
+    }
+    go.disabled = false; go.textContent = 'Åpne';
+  });
+})();
+</script>
+</body>
+</html>

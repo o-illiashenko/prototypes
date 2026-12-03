@@ -1,0 +1,20 @@
+{
+ "v": 1,
+ "kdf": {
+  "iter": 600000,
+  "salt": "f6cZhGjjezn1CR19wRd3gA=="
+ },
+ "priv": {
+  "iv": "uzwEH+yB+XgYoHpG",
+  "ct": "jaOzBnOONDpAudUSeTtGrmP/pSbt9H8L1lcl7uIYyDygIrKck3CCBXKtfnWXThb6y8st0NOgFGg4H24IZVlE1J/cnRBe1P5tNMRGUMM2XJ90mKi1/+8Z8BALq29Q7bn0sLWpsrdsPMc5MC9UkC4yRQot3EwiSmHk08FDYsWen3x9CmJLzaCAFXPecBqxONKusbFV/8FmK7PZhw=="
+ },
+ "pub": "BB5cdQNzilLqhVxroYJ+DMVN2a5EH2GtTL1J7yXnh0Gnavhw+nLdgs73o+CUQplevacLxDxjPJo8IYXbloLw+hA=",
+ "items": [
+  {
+   "slug": "leverandorfaktura",
+   "eph": "BKPKLYtwiVf7dWzG5UkZJlUbzsBoZ8/ancHQrvLbSJ218aPMIFrpkRF8wikuBO7ivbVSiaWflhr+CEd+T7h+Cn8=",
+   "iv": "IUDb53eduRqZ0VQl",
+   "ct": "qSj8D/cRsOGQlQnFcYy1J1xAr/2cJCih1+Hy2cr1OYfJPwCzYa5Hw8eFZQa1mQ/tgwJjdVgfDGveHz6J2GqPiQGMQFQGD/ZsteWg2Dx4Y68jGE0s+IlyIG9f0wVwD/zI5grnBvkQLri9MT/TMVVedQ+HP/l4re2qwVx0u4sOpcVbGJGg5YROrlUd7eOsL+RkPNrDqbS+B6xqLTSCWsr3MPlD9g=="
+  }
+ ]
+}
