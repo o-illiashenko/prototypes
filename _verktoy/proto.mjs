@@ -149,6 +149,7 @@ const commands = {
       name: a.name, desc: a.desc || '', locked: Boolean(a.password),
       added: a.date || new Date().toISOString().slice(0, 10),
     };
+    if (a.password) entry.pw = a.password;   // vises på startsiden (bare lesbart med startside-passordet)
     const sealed = { slug: a.slug, ...(await seal(unb64(data.pub), entry)) };
     const i = data.items.findIndex((it) => it.slug === a.slug);
     if (i >= 0) data.items[i] = sealed; else data.items.push(sealed);
