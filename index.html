@@ -13,6 +13,7 @@
     --surface-background:#f7f8fc; --surface-default:#ffffff;
     --border-muted:#d5d7db; --border-hover:#9db3fd; --border-error:#ec5e6a;
     --action-primary-rest:#0a41fa; --action-primary-hover:#0834c7;
+    --action-secondary-rest:#e6ebff; --action-secondary-hover:#ced9fe;
     --surface-success-rest:#f4fbf4; --surface-success-active:#33ac2e;
     --surface-warning-rest:#fffcf5; --surface-warning-active:#f7c137;
     --surface-error-active:#e83645;
@@ -29,36 +30,49 @@
   .header-title { font: 500 26px/1.2 "Rubik", sans-serif; color: var(--text-primary); margin-bottom: var(--space-12); }
   .header-desc { font: 14px/1.6 "Rubik", sans-serif; color: var(--text-muted); }
 
+  /* Skjema */
+  label.field { display: block; font: 500 13px/1.3 "Rubik", sans-serif; margin-bottom: var(--space-8); }
+  .input { width: 100%; padding: var(--space-8) var(--space-12); font: 14px/1.5 "Rubik", sans-serif; color: inherit; background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); }
+  .input:hover { border-color: var(--border-hover); }
+  .check { display: flex; gap: var(--space-8); align-items: center; margin-top: var(--space-16); font-size: 13px; color: var(--text-muted); }
+  .primary, .secondary { padding: var(--space-8) var(--space-16); font: 500 14px/1.5 "Rubik", sans-serif; border: 0; border-radius: var(--radius-default); cursor: pointer; transition: background 0.15s; }
+  .primary { color: var(--text-on-action); background: var(--action-primary-rest); }
+  .primary:hover { background: var(--action-primary-hover); }
+  .secondary { color: var(--text-action); background: var(--action-secondary-rest); }
+  .secondary:hover { background: var(--action-secondary-hover); }
+  .primary[disabled], .secondary[disabled] { opacity: .6; cursor: progress; }
+  .msg { min-height: 20px; margin-top: var(--space-12); font-size: 13px; color: var(--surface-error-active); }
+  .text-btn { font: 13px/1.2 "Rubik", sans-serif; color: var(--text-action); background: none; border: 0; padding: var(--space-4) 0; cursor: pointer; white-space: nowrap; }
+  .text-btn:hover { text-decoration: underline; }
+  .text-btn[disabled] { opacity: .5; cursor: progress; }
+
   /* Lås */
   #gate { min-height: 100vh; display: grid; place-items: center; padding: var(--space-16); }
   #gate form { width: 100%; max-width: 380px; background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); padding: var(--space-32); }
   #gate .header-title { margin-bottom: var(--space-24); }
-  label.field { display: block; font: 500 13px/1.3 "Rubik", sans-serif; margin-bottom: var(--space-8); }
-  input[type=password], input[type=search] { width: 100%; padding: var(--space-8) var(--space-12); font: 14px/1.5 "Rubik", sans-serif; color: inherit; background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); }
-  input[type=password]:hover, input[type=search]:hover { border-color: var(--border-hover); }
-  .check { display: flex; gap: var(--space-8); align-items: center; margin-top: var(--space-16); font-size: 13px; color: var(--text-muted); }
-  .primary { margin-top: var(--space-20); width: 100%; padding: var(--space-8) var(--space-16); font: 500 14px/1.5 "Rubik", sans-serif; color: var(--text-on-action); background: var(--action-primary-rest); border: 0; border-radius: var(--radius-default); cursor: pointer; transition: background 0.15s; }
-  .primary:hover { background: var(--action-primary-hover); }
-  .primary[disabled] { opacity: .6; cursor: progress; }
-  #msg { min-height: 20px; margin-top: var(--space-12); font-size: 13px; color: var(--surface-error-active); }
+  #gate .primary { margin-top: var(--space-20); width: 100%; }
 
   /* Liste */
   #app { padding: var(--space-64) var(--space-32); }
   .page { width: 100%; max-width: 720px; margin: 0 auto; }
   .header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-40); }
-  .text-btn { font: 13px/1 "Rubik", sans-serif; color: var(--text-action); background: none; border: 0; padding: var(--space-4) 0; cursor: pointer; white-space: nowrap; }
-  .text-btn:hover { text-decoration: underline; }
+  .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-4); }
   #q { margin-bottom: var(--space-16); }
 
   /* Prototype-kort */
   .proto-card { position: relative; display: flex; align-items: center; gap: var(--space-16); background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); margin-bottom: var(--space-16); padding: var(--space-20) var(--space-24); transition: border-color 0.15s, box-shadow 0.15s; }
   .proto-card:hover { border-color: var(--border-hover); box-shadow: 0 2px 10px rgba(10, 65, 250, 0.07); }
-  .proto-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); flex: 1; min-width: 0; }
+  .proto-card-main { flex: 1; min-width: 0; }
+  .proto-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
   .proto-card-title { display: block; font: 500 16px/1.3 "Rubik", sans-serif; color: var(--text-primary); text-decoration: none; margin-bottom: var(--space-4); }
   .proto-card-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-default); }   /* hele kortet er klikkbart */
   .proto-card-desc { font: 13px/1.5 "Rubik", sans-serif; color: var(--text-muted); overflow-wrap: anywhere; }
   .proto-card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); flex-shrink: 0; }
-  .proto-card-meta .text-btn { position: relative; z-index: 1; font-size: 12px; padding: 0; }
+  .proto-card-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-16); margin-top: var(--space-12); }
+  .pw { display: inline-flex; align-items: center; gap: var(--space-8); margin-right: auto; font-size: 13px; color: var(--text-muted); }
+  .pw code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-primary); background: var(--surface-background); border: 1px solid var(--border-muted); border-radius: 4px; padding: 1px var(--space-8); }
+  .icon-btn { display: inline-flex; background: none; border: 0; padding: 2px; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
+  .icon-btn:hover { color: var(--text-action); }
   .status-badge { display: inline-flex; align-items: center; gap: var(--space-4); font: 12px/1 "Rubik", sans-serif; padding: var(--space-4) var(--space-8); border-radius: var(--radius-full); white-space: nowrap; }
   .status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .status-badge--active { background: var(--surface-success-rest); color: var(--text-primary); }
@@ -69,6 +83,17 @@
   .proto-card-arrow { color: var(--border-muted); flex-shrink: 0; transition: color 0.15s; }
   .proto-card:hover .proto-card-arrow { color: var(--text-action); }
   .empty { color: var(--text-muted); padding: var(--space-24) 0; }
+
+  /* Dialog og melding */
+  dialog { margin: auto; width: calc(100% - 32px); max-width: 440px; border: 1px solid var(--border-muted); border-radius: var(--radius-default); padding: var(--space-32); color: var(--text-primary); background: var(--surface-default); }
+  dialog::backdrop { background: rgba(46, 56, 77, 0.45); }
+  dialog h2 { font: 500 18px/1.3 "Rubik", sans-serif; margin-bottom: var(--space-8); }
+  dialog p, dialog ol { font-size: 13px; color: var(--text-muted); margin-bottom: var(--space-16); }
+  dialog ol { padding-left: var(--space-20); }
+  dialog li { margin-bottom: var(--space-4); }
+  dialog a { color: var(--text-action); }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: var(--space-8); margin-top: var(--space-8); }
+  #toast { position: fixed; left: 50%; bottom: var(--space-24); transform: translateX(-50%); max-width: calc(100% - 32px); background: var(--text-primary); color: #fff; font-size: 13px; padding: var(--space-12) var(--space-16); border-radius: var(--radius-default); box-shadow: 0 4px 16px rgba(46, 56, 77, 0.25); z-index: 10; }
 
   @media (max-width: 600px) {
     #app { padding: var(--space-32) var(--space-16); }
@@ -84,10 +109,10 @@
     <div class="header-eyebrow">Tripletex</div>
     <h1 class="header-title">Prototyper</h1>
     <label class="field" for="pw">Passord</label>
-    <input id="pw" type="password" autocomplete="current-password" required autofocus>
+    <input id="pw" class="input" type="password" autocomplete="current-password" required autofocus>
     <label class="check"><input id="keep" type="checkbox" checked> Husk meg på denne enheten</label>
     <button id="go" class="primary" type="submit">Åpne</button>
-    <div id="msg" role="alert"></div>
+    <div id="msg" class="msg" role="alert"></div>
   </form>
 </div>
 
@@ -99,60 +124,207 @@
         <h1 class="header-title">Prototyper</h1>
         <p class="header-desc">Oversikt over HTML/CSS-prototyper. Klikk på en side for å åpne den.</p>
       </div>
-      <button id="lock" class="text-btn" type="button">Lås siden</button>
+      <div class="header-actions">
+        <button id="lock" class="text-btn" type="button">Lås siden</button>
+        <button id="ghBtn" class="text-btn" type="button"></button>
+      </div>
     </div>
-    <input id="q" type="search" placeholder="Søk i navn og beskrivelse" aria-label="Søk i prototyper" hidden>
+    <input id="q" class="input" type="search" placeholder="Søk i navn og beskrivelse" aria-label="Søk i prototyper" hidden>
     <div id="list"></div>
     <p id="empty" class="empty" hidden></p>
   </div>
 </main>
 
+<dialog id="dlgPw">
+  <form id="fPw">
+    <h2 id="pwTitle"></h2>
+    <p id="pwDesc"></p>
+    <label class="field" for="newPw">Passord</label>
+    <input id="newPw" class="input" type="text" autocomplete="off" spellcheck="false" required minlength="4">
+    <button id="suggest" class="text-btn" type="button">Foreslå passord</button>
+    <div id="pwMsg" class="msg" role="alert"></div>
+    <div class="dlg-actions">
+      <button class="secondary" type="button" data-close>Avbryt</button>
+      <button id="pwSave" class="primary" type="submit">Lagre</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgTok">
+  <form id="fTok">
+    <h2>Koble til GitHub</h2>
+    <p>For å sette eller endre passord må startsiden få lagre i GitHub-repoet ditt. Det gjør du én gang per enhet med en tilgangsnøkkel:</p>
+    <ol>
+      <li>Åpne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens → Generate new token</a>.</li>
+      <li>Under «Repository access»: velg «Only select repositories» og <strong id="repoName"></strong>.</li>
+      <li>Under «Permissions» → «Contents»: velg «Read and write».</li>
+      <li>Lag nøkkelen og lim den inn her.</li>
+    </ol>
+    <label class="field" for="tok">Tilgangsnøkkel</label>
+    <input id="tok" class="input" type="password" autocomplete="off" spellcheck="false" required>
+    <div id="tokMsg" class="msg" role="alert"></div>
+    <div class="dlg-actions">
+      <button id="tokRemove" class="text-btn" type="button" hidden>Koble fra</button>
+      <button class="secondary" type="button" data-close>Avbryt</button>
+      <button id="tokSave" class="primary" type="submit">Koble til</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
 <script>
 (() => {
   const CURVE = { name: 'ECDH', namedCurve: 'P-256' };
+  const INFO = 'prototypes-entry-v1';
+  const ITER = 600000;
   const STORE = 'proto-startside-key';
+  const TOKEN = 'proto-github-token';
+  const REPO = (location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'o-illiashenko') + '/prototypes';
+  const API = 'https://api.github.com/repos/' + REPO;
+  const DOTS = '••••••••';
   const ARROW = '<svg class="proto-card-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const LOCK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const EYE = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>';
   const subtle = window.crypto && window.crypto.subtle;
+  const enc = new TextEncoder(), dec = new TextDecoder();
   const $ = (id) => document.getElementById(id);
   const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const toB64 = (buf) => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const getToken = () => { try { return localStorage.getItem(TOKEN); } catch (e) { return null; } };
   let items = [];
+  let busy = false;
 
-  const loadData = () => fetch('data.json', { cache: 'no-store' }).then((r) => {
-    if (!r.ok) throw new Error('data'); return r.json();
-  });
-
+  /* ---------- Kryptering ---------- */
+  async function passwordKey(pw, salt, iter, usages) {
+    const base = await subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, usages);
+  }
+  async function entryKey(privateKey, publicKey, usages) {
+    const shared = await subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, 256);
+    const hk = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
+    return subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: enc.encode(INFO) }, hk, { name: 'AES-GCM', length: 256 }, false, usages);
+  }
   async function privateFromPassword(data, pw) {
-    const base = await subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-    const k = await subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(data.kdf.salt), iterations: data.kdf.iter },
-      base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const k = await passwordKey(pw, unb64(data.kdf.salt), data.kdf.iter, ['decrypt']);
     return subtle.decrypt({ name: 'AES-GCM', iv: unb64(data.priv.iv) }, k, unb64(data.priv.ct));   // kaster ved feil passord
   }
-
   async function openItems(data, pkcs8) {
     const priv = await subtle.importKey('pkcs8', pkcs8, CURVE, false, ['deriveBits']);
     const out = [];
     for (const it of data.items) {
       try {
         const eph = await subtle.importKey('raw', unb64(it.eph), CURVE, false, []);
-        const shared = await subtle.deriveBits({ name: 'ECDH', public: eph }, priv, 256);
-        const hk = await subtle.importKey('raw', shared, 'HKDF', false, ['deriveKey']);
-        const key = await subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(0), info: new TextEncoder().encode('prototypes-entry-v1') },
-          hk, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const key = await entryKey(priv, eph, ['decrypt']);
         const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(it.iv) }, key, unb64(it.ct));
-        out.push({ slug: it.slug, ...JSON.parse(new TextDecoder().decode(pt)) });
+        out.push({ slug: it.slug, ...JSON.parse(dec.decode(pt)) });
       } catch (e) {
-        out.push({ slug: it.slug, name: it.slug, desc: 'Kunne ikke lese beskrivelsen.', added: '' });
+        out.push({ slug: it.slug, name: it.slug, desc: 'Kunne ikke lese beskrivelsen.', added: '', unreadable: true });
       }
     }
     return out.sort((a, b) => (b.added || '').localeCompare(a.added || '') || a.name.localeCompare(b.name, 'nb'));
   }
+  // Krypterer én oppføring til startsidens offentlige nøkkel.
+  async function seal(pubRaw, obj) {
+    const pub = await subtle.importKey('raw', pubRaw, CURVE, false, []);
+    const eph = await subtle.generateKey(CURVE, true, ['deriveBits']);
+    const key = await entryKey(eph.privateKey, pub, ['encrypt']);
+    const iv = rand(12);
+    const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+    return { eph: toB64(await subtle.exportKey('raw', eph.publicKey)), iv: toB64(iv), ct: toB64(ct) };
+  }
+  // Passordside for én prototype: samme format som _verktoy/proto.mjs lager.
+  const PARAMS_RE = /<script id="params" type="application\/json">([^<]*)<\/script>/;
+  const DATA_RE = /<script id="data" type="application\/octet-stream">([^<]*)<\/script>/;
+  const isLockedPage = (html) => PARAMS_RE.test(html) && DATA_RE.test(html);
+  async function lockHtml(html, pw) {
+    const r = await fetch('_verktoy/laas.html', { cache: 'no-store' });
+    if (!r.ok) throw new Error('mal');
+    const tpl = await r.text();
+    const salt = rand(16), iv = rand(12);
+    const k = await passwordKey(pw, salt, ITER, ['encrypt']);
+    const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, k, enc.encode(html));
+    return tpl.replace('{{PARAMS}}', () => JSON.stringify({ salt: toB64(salt), iv: toB64(iv), iter: ITER })).replace('{{DATA}}', () => toB64(ct));
+  }
+  async function unlockHtml(page, pw) {
+    const P = JSON.parse(page.match(PARAMS_RE)[1]);
+    const k = await passwordKey(pw, unb64(P.salt), P.iter, ['decrypt']);
+    return dec.decode(await subtle.decrypt({ name: 'AES-GCM', iv: unb64(P.iv) }, k, unb64(page.match(DATA_RE)[1].trim())));
+  }
 
+  /* ---------- GitHub ---------- */
+  async function gh(path, opts) {
+    opts = opts || {};
+    const headers = { Authorization: 'Bearer ' + (opts.token || getToken()), Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const r = await fetch(API + path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined, cache: 'no-store' });
+    if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+    return opts.raw ? r.text() : r.json();
+  }
+  const redirectStub = (slug) => '<!doctype html>\n<html lang="nb">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=' + slug + '/">\n<title>Sender deg videre …</title>\n</head>\n<body>\n<p><a href="' + slug + '/">Åpne prototypen</a></p>\n</body>\n</html>\n';
+
+  // Setter, endrer (newPw = tekst) eller fjerner (newPw = null) passordet på én prototype, i én commit.
+  async function publish(it, newPw) {
+    const head = (await gh('/git/ref/heads/main')).object.sha;
+    const baseTree = (await gh('/git/commits/' + head)).tree.sha;
+    const data = JSON.parse(await gh('/contents/data.json?ref=' + head, { raw: true }));
+    const i = data.items.findIndex((x) => x.slug === it.slug);
+    if (i < 0) throw new Error('mangler');
+    const path = it.slug + '/index.html';
+    let html = await gh('/contents/' + path + '?ref=' + head, { raw: true });
+    const files = [];
+    // Eldre prototype som ligger som én fil i roten: flytt innholdet inn i mappen, og la den gamle adressen sende videre.
+    const stub = html.length < 2000 && html.match(/http-equiv="refresh"[^>]*url=\.\.\/([\w.-]+\.html)/i);
+    if (stub) {
+      html = await gh('/contents/' + stub[1] + '?ref=' + head, { raw: true });
+      files.push({ path: stub[1], content: redirectStub(it.slug) });
+    } else if (isLockedPage(html)) {
+      if (!it.pw) throw new Error('ukjent');
+      html = await unlockHtml(html, it.pw);
+    }
+    files.push({ path, content: newPw ? await lockHtml(html, newPw) : html });
+    const entry = { name: it.name, desc: it.desc || '', locked: Boolean(newPw), added: it.added || '' };
+    if (newPw) entry.pw = newPw;
+    data.items[i] = { slug: it.slug, ...(await seal(unb64(data.pub), entry)) };
+    files.push({ path: 'data.json', content: JSON.stringify(data, null, 1) + '\n' });
+    const tree = [];
+    for (const f of files) {
+      const blob = await gh('/git/blobs', { method: 'POST', body: { content: f.content, encoding: 'utf-8' } });
+      tree.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+    }
+    const t = await gh('/git/trees', { method: 'POST', body: { base_tree: baseTree, tree } });
+    const msg = (newPw ? (it.locked ? 'Endre passord på ' : 'Sett passord på ') : 'Fjern passord fra ') + it.slug;
+    const c = await gh('/git/commits', { method: 'POST', body: { message: msg, tree: t.sha, parents: [head] } });
+    await gh('/git/refs/heads/main', { method: 'PATCH', body: { sha: c.sha } });
+    delete it.pw; Object.assign(it, entry);
+  }
+  function explain(e) {
+    if (e.status === 401 || e.status === 403 || e.status === 404) return 'GitHub godtok ikke tilgangsnøkkelen. Sjekk at den gjelder ' + REPO + ' med «Contents: Read and write».';
+    if (e.status === 409 || e.status === 422) return 'Noe ble endret i repoet samtidig. Prøv igjen.';
+    if (e.message === 'ukjent') return 'Passordet på denne prototypen er ikke lagret på startsiden, så den kan ikke endres herfra.';
+    return 'Det gikk ikke å lagre. Prøv igjen.';
+  }
+
+  /* ---------- Visning ---------- */
+  let toastTimer;
+  function toast(text, stay) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = text; $('toast').hidden = false;
+    if (!stay) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
+  }
+  async function copyText(text, btn) {
+    const label = btn.textContent;
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'Kopiert ✓'; }
+    catch (e) { prompt('Kopier:', text); }
+    setTimeout(() => { btn.textContent = label; }, 1600);
+  }
   const fmtDate = (iso) => {
     const d = new Date(iso + 'T12:00:00');
     return isNaN(d) ? '' : d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
   };
+  const textBtn = (label, onClick) => { const b = el('button', 'text-btn', label); b.type = 'button'; b.disabled = busy; b.addEventListener('click', () => onClick(b)); return b; };
 
   function render() {
     const q = $('q').value.trim().toLowerCase();
@@ -161,6 +333,7 @@
     for (const it of shown) {
       const url = new URL(it.slug + '/', location.href).href;
       const card = el('div', 'proto-card');
+      const main = el('div', 'proto-card-main');
       const head = el('div', 'proto-card-header');
       const text = el('div');
       const a = el('a', 'proto-card-title', it.name); a.href = it.slug + '/'; a.target = '_blank'; a.rel = 'noopener';
@@ -170,23 +343,112 @@
       meta.append(el('span', 'status-badge ' + (it.locked ? 'status-badge--wip' : 'status-badge--active'), it.locked ? 'Passord' : 'Åpen'));
       const date = fmtDate(it.added);
       if (date) meta.append(el('span', 'proto-date', 'Opprettet ' + date));
-      const copy = el('button', 'text-btn', 'Kopier lenke'); copy.type = 'button';
-      copy.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(url); copy.textContent = 'Kopiert ✓'; }
-        catch (e) { prompt('Kopier lenken:', url); }
-        setTimeout(() => { copy.textContent = 'Kopier lenke'; }, 1600);
-      });
-      meta.append(copy);
       head.append(text, meta);
-      card.append(head);
+
+      const actions = el('div', 'proto-card-actions');
+      if (it.locked && it.pw) {
+        const pw = el('span', 'pw'); pw.insertAdjacentHTML('beforeend', LOCK);
+        const code = el('code', null, DOTS);
+        const eye = el('button', 'icon-btn'); eye.type = 'button'; eye.innerHTML = EYE; eye.setAttribute('aria-label', 'Vis passord'); eye.title = 'Vis passord';
+        eye.addEventListener('click', () => {
+          const show = code.textContent === DOTS;
+          code.textContent = show ? it.pw : DOTS;
+          eye.setAttribute('aria-label', show ? 'Skjul passord' : 'Vis passord'); eye.title = show ? 'Skjul passord' : 'Vis passord';
+        });
+        pw.append(code, eye);
+        actions.append(pw, textBtn('Kopier passord', (b) => copyText(it.pw, b)), textBtn('Endre', () => askPassword(it)), textBtn('Fjern', () => removePassword(it)));
+      } else if (it.locked) {
+        const pw = el('span', 'pw'); pw.insertAdjacentHTML('beforeend', LOCK); pw.append('Passordet er ikke lagret her');
+        actions.append(pw);
+      }
+      actions.append(textBtn('Kopier lenke', (b) => copyText(url, b)));
+      if (!it.locked && !it.unreadable) actions.append(textBtn('Sett passord', () => askPassword(it)));
+
+      main.append(head, actions);
+      card.append(main);
       card.insertAdjacentHTML('beforeend', ARROW);
       list.append(card);
     }
     $('q').hidden = items.length < 6;
     $('empty').hidden = shown.length > 0;
     $('empty').textContent = items.length ? 'Ingen treff.' : 'Ingen prototyper ennå.';
+    $('ghBtn').textContent = getToken() ? 'GitHub tilkoblet ✓' : 'Koble til GitHub';
   }
 
+  /* ---------- Passord på én prototype ---------- */
+  let current = null, afterToken = null;
+  function suggestPassword() {
+    const words = ['fjord', 'lampe', 'skog', 'kopp', 'vindu', 'stein', 'havn', 'sykkel', 'tavle', 'penn', 'bro', 'elv', 'hytte', 'fyr', 'ski', 'bok', 'mose', 'lyng', 'vik', 'tind', 'brygge'];
+    const pick = (n) => rand(1)[0] % n;
+    return words[pick(words.length)] + '-' + words[pick(words.length)] + '-' + String(100 + pick(256) * 3);
+  }
+  function askPassword(it) {
+    if (!getToken()) { openToken(() => askPassword(it)); return; }
+    current = it;
+    $('pwTitle').textContent = it.locked ? 'Endre passord' : 'Sett passord';
+    $('pwDesc').textContent = '«' + it.name + '» blir kryptert. Alle som skal åpne prototypen, må ha dette passordet.';
+    $('newPw').value = it.locked ? it.pw : '';
+    $('pwMsg').textContent = '';
+    $('dlgPw').showModal(); $('newPw').select();
+  }
+  async function run(it, newPw, onError) {
+    busy = true; render();
+    toast(newPw ? 'Krypterer og lagrer …' : 'Fjerner passordet …', true);
+    try {
+      await publish(it, newPw);
+      toast(newPw ? 'Passordet er lagret. Prototypen er låst om ca. ett minutt.' : 'Passordet er fjernet. Prototypen er åpen om ca. ett minutt.');
+      return true;
+    } catch (e) {
+      $('toast').hidden = true; onError(explain(e));
+      return false;
+    } finally { busy = false; render(); }
+  }
+  $('suggest').addEventListener('click', () => { $('newPw').value = suggestPassword(); $('newPw').select(); });
+  $('fPw').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const save = $('pwSave'); save.disabled = true; save.textContent = 'Lagrer …'; $('pwMsg').textContent = '';
+    const ok = await run(current, $('newPw').value.trim(), (m) => { $('pwMsg').textContent = m; });
+    save.disabled = false; save.textContent = 'Lagre';
+    if (ok) $('dlgPw').close();
+  });
+  async function removePassword(it) {
+    if (!getToken()) { openToken(() => removePassword(it)); return; }
+    if (!confirm('Fjerne passordet fra «' + it.name + '»? Da kan alle som har lenken, åpne prototypen.')) return;
+    await run(it, null, (m) => toast(m));
+  }
+
+  /* ---------- Kobling til GitHub ---------- */
+  function openToken(then) {
+    afterToken = then || null;
+    $('repoName').textContent = REPO.split('/')[1];
+    $('tok').value = ''; $('tokMsg').textContent = '';
+    $('tokRemove').hidden = !getToken();
+    $('dlgTok').showModal();
+  }
+  $('ghBtn').addEventListener('click', () => openToken());
+  $('tokRemove').addEventListener('click', () => { try { localStorage.removeItem(TOKEN); } catch (e) {} $('dlgTok').close(); render(); });
+  $('fTok').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const save = $('tokSave'), token = $('tok').value.trim();
+    save.disabled = true; $('tokMsg').textContent = '';
+    try {
+      await gh('/git/ref/heads/main', { token });
+      try { localStorage.setItem(TOKEN, token); } catch (e) {}
+      $('dlgTok').close(); render();
+      const then = afterToken; afterToken = null; if (then) then();
+    } catch (e) { $('tokMsg').textContent = explain(e); }
+    save.disabled = false;
+  });
+  for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
+
+  /* ---------- Start ---------- */
+  // Med GitHub-kobling hentes listen direkte fra repoet, så den er oppdatert rett etter en endring.
+  async function loadData() {
+    if (getToken()) { try { return JSON.parse(await gh('/contents/data.json', { raw: true })); } catch (e) {} }
+    const r = await fetch('data.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('data');
+    return r.json();
+  }
   async function enter(data, pkcs8) {
     items = await openItems(data, pkcs8);
     $('gate').hidden = true; $('app').hidden = false;
