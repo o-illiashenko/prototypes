@@ -11,7 +11,7 @@
   :root {
     --text-primary:#2e384d; --text-muted:#6b7280; --text-action:#0a41fa; --text-on-action:#ffffff;
     --surface-background:#f7f8fc; --surface-default:#ffffff;
-    --border-muted:#d5d7db; --border-hover:#9db3fd; --border-error:#ec5e6a;
+    --border-muted:#d5d7db; --border-subtle:#eceef2; --border-hover:#9db3fd; --border-error:#ec5e6a;
     --action-primary-rest:#0a41fa; --action-primary-hover:#0834c7;
     --action-secondary-rest:#e6ebff; --action-secondary-hover:#ced9fe;
     --surface-success-rest:#f4fbf4; --surface-success-active:#33ac2e;
@@ -56,32 +56,41 @@
   #app { padding: var(--space-64) var(--space-32); }
   .page { width: 100%; max-width: 720px; margin: 0 auto; }
   .header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-40); }
-  .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-4); }
+  .header-actions { display: flex; align-items: center; gap: var(--space-16); flex-shrink: 0; }
+  button.status-badge { border: 0; cursor: pointer; }
+  button.status-badge--planned { border: 1px solid var(--border-muted); }
+  button.status-badge:hover { box-shadow: 0 0 0 1px var(--border-hover); }
   #q { margin-bottom: var(--space-16); }
 
-  /* Prototype-kort */
-  .proto-card { position: relative; display: flex; align-items: center; gap: var(--space-16); background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); margin-bottom: var(--space-16); padding: var(--space-20) var(--space-24); transition: border-color 0.15s, box-shadow 0.15s; }
+  /* Prototype-kort: øverst hva prototypen er, nederst tilgang (venstre) og lenke (høyre) */
+  .proto-card { position: relative; background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); margin-bottom: var(--space-16); padding: var(--space-20) var(--space-24) var(--space-16); transition: border-color 0.15s, box-shadow 0.15s; }
   .proto-card:hover { border-color: var(--border-hover); box-shadow: 0 2px 10px rgba(10, 65, 250, 0.07); }
-  .proto-card-main { flex: 1; min-width: 0; }
-  .proto-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
+  .proto-card-header { display: flex; align-items: flex-start; gap: var(--space-16); }
+  .proto-card-text { flex: 1; min-width: 0; }
   .proto-card-title { display: block; font: 500 16px/1.3 "Rubik", sans-serif; color: var(--text-primary); text-decoration: none; margin-bottom: var(--space-4); }
   .proto-card-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-default); }   /* hele kortet er klikkbart */
   .proto-card-desc { font: 13px/1.5 "Rubik", sans-serif; color: var(--text-muted); overflow-wrap: anywhere; }
-  .proto-card-meta { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); flex-shrink: 0; }
-  .proto-card-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-16); margin-top: var(--space-12); }
-  .pw { display: inline-flex; align-items: center; gap: var(--space-8); margin-right: auto; font-size: 13px; color: var(--text-muted); }
-  .pw code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-primary); background: var(--surface-background); border: 1px solid var(--border-muted); border-radius: 4px; padding: 1px var(--space-8); }
-  .icon-btn { display: inline-flex; background: none; border: 0; padding: 2px; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
-  .icon-btn:hover { color: var(--text-action); }
+  .proto-date { font: 12px/1.6 "Rubik", sans-serif; color: var(--text-muted); white-space: nowrap; }
+  .proto-card-arrow { color: var(--border-muted); flex-shrink: 0; margin-top: 3px; transition: color 0.15s; }
+  .proto-card:hover .proto-card-arrow { color: var(--text-action); }
+  .proto-card-footer { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-12) var(--space-16); margin-top: var(--space-16); padding-top: var(--space-12); border-top: 1px solid var(--border-subtle); }
+  .access { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+  .access-note { font-size: 13px; color: var(--text-muted); }
+  .pw-field { display: inline-flex; align-items: center; gap: 2px; height: 30px; padding: 0 var(--space-4) 0 var(--space-8); color: var(--text-muted); background: var(--surface-background); border: 1px solid var(--border-muted); border-radius: 6px; }
+  .pw-field code { font: 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-primary); margin: 0 var(--space-4) 0 var(--space-8); }
+  .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; background: none; border: 0; color: var(--text-muted); cursor: pointer; border-radius: 4px; }
+  .icon-btn:hover { color: var(--text-action); background: var(--action-secondary-rest); }
+  .btn-small { display: inline-flex; align-items: center; gap: var(--space-4); height: 30px; padding: 0 var(--space-12); font: 13px/1 "Rubik", sans-serif; color: var(--text-primary); background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: 6px; cursor: pointer; white-space: nowrap; transition: border-color 0.15s, color 0.15s; }
+  .btn-small:hover { border-color: var(--border-hover); color: var(--text-action); }
+  .btn-small[disabled] { opacity: .5; cursor: progress; }
   .status-badge { display: inline-flex; align-items: center; gap: var(--space-4); font: 12px/1 "Rubik", sans-serif; padding: var(--space-4) var(--space-8); border-radius: var(--radius-full); white-space: nowrap; }
   .status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
   .status-badge--active { background: var(--surface-success-rest); color: var(--text-primary); }
   .status-badge--active::before { background: var(--surface-success-active); }
   .status-badge--wip { background: var(--surface-warning-rest); color: var(--text-primary); }
   .status-badge--wip::before { background: var(--surface-warning-active); }
-  .proto-date { font: 12px/1 "Rubik", sans-serif; color: var(--text-muted); white-space: nowrap; }
-  .proto-card-arrow { color: var(--border-muted); flex-shrink: 0; transition: color 0.15s; }
-  .proto-card:hover .proto-card-arrow { color: var(--text-action); }
+  .status-badge--planned { background: var(--surface-background); border: 1px solid var(--border-muted); color: var(--text-muted); }
+  .status-badge--planned::before { background: var(--border-muted); }
   .empty { color: var(--text-muted); padding: var(--space-24) 0; }
 
   /* Dialog og melding */
@@ -97,8 +106,8 @@
 
   @media (max-width: 600px) {
     #app { padding: var(--space-32) var(--space-16); }
-    .proto-card-header { flex-direction: column; }
-    .proto-card-meta { flex-direction: row; flex-wrap: wrap; align-items: center; }
+    .header { flex-direction: column; }
+    .proto-date { display: none; }
   }
 </style>
 </head>
@@ -125,8 +134,8 @@
         <p class="header-desc">Oversikt over HTML/CSS-prototyper. Klikk på en side for å åpne den.</p>
       </div>
       <div class="header-actions">
+        <button id="ghBtn" class="status-badge" type="button"></button>
         <button id="lock" class="text-btn" type="button">Lås siden</button>
-        <button id="ghBtn" class="text-btn" type="button"></button>
       </div>
     </div>
     <input id="q" class="input" type="search" placeholder="Søk i navn og beskrivelse" aria-label="Søk i prototyper" hidden>
@@ -186,6 +195,9 @@
   const ARROW = '<svg class="proto-card-arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const LOCK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const EYE = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>';
+  const COPY = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.25A1.25 1.25 0 0 0 9.25 2h-6A1.25 1.25 0 0 0 2 3.25v6a1.25 1.25 0 0 0 1.25 1.25h.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  const CHECK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const LINK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.3-2.3a3 3 0 0 0-4.2-4.2l-.8.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9.5 6.5a3 3 0 0 0-4.2 0L3 8.8A3 3 0 0 0 7.2 13l.8-.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
   const subtle = window.crypto && window.crypto.subtle;
   const enc = new TextEncoder(), dec = new TextDecoder();
   const $ = (id) => document.getElementById(id);
@@ -314,17 +326,28 @@
     $('toast').textContent = text; $('toast').hidden = false;
     if (!stay) toastTimer = setTimeout(() => { $('toast').hidden = true; }, 6000);
   }
+  // Kopierer og kvitterer i selve knappen (ikonknapp: hake, ellers ny tekst).
   async function copyText(text, btn) {
-    const label = btn.textContent;
-    try { await navigator.clipboard.writeText(text); btn.textContent = 'Kopiert ✓'; }
-    catch (e) { prompt('Kopier:', text); }
-    setTimeout(() => { btn.textContent = label; }, 1600);
+    const before = btn.innerHTML;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn.classList.contains('icon-btn')) btn.innerHTML = CHECK; else btn.textContent = 'Kopiert ✓';
+    } catch (e) { prompt('Kopier:', text); }
+    setTimeout(() => { btn.innerHTML = before; }, 1600);
   }
   const fmtDate = (iso) => {
     const d = new Date(iso + 'T12:00:00');
     return isNaN(d) ? '' : d.toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' });
   };
-  const textBtn = (label, onClick) => { const b = el('button', 'text-btn', label); b.type = 'button'; b.disabled = busy; b.addEventListener('click', () => onClick(b)); return b; };
+  const smallBtn = (label, onClick, icon) => {
+    const b = el('button', 'btn-small'); b.type = 'button'; b.disabled = busy;
+    if (icon) b.insertAdjacentHTML('beforeend', icon);
+    b.append(label); b.addEventListener('click', () => onClick(b)); return b;
+  };
+  const iconBtn = (icon, label, onClick) => {
+    const b = el('button', 'icon-btn'); b.type = 'button'; b.innerHTML = icon; b.title = label; b.setAttribute('aria-label', label);
+    b.addEventListener('click', () => onClick(b)); return b;
+  };
 
   function render() {
     const q = $('q').value.trim().toLowerCase();
@@ -333,46 +356,50 @@
     for (const it of shown) {
       const url = new URL(it.slug + '/', location.href).href;
       const card = el('div', 'proto-card');
-      const main = el('div', 'proto-card-main');
+
+      // Øverst: hva prototypen er
       const head = el('div', 'proto-card-header');
-      const text = el('div');
+      const text = el('div', 'proto-card-text');
       const a = el('a', 'proto-card-title', it.name); a.href = it.slug + '/'; a.target = '_blank'; a.rel = 'noopener';
       text.append(a);
       if (it.desc) text.append(el('div', 'proto-card-desc', it.desc));
-      const meta = el('div', 'proto-card-meta');
-      meta.append(el('span', 'status-badge ' + (it.locked ? 'status-badge--wip' : 'status-badge--active'), it.locked ? 'Passord' : 'Åpen'));
+      head.append(text);
       const date = fmtDate(it.added);
-      if (date) meta.append(el('span', 'proto-date', 'Opprettet ' + date));
-      head.append(text, meta);
+      if (date) head.append(el('span', 'proto-date', 'Opprettet ' + date));
+      head.insertAdjacentHTML('beforeend', ARROW);
 
-      const actions = el('div', 'proto-card-actions');
+      // Nederst til venstre: tilgang (status, passord og det du kan gjøre med passordet)
+      const access = el('div', 'access');
+      access.append(el('span', 'status-badge ' + (it.locked ? 'status-badge--wip' : 'status-badge--active'), it.locked ? 'Låst' : 'Åpen'));
       if (it.locked && it.pw) {
-        const pw = el('span', 'pw'); pw.insertAdjacentHTML('beforeend', LOCK);
+        const field = el('span', 'pw-field'); field.insertAdjacentHTML('beforeend', LOCK);
         const code = el('code', null, DOTS);
-        const eye = el('button', 'icon-btn'); eye.type = 'button'; eye.innerHTML = EYE; eye.setAttribute('aria-label', 'Vis passord'); eye.title = 'Vis passord';
-        eye.addEventListener('click', () => {
+        const eye = iconBtn(EYE, 'Vis passord', () => {
           const show = code.textContent === DOTS;
           code.textContent = show ? it.pw : DOTS;
-          eye.setAttribute('aria-label', show ? 'Skjul passord' : 'Vis passord'); eye.title = show ? 'Skjul passord' : 'Vis passord';
+          eye.title = show ? 'Skjul passord' : 'Vis passord'; eye.setAttribute('aria-label', eye.title);
         });
-        pw.append(code, eye);
-        actions.append(pw, textBtn('Kopier passord', (b) => copyText(it.pw, b)), textBtn('Endre', () => askPassword(it)), textBtn('Fjern', () => removePassword(it)));
+        field.append(code, eye, iconBtn(COPY, 'Kopier passord', (b) => copyText(it.pw, b)));
+        access.append(field, smallBtn('Endre', () => askPassword(it)), smallBtn('Fjern', () => removePassword(it)));
       } else if (it.locked) {
-        const pw = el('span', 'pw'); pw.insertAdjacentHTML('beforeend', LOCK); pw.append('Passordet er ikke lagret her');
-        actions.append(pw);
+        access.append(el('span', 'access-note', 'Passordet er ikke lagret her'));
+      } else if (!it.unreadable) {
+        access.append(smallBtn('Sett passord', () => askPassword(it), LOCK));
       }
-      actions.append(textBtn('Kopier lenke', (b) => copyText(url, b)));
-      if (!it.locked && !it.unreadable) actions.append(textBtn('Sett passord', () => askPassword(it)));
 
-      main.append(head, actions);
-      card.append(main);
-      card.insertAdjacentHTML('beforeend', ARROW);
+      // Nederst til høyre: lenken
+      const foot = el('div', 'proto-card-footer');
+      foot.append(access, smallBtn('Kopier lenke', (b) => copyText(url, b), LINK));
+
+      card.append(head, foot);
       list.append(card);
     }
     $('q').hidden = items.length < 6;
     $('empty').hidden = shown.length > 0;
     $('empty').textContent = items.length ? 'Ingen treff.' : 'Ingen prototyper ennå.';
-    $('ghBtn').textContent = getToken() ? 'GitHub tilkoblet ✓' : 'Koble til GitHub';
+    const on = Boolean(getToken());
+    $('ghBtn').className = 'status-badge ' + (on ? 'status-badge--active' : 'status-badge--planned');
+    $('ghBtn').textContent = on ? 'GitHub tilkoblet' : 'Koble til GitHub';
   }
 
   /* ---------- Passord på én prototype ---------- */
