@@ -18,9 +18,15 @@
   },
   {
    "slug": "bokforingsassistent",
-   "eph": "BMLEcdIcqomwUKtjwfspiZRw7LAkaQIExmjlcYKjHoD+CVRZb3dGm40LbYvrsQhobH8Mh5ruiz3swc7SZeGDpn0=",
-   "iv": "2f1u60V4NwfX0r8c",
-   "ct": "UqEDjclDhUNXpwBwJHlr+nAY+fPZqFm9/T7dcUap7F3cMhqPVkSfDebFiaw4iWRHDPtKsSytuB3fCnTdIMvE5ywwQ667zK6cCgRo95+E1VE709TPCbziryi5VQCgze3WZILQK/1zOa9fM/0kVMnKc192aOAKmdor2uCUkJJ5b1qN9HAxlDqbI9AzxYaQ1Cm3uXE1Cd24uZHVGpJDMXJMLR0xJCDFbpYjJ/gj3jUhCwGnHxcxrxyZFpzWnZPd2lZHF2s9Wm5BkBe0NT0WOmQIXyK6zCXG0Tcp7F1x+Pg="
+   "eph": "BEzGa4vuEw3TBxCZ2PHB6ZeqfckCgcGnB8N2Xeq/1wPRfPxF4kiWjYAxyfXoY8zObuhO048T6V3cSp+Aj+/HXdA=",
+   "iv": "tb4gRuSXS3gCF6mW",
+   "ct": "ABnLSSdzV7t9QBzenfPWq5dt0xPoE0CUUe4b+8RyggbI9qsHdEOFC5bJOY1eFvaN4QfEuJoQ6Fl99f/p/UKVE8A8pR4KAkNt0ky6Ae5H4zzgtSml7u8ZqpeZl1oMKtKjJBuf8T+Sw4rs2nu2I+JA+hOjKByY2C5qHi40deHLdw1ABuAG0CZKXtzuR10bU8ZeHl88wFFPu3XjqHRqtXiC19qi5VFnctzP8d2o4cPH1YASXow8AQz7hCO+Je+qsHpHQwy4TY6iar4IJ/yk1Iw1CCXkeE+buLXUiad44GCAL5t7Wg/mJCqB33P+ln2XUtr64AO4j6uCzCQDYF2B1XlfdnOAE+5353T7u1jQ0dpl+UtaEA/Lvwbb4yQm"
+  },
+  {
+   "slug": "bokforingsassistent-v1",
+   "eph": "BGFOsn7e1L6tP8sf1RMsGlDRKCxeZBvITV6u/zN9/V7fYKGyUlLAoA/L7cgNXRWV3bbrTuqVuqQVI2s6Y196qm4=",
+   "iv": "uW7U9LeC9L/RNSxm",
+   "ct": "y41JctcC6z+oNonl9u7tQ7j1YzYi9Z+F7/gJtuQSSAiqKvZCKVcSc4FgRiz+RItn7pOFp2YlSQ3Cz4B/GYnDtyUWGDWFCgLLP8q+sIMurmx20pfP63otIvnfqU3QwztMlGkyNuROC7L2I3rgBkcPaDAYQHdo9UdAEA92yGtyxa+ef1UD4gijqzsZqYZ4nKybjbqKeJzy0dGY+nktX0+rJAXh3enHa6vLdlBCzhT68Q4KdVWXUJ6JTHRayR/6VWQMs3KPiWNTnEmHQRTGc3slmjwFDvyYd2y3iUYljtv3cy6h"
   }
  ]
 }
