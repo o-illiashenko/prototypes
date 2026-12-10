@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Beskyttet prototype</title>
+<script>
+  // Passordet er tastet før på denne enheten: vis ikke skjemaet mens siden låses opp.
+  try { if (localStorage.getItem('proto-key:' + location.pathname) || sessionStorage.getItem('proto-key:' + location.pathname)) document.documentElement.className = 'has-key'; } catch (e) {}
+</script>
 <style>
+  .has-key body > form { visibility:hidden; }
   :root { color-scheme: light dark; --bg:#f4f5f7; --card:#fff; --ink:#1c2330; --muted:#5d6675; --line:#d5d9e0; --accent:#0a5ad4; --err:#b3261e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14171c; --card:#1d2128; --ink:#eef0f4; --muted:#a3abb8; --line:#363c47; --accent:#7fb0ff; --err:#ff8a80; } }
   * { box-sizing: border-box; }
@@ -46,7 +51,19 @@
     const pt = await subtle.decrypt({ name: 'AES-GCM', iv: unb64(P.iv) }, key, unb64(document.getElementById('data').textContent.trim()));
     return new TextDecoder().decode(pt);
   }
-  function render(html) { document.open(); document.write(html); document.close(); }
+  // Bytt ut hele dokumentet og kjør skriptene i rekkefølge. Ikke document.write: det kan blande låsesiden inn i prototypen.
+  function render(html) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    document.replaceChild(document.adoptNode(doc.documentElement), document.documentElement);
+    for (const old of Array.from(document.querySelectorAll('script'))) {
+      const s = document.createElement('script');
+      for (const a of Array.from(old.attributes)) s.setAttribute(a.name, a.value);
+      s.textContent = old.textContent;
+      old.replaceWith(s);
+    }
+    document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
+    window.dispatchEvent(new Event('load'));
+  }
   async function keyFromPassword(pw) {
     const base = await subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
     return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: unb64(P.salt), iterations: P.iter },
@@ -55,12 +72,15 @@
 
   if (!subtle) { msg.textContent = 'Denne siden må åpnes over https.'; go.disabled = true; return; }
 
-  // Samme fane, samme økt: slipp å skrive passordet på nytt ved oppfrisking.
-  try {
-    const saved = sessionStorage.getItem(store);
-    if (saved) subtle.importKey('raw', unb64(saved), 'AES-GCM', false, ['decrypt']).then(decrypt).then(render)
-      .catch(() => { try { sessionStorage.removeItem(store); } catch (e) {} });
-  } catch (e) {}
+  // Har man skrevet passordet én gang på denne enheten, åpnes prototypen direkte, også etter oppfrisking.
+  const forget = () => { try { localStorage.removeItem(store); sessionStorage.removeItem(store); } catch (e) {} document.documentElement.className = ''; };
+  let saved = null;
+  try { saved = localStorage.getItem(store) || sessionStorage.getItem(store); } catch (e) {}
+  if (saved) {
+    subtle.importKey('raw', unb64(saved), 'AES-GCM', false, ['decrypt']).then(decrypt)
+      .then((html) => { try { localStorage.setItem(store, saved); } catch (e) {} render(html); })
+      .catch(forget);
+  }
 
   document.getElementById('f').addEventListener('submit', async (ev) => {
     ev.preventDefault();
@@ -68,7 +88,7 @@
     try {
       const key = await keyFromPassword(document.getElementById('pw').value);
       const html = await decrypt(key);
-      try { sessionStorage.setItem(store, toB64(await subtle.exportKey('raw', key))); } catch (e) {}
+      try { localStorage.setItem(store, toB64(await subtle.exportKey('raw', key))); } catch (e) {}
       render(html);
     } catch (e) {
       msg.textContent = 'Feil passord. Prøv igjen.';
