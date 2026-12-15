@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bokføringsassistent – Tripletex Konsern</title>
+  <meta name="claude:search" content="Prototype av Bokføringsassistent-siden i Tripletex Konsern. Viser tidsbruk per selskap, no-look rate og bokføringsinstruksjoner, og en sorterbar selskapsoversikt der assistenten slås av og på per selskap. Ligner et lite dashbord over en tabell.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="ext.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="page">
+      <div class="page-header">
+        <div class="page-intro">
+          <nav class="x-crumbs" aria-label="Brødsmuler"><a href="#">Konserninnstillinger</a><span aria-hidden="true">/</span><a href="tilleggstjenester.html">Tilleggstjenester</a><span aria-hidden="true">/</span><span>Bokføringsassistent</span></nav>
+          <h1 class="page-title">Bokføringsassistent</h1>
+        </div>
+        <div class="page-actions"><a class="btn btn-secondary" href="bilagsmottak.html">Gå til bilagsføring</a></div>
+      </div>
+
+      <div id="inactive" class="x-card" hidden>
+        <p class="x-card-title">Bokføringsassistenten er ikke aktivert</p>
+        <p class="x-muted" style="margin:0 0 16px">Aktiver den for selskapene konsernet fører bilag for.</p>
+        <a class="btn btn-primary" href="aktiver-bokforingsassistent.html">Aktiver bokføringsassistent</a>
+      </div>
+
+      <div id="active">
+        <div class="x-stats">
+          <section class="x-card">
+            <div class="x-row"><h2 class="x-stat-title">Tid brukt per selskap</h2><span class="x-spacer"></span><button class="x-link" type="button" data-todo="Detaljer">Gå til detaljer</button></div>
+            <p class="x-big">3 t 16 min <span class="x-delta">−32 min</span></p>
+            <div class="x-chart" id="chart"></div>
+            <p class="x-muted x-small" style="margin:8px 0 0">Snitt per selskap og måned i Bilagsføring</p>
+          </section>
+          <section class="x-card">
+            <h2 class="x-stat-title">No-look rate</h2>
+            <p class="x-muted x-small" style="margin:0" id="nlSub"></p>
+            <p class="x-big">71 % <span class="x-delta">+3 pp</span></p>
+            <div class="x-bar" style="height:8px"><span style="width:71%"></span></div>
+            <p class="x-small x-muted" style="margin:0 0 4px">Andel bilag bokført uten at noen åpnet dem. Mål 80 %.</p>
+            <p style="margin:12px 0" id="nlTip"></p>
+            <div class="x-row"><button class="btn btn-secondary btn-small" type="button" id="nlBtn"></button><button class="btn btn-tertiary btn-small" type="button" data-todo="Rapport">Se rapport</button></div>
+          </section>
+          <section class="x-card">
+            <h2 class="x-stat-title">Bokføringsinstruksjoner</h2>
+            <ul class="x-files" id="instrFiles" style="margin-top:12px"></ul>
+            <a class="x-link" href="aktiver-bokforingsassistent.html#regler" id="editInstr">Endre instruksjoner</a>
+          </section>
+        </div>
+
+        <section class="x-table-card">
+          <div class="x-table-head"><h2 class="x-card-title" style="margin:0">Selskapsoversikt</h2></div>
+          <div class="x-toolbar" id="filters">
+            <div class="x-search"><span id="sIcon"></span><input type="search" id="q" placeholder="Søk etter selskap eller ansvarlig" aria-label="Søk"></div>
+            <div class="x-switch" role="group" aria-label="Vis selskaper">
+              <button type="button" data-f="all" aria-pressed="true">Alle <span data-n="all"></span></button>
+              <button type="button" data-f="on" aria-pressed="false">På <span data-n="on"></span></button>
+              <button type="button" data-f="off" aria-pressed="false">Av <span data-n="off"></span></button>
+            </div>
+          </div>
+          <div class="x-toolbar x-toolbar--bulk" id="bulk" hidden>
+            <span id="bulkCount" aria-live="polite"></span>
+            <button class="btn btn-tertiary btn-small" type="button" id="bulkClear">Avbryt</button>
+            <span class="x-spacer"></span>
+            <button class="btn btn-secondary" type="button" id="bulkOff">Slå av</button>
+            <button class="btn btn-primary" type="button" id="bulkOn">Slå på</button>
+          </div>
+          <div class="x-tbl-wrap">
+            <table class="x-tbl">
+              <colgroup><col style="width:40px"><col><col><col style="width:110px"><col style="width:170px"><col style="width:170px"><col style="width:190px"></colgroup>
+              <thead><tr id="head"></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+            <div class="x-empty" id="empty" hidden>Ingen selskaper passer søket. <button class="x-link" type="button" id="reset">Tilbakestill filtre</button></div>
+          </div>
+        </section>
+        <p class="x-muted x-small" style="margin-top:16px">Eksempeldata.</p>
+      </div>
+    </div>
+  </main>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script>konsernShell('bokforingsassistent');</script>
+<script src="system/spacesuit.js"></script>
+<script>try { KV2.mountWorkspace(); } catch (e) {}</script>
+<script src="ext.js"></script>
+<script>
+{
+  const I = BFA.icon, C = BFA.companies, esc = BFA.esc;
+  let s = BFA.load();
+  if (!s || !s.active) {
+    document.getElementById('inactive').hidden = false;
+    document.getElementById('active').hidden = true;
+  } else {
+    if (location.hash === '#lagret') { BFA.toast('Endringene er lagret'); history.replaceState(null, '', location.pathname); }
+
+    /* Chart */
+    const months = [['August', 7.8, 'var(--global-blue-100)'], ['September', 7.4, 'var(--global-purple-60)'], ['Oktober', 5.6, 'var(--global-red-40)'], ['November', 3.3, 'var(--global-turquoise-40)']];
+    document.getElementById('chart').innerHTML = '<div class="x-chart-axis"><span>10 t</span><span>7,5 t</span><span>5 t</span><span>2,5 t</span><span>0</span></div>'
+      + months.map(m => '<div class="x-chart-col" title="' + m[0] + ': ' + String(m[1]).replace('.', ',') + ' t"><span style="height:' + (m[1] / 10 * 156) + 'px;background:' + m[2] + '"></span><span>' + m[0] + '</span></div>').join('');
+
+    /* Instructions */
+    const instrList = s.files.map(f => '<li>' + I.file + '<a class="x-link" href="#" onclick="return false">' + esc(f) + '</a></li>');
+    if (s.instr) instrList.push('<li>' + I.edit + '<span>Tekstinstruksjoner lagt til</span></li>');
+    document.getElementById('instrFiles').innerHTML = instrList.join('') || '<li class="x-muted">Ingen instruksjoner lagt til</li>';
+
+    /* Table data */
+    const ACT = ['2026-12-15', '2026-12-15', '2026-12-15'];
+    const rows = C.map((c, i) => ({
+      name: c.name, ansvarlig: c.ansvarlig, pakke: c.pakke,
+      hvem: c.group === 'selv' ? 'Selskapet' : 'Konsernet',
+      rec: c.group !== 'selv',
+      on: s.companies.includes(c.name),
+      av: s.companies.includes(c.name) ? 'konsern' : ''
+    }));
+    const st = { q: '', f: 'all', sort: { key: null, dir: 'asc' }, sel: [] };
+    const COLS = [['name', 'Selskap'], ['ansvarlig', 'Ansvarlig'], ['pakke', 'Pakke'], ['hvem', 'Hvem konterer bilag'], ['on', 'Bokføringsassistent'], ['akt', 'Aktivert']];
+    const PAKKE = { Smart: '', Komplett: 'x-label--auto', Start: 'x-label--ok', Pro: 'x-label--warn' };
+
+    function persist() {
+      s.companies = rows.filter(r => r.on).map(r => r.name);
+      BFA.save(s);
+      renderTips();
+    }
+    function renderTips() {
+      const off = rows.filter(r => r.rec && !r.on);
+      document.getElementById('nlSub').textContent = rows.filter(r => r.on).length + ' selskaper · Siste 30 dager';
+      const tip = document.getElementById('nlTip'), btn = document.getElementById('nlBtn');
+      if (off.length) {
+        tip.textContent = 'Aktiver ' + off.length + ' selskaper til og øk no-look raten med omtrent ' + Math.min(9, off.length * 2) + ' pp i løpet av én måned.';
+        btn.textContent = 'Aktiver bokføringsassistent (' + off.length + ' selskaper)';
+        btn.hidden = false;
+      } else {
+        tip.textContent = 'Bokføringsassistenten er aktivert for alle selskapene konsernet fører bilag for.';
+        btn.hidden = true;
+      }
+    }
+    document.getElementById('nlBtn').addEventListener('click', function () {
+      const off = rows.filter(r => r.rec && !r.on);
+      off.forEach(r => { r.on = true; r.av = 'konsern'; });
+      persist(); render();
+      BFA.toast('Bokføringsassistent er slått på', off.length + ' selskaper til.');
+    });
+
+    function val(r, k) { return k === 'on' ? (r.on ? 1 : 0) : k === 'akt' ? (r.on ? s.date : '') : r[k]; }
+    function visible() {
+      const q = st.q.toLowerCase();
+      let list = rows.filter(r => (!q || (r.name + ' ' + r.ansvarlig).toLowerCase().includes(q)) && (st.f === 'all' || (st.f === 'on') === r.on));
+      if (st.sort.key) {
+        const k = st.sort.key, d = st.sort.dir === 'asc' ? 1 : -1;
+        list = list.slice().sort((a, b) => {
+          const x = val(a, k), y = val(b, k);
+          return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'nb')) * d;
+        });
+      }
+      return list;
+    }
+    function renderHead(list) {
+      const all = list.length && list.every(r => st.sel.includes(r.name)), some = list.some(r => st.sel.includes(r.name));
+      document.getElementById('head').innerHTML = '<th class="c-chk"><label class="x-check"><input type="checkbox" id="all" aria-label="Velg alle"' + (all ? ' checked' : '') + '></label></th>'
+        + COLS.map(c => {
+          const on = st.sort.key === c[0];
+          return '<th aria-sort="' + (on ? (st.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') + '"><button class="x-sort" type="button" data-sort="' + c[0] + '">' + c[1] + (on ? (st.sort.dir === 'asc' ? I.asc : I.desc) : I.sort) + '</button></th>';
+        }).join('');
+      document.getElementById('all').indeterminate = some && !all;
+    }
+    function render() {
+      const list = visible();
+      renderHead(list);
+      document.getElementById('rows').innerHTML = list.map(r => {
+        const sel = st.sel.includes(r.name);
+        return '<tr class="' + (sel ? 'is-sel' : '') + '" data-n="' + esc(r.name) + '">'
+          + '<td class="c-chk"><label class="x-check"><input type="checkbox" data-chk aria-label="Velg ' + esc(r.name) + '"' + (sel ? ' checked' : '') + '></label></td>'
+          + '<td><a class="x-link" href="bilagsmottak.html">' + esc(r.name) + '</a></td>'
+          + '<td><span class="x-avatar" aria-hidden="true">' + BFA.initials(r.ansvarlig) + '</span>' + esc(r.ansvarlig) + '</td>'
+          + '<td><span class="x-label ' + PAKKE[r.pakke] + '">' + r.pakke + '</span></td>'
+          + '<td>' + r.hvem + '</td>'
+          + '<td><div class="x-seg" role="group" aria-label="Bokføringsassistent for ' + esc(r.name) + '"><button type="button" data-set="0" aria-pressed="' + !r.on + '">Av</button><button type="button" data-set="1" aria-pressed="' + r.on + '">På</button></div></td>'
+          + '<td>' + (r.on ? s.date + ' <span class="x-muted">av ' + (r.av === 'selskap' ? 'selskapet' : 'konsernet') + '</span>' : '<span style="color:var(--text-disabled)">–</span>') + '</td>'
+          + '</tr>';
+      }).join('');
+      document.getElementById('empty').hidden = list.length > 0;
+      document.querySelector('[data-n="all"]').textContent = '(' + rows.length + ')';
+      document.querySelector('[data-n="on"]').textContent = '(' + rows.filter(r => r.on).length + ')';
+      document.querySelector('[data-n="off"]').textContent = '(' + rows.filter(r => !r.on).length + ')';
+      document.getElementById('bulk').hidden = !st.sel.length;
+      document.getElementById('filters').hidden = !!st.sel.length;
+      document.getElementById('bulkCount').textContent = st.sel.length + ' valgt';
+    }
+
+    document.getElementById('sIcon').outerHTML = I.search;
+    document.getElementById('q').addEventListener('input', e => { st.q = e.target.value; render(); });
+    document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
+      st.f = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+    document.getElementById('reset').addEventListener('click', () => {
+      st.q = ''; st.f = 'all'; document.getElementById('q').value = '';
+      document.querySelectorAll('[data-f]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.f === 'all')));
+      render();
+    });
+    document.getElementById('head').addEventListener('click', e => {
+      const b = e.target.closest('[data-sort]'); if (!b) return;
+      const k = b.dataset.sort;
+      // unsorted → ascending → descending → unsorted
+      if (st.sort.key !== k) st.sort = { key: k, dir: 'asc' };
+      else if (st.sort.dir === 'asc') st.sort.dir = 'desc';
+      else st.sort = { key: null, dir: 'asc' };
+      render();
+    });
+    document.getElementById('head').addEventListener('change', e => {
+      if (e.target.id !== 'all') return;
+      const names = visible().map(r => r.name);
+      const anySel = names.some(n => st.sel.includes(n));
+      st.sel = anySel ? st.sel.filter(n => !names.includes(n)) : st.sel.concat(names);
+      render();
+    });
+    document.getElementById('rows').addEventListener('change', e => {
+      if (!e.target.matches('[data-chk]')) return;
+      const n = e.target.closest('tr').dataset.n;
+      st.sel = e.target.checked ? st.sel.concat(n) : st.sel.filter(x => x !== n);
+      render();
+    });
+    document.getElementById('rows').addEventListener('click', e => {
+      const b = e.target.closest('[data-set]'); if (!b) return;
+      const r = rows.find(x => x.name === b.closest('tr').dataset.n);
+      const on = b.dataset.set === '1';
+      if (r.on === on) return;
+      r.on = on; r.av = on ? 'konsern' : '';
+      persist(); render();
+      BFA.toast(on ? 'Slått på for ' + r.name : 'Slått av for ' + r.name);
+    });
+    function bulk(on) {
+      const n = st.sel.length;
+      rows.filter(r => st.sel.includes(r.name)).forEach(r => { r.on = on; r.av = on ? 'konsern' : ''; });
+      st.sel = [];
+      persist(); render();
+      BFA.toast('Bokføringsassistent er slått ' + (on ? 'på' : 'av'), 'For ' + n + (n === 1 ? ' selskap' : ' selskaper') + '.');
+    }
+    document.getElementById('bulkOn').addEventListener('click', () => bulk(true));
+    document.getElementById('bulkOff').addEventListener('click', () => bulk(false));
+    document.getElementById('bulkClear').addEventListener('click', () => { st.sel = []; render(); });
+    document.querySelectorAll('[data-todo]').forEach(b => b.addEventListener('click', () => BFA.toast(b.dataset.todo, 'Ikke en del av prototypen ennå.')));
+
+    renderTips();
+    render();
+  }
+}
+</script>
+</body>
+</html>

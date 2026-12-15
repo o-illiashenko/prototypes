@@ -1,0 +1,2424 @@
+/* ============================================================
+ * Konsern V2 – Felles bilagsmottak
+ * Shared styles for bilagsmottak.html and bilagsko.html.
+ * Only layout and the pieces that have no system class live here;
+ * everything else uses tokens.css / components.css / layout.css.
+ * (lint.js only scans .html — this file is checked via a wrapper.)
+ * ============================================================ */
+
+/* `hidden` must win over .btn / .bq-nav display rules */
+.btn[hidden],
+.bq-nav[hidden] { display: none; }
+
+/* ── Page + PDF column ─────────────────────────────────────── */
+.bm-layout {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.bm-main {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.bm-main .page { min-height: 100%; }
+
+/* Bilagsmottak: the page fits the window; list and detail scroll separately */
+.bm-main--split {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.bm-main--split .page {
+  flex: 1;
+  min-height: 0;
+}
+
+.bm-main--split .bm-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.bm-main--split .bm-split-body {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.bm-main--split .bm-detail {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* List = scrolling rows + pagination pinned at the bottom */
+.bm-main--split .bm-list {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bm-main--split .bm-list-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Column headers stay visible while the list scrolls */
+.bm-main--split .bm-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* ── Split view (Atlas Labs: split-view-table, absence SplitView) ── */
+.bm-split {
+  overflow: visible;
+}
+
+.bm-split-body {
+  display: grid;
+  grid-template-columns: var(--bm-list-width, 48%) auto minmax(0, 1fr);
+  align-items: start;
+}
+
+.bm-split-body--closed {
+  grid-template-columns: 1fr 0 0;
+}
+
+.bm-split-body--closed .bm-handle,
+.bm-split-body--closed .bm-detail { display: none; }
+
+.bm-list { min-width: 0; overflow-x: auto; }
+
+/* Split open: below 640px the table scrolls sideways instead of crushing columns */
+.bm-split-body:not(.bm-split-body--closed) .bm-table { min-width: 640px; }
+
+/* Too narrow for list (320px) + detail (400px): detail only */
+.bm-split-body--narrow:not(.bm-split-body--closed) {
+  grid-template-columns: minmax(0, 1fr); /* detail is the only visible child */
+}
+.bm-split-body--narrow:not(.bm-split-body--closed) .bm-list,
+.bm-split-body--narrow:not(.bm-split-body--closed) .bm-handle { display: none; }
+
+/* Resize handle: 1px line, grab area extends to the right only */
+.bm-handle {
+  position: relative;
+  align-self: stretch;
+  width: 1px;
+  background: var(--border-muted);
+  cursor: default;
+  outline: none;
+}
+
+.bm-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--space-12);
+  z-index: 2;
+}
+
+.bm-handle--active {
+  background: var(--border-active);
+  cursor: col-resize;
+}
+
+.bm-handle--active::after { cursor: col-resize; }
+
+body.bm-resizing,
+body.bm-resizing * {
+  user-select: none;
+  cursor: col-resize !important;
+}
+
+/* ── Table (system .tx-table, tighter horizontal padding per Figma) ── */
+.bm-table {
+  --table-inner-padding-x: var(--space-12);
+  table-layout: fixed;
+}
+
+/* Column widths from Figma Row Table (3206:91109) */
+.bm-table .col-check   { width: var(--space-32); padding-right: 0; }
+.bm-table .col-num     { width: 22%; }
+.bm-table .col-actions { width: 104px; text-align: right; white-space: nowrap; }
+
+.bm-table tbody tr { cursor: pointer; }
+
+.bm-split-body--closed .bm-table .col-num { width: auto; }
+
+.bm-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Active (open) row — Atlas table.md: active state */
+.bm-table tbody tr.bm-row--active td {
+  background: var(--surface-info-rest);
+}
+
+.bm-table tbody tr.bm-row--active td:first-child {
+  box-shadow: inset 3px 0 0 var(--action-primary-rest);
+}
+
+.bm-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bm-sort svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-sort--right { flex-direction: row-reverse; }
+
+.bm-table .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+/* ── Detail pane ───────────────────────────────────────────── */
+.bm-detail {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-24);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.bm-detail-close {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+}
+
+.bm-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding-bottom: var(--space-24);
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.bm-company {
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-link);
+  text-decoration: none;
+}
+
+.bm-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.bm-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Voucher type as a neutral pill so it reads as a choice (user screenshot) */
+.bm-title-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  background: var(--action-neutral-rest);
+  border: none;
+  border-radius: var(--radius-full);
+  padding: var(--space-4) var(--space-12) var(--space-4) var(--space-16);
+  cursor: pointer;
+  font: 500 20px/1.3 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-title-btn svg,
+.bm-saved svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-saved { display: inline-flex; color: var(--text-muted); }
+
+.bm-title-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.bm-statuses {
+  display: flex;
+  gap: var(--space-8);
+}
+
+/* Collapsible sections (Figma: Inline Accordion) */
+.bm-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+.bm-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.bm-section-title {
+  font: 500 16px/1.3 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-section-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: 500 14px/1.4 "Rubik", sans-serif;
+}
+
+.bm-section-meta .icon-btn,
+.bm-line .icon-btn {
+  width: var(--size-small);
+  height: var(--size-small);
+}
+
+.bm-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.bm-section--collapsed .bm-section-body { display: none; }
+
+.bm-paid { margin-top: var(--space-16); }
+
+.bm-facts {
+  display: grid;
+  /* 4 across at full width, wraps to 2×2 when the detail pane is near its minimum */
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-16);
+}
+
+.bm-fact-label {
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  margin-bottom: var(--space-8);
+}
+
+.bm-fact-value {
+  font: 500 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+/* Cost / order lines */
+.bm-lines { display: flex; flex-direction: column; }
+
+.bm-line {
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.bm-line-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: var(--size-large);
+  padding: var(--space-4) 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.bm-line-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-line-amount { font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.bm-lines--strong .bm-line-amount { font-weight: 500; }
+
+.bm-line-head svg {
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+  flex-shrink: 0;
+}
+
+.bm-line-body {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8) var(--space-12);
+  padding: var(--space-4) 0 var(--space-12);
+}
+
+.bm-line--open .bm-line-body { display: grid; }
+.bm-line-body .form-group { margin: 0; }
+.bm-line-body .bm-span { grid-column: 1 / -1; }
+
+.bm-add {
+  align-self: flex-end;
+}
+
+.bm-line-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Voucher type menu (system .drawer) */
+.bm-type-menu {
+  left: 0;
+  right: auto;
+  min-width: 200px;
+}
+
+/* Field pre-filled by automation (Figma: Select, automated state).
+ * No system variant exists for this — custom on top of .input. */
+.bm-auto {
+  position: relative;
+}
+
+.bm-auto select.input {
+  background-color: var(--surface-automation-rest);
+  border-color: var(--border-automation);
+  padding-right: var(--space-64);
+}
+
+.bm-auto-icon {
+  position: absolute;
+  right: var(--space-32);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+/* Empty state in the detail pane (absence SplitView pattern) */
+.bm-empty {
+  padding: var(--space-48) var(--space-24);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.bm-empty-title { font: 500 16px/1.3 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-empty-text  { font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); }
+
+/* ── PDF viewer (packages/pdf toolbar layout) ──────────────── */
+.bm-pdf {
+  /* Figma: 642px of a 2270px content area (~28%) — scaled for smaller screens */
+  width: clamp(360px, 28vw, 642px);
+  flex-shrink: 0;
+  position: relative;
+  border-left: 1px solid var(--border-muted);
+  /* Figma style "PDF-viewer background color" has no token yet;
+     --surface-disabled is the closest semantic surface. */
+  --bm-pdf-bg: var(--surface-disabled);
+  background: var(--bm-pdf-bg);
+  min-height: 0;
+}
+
+.bm-pdf[hidden] { display: none; }
+
+/* Grip on the left edge (Figma 2871:114414) */
+.bm-pdf::before {
+  content: "";
+  position: absolute;
+  left: var(--space-4);
+  top: 50%;
+  width: 3px;
+  height: var(--space-40);
+  border-radius: var(--radius-full);
+  background: var(--border-muted);
+  transform: translateY(-50%);
+  z-index: 3;
+}
+
+/* Header floats over the pages: translucent viewer colour + blur, no turquoise */
+.bm-pdf-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-24);
+  background: color-mix(in srgb, var(--bm-pdf-bg) 40%, transparent);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+}
+
+.bm-pdf-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0 var(--space-4) var(--space-32);
+}
+
+.bm-pdf-filename {
+  flex: 1;
+  text-align: center;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-pdf-toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 var(--space-4);
+}
+
+.bm-pdf-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.bm-pdf-group--center { justify-content: center; }
+.bm-pdf-group--right  { justify-content: flex-end; }
+
+.bm-pdf-pages {
+  font: 14px/1.5 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-pdf .icon-btn {
+  width: var(--size-medium);
+  height: var(--size-medium);
+  color: var(--text-primary);
+}
+
+.bm-pdf .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-pdf-body {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  /* Top padding clears the floating header (title 40 + gap 8 + toolbar 32 + 16) */
+  padding: calc(var(--space-48) * 2) var(--space-16) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.bm-pdf-page {
+  width: 100%;
+  max-width: 606px;
+  background: var(--surface-default);
+  box-shadow: 0 2px 20px 2px rgba(9, 38, 138, 0.12);
+  transform-origin: top center;
+  transition: transform 0.15s;
+}
+
+.bm-pdf-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Reopen tab when the PDF is hidden ("Vis vedlegg") */
+.bm-pdf-show {
+  position: fixed;
+  right: var(--space-16);
+  bottom: var(--space-16);
+  z-index: 10;
+}
+
+/* ── Queue header (incoming/queue pattern) ─────────────────── */
+.bq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+}
+
+.bq-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+.bq-nav-count { min-width: var(--space-64); text-align: center; }
+
+.bq-card .bm-detail { padding: var(--space-24); }
+
+.bq-item-actions {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.bq-done {
+  padding: var(--space-64) var(--space-24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-16);
+  text-align: center;
+}
+
+.bq-done-icon {
+  width: var(--icon-size-large);
+  height: var(--icon-size-large);
+  color: var(--text-active);
+}
+
+.bq-done-title { font: 500 20px/1.3 "Rubik", sans-serif; color: var(--text-primary); }
+.bq-done-text  { font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); }
+
+/* ── Visningsvalg (Figma 3217:94311) — on top of .drawer ─────── */
+.bm-view {
+  width: 274px;
+  max-width: 274px;
+  max-height: calc(100vh - 220px);
+  padding: 0 0 var(--space-4);
+  background: var(--surface-background);
+  text-align: left;
+}
+
+.bm-view-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-12);
+}
+
+.bm-view-group {
+  padding: var(--space-8) var(--space-8) var(--space-4);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-view-group--divider {
+  border-top: 1px solid var(--border-muted);
+  margin-top: var(--space-4);
+}
+
+.bm-view-option,
+.bm-view-col {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--size-large);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-default);
+}
+
+.bm-view-option { width: 100%; }
+.bm-view-name { flex: 1; min-width: 0; }
+
+.bm-view-icon {
+  display: inline-flex;
+  width: var(--icon-size-medium);
+  height: var(--icon-size-medium);
+  flex-shrink: 0;
+  color: var(--text-primary);
+}
+
+.bm-view-icon svg { width: 100%; height: 100%; }
+
+.bm-view-cols { list-style: none; margin: 0; padding: 0; }
+.bm-view-drag { color: var(--text-muted); cursor: grab; }
+.bm-view-toggle { flex: 1; min-width: 0; }
+.bm-view-col--dragging { background: var(--action-secondary-rest); }
+
+/* ── Detail: empty fields, payment, more-menu ──────────────── */
+/* Empty select ("Velg") reads as a placeholder */
+select.input.bm-select-empty { color: var(--text-placeholder); }
+select.input.bm-select-empty option { color: var(--text-primary); }
+
+/* Automated text/date inputs (Figma 3232:96697) */
+.bm-auto .input:not(select) {
+  background-color: var(--surface-automation-rest);
+  border-color: var(--border-automation);
+}
+
+.bm-auto--input .input { padding-right: var(--space-40); }
+.bm-auto--input .bm-auto-icon { right: var(--space-12); }
+
+.bm-auto--date .input { padding-right: var(--space-64); }
+.bm-auto--date .bm-auto-icon { right: var(--space-40); }
+
+/* Amount with "NOK" prefix, value right-aligned */
+.bm-amount { position: relative; }
+
+.bm-amount .input {
+  padding-left: var(--space-64);
+  text-align: right;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+.bm-amount-prefix {
+  position: absolute;
+  left: var(--space-12);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+.bm-auto-icon-inline,
+.bm-auto-icon-inline svg {
+  display: inline-flex;
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+}
+
+.bm-amount--auto .input {
+  background-color: var(--surface-automation-rest);
+  border-color: var(--border-automation);
+}
+
+.bm-pay-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 2 × 3 as in Figma */
+  gap: var(--space-8) var(--space-12);
+}
+
+.bm-pay-grid .form-group { margin: 0; }
+
+/* Kebab menu in the title row */
+.bm-more-menu {
+  min-width: 240px;
+}
+
+.bm-more-menu .drawer-option:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+  background: transparent;
+}
+
+/* ── Comments (collapsible row, pattern from avvik-tilbakemelding-v1) ── */
+.bm-acc {
+  border-top: 1px solid var(--border-faint);
+  border-bottom: 1px solid var(--border-faint);
+}
+
+.bm-acc-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  padding: var(--space-12) 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.bm-acc-chevron,
+.bm-acc-chevron svg {
+  display: inline-flex;
+  width: var(--icon-size-small);
+  height: var(--icon-size-small);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.bm-acc--open .bm-acc-chevron { transform: rotate(180deg); }
+.bm-acc-body { display: none; padding-bottom: var(--space-16); }
+.bm-acc--open .bm-acc-body { display: block; }
+
+.bm-comment-list { display: flex; flex-direction: column; gap: var(--space-16); }
+.bm-comment { display: flex; gap: var(--space-12); }
+
+.bm-comment-avatar {
+  width: var(--size-medium);
+  height: var(--size-medium);
+  border-radius: var(--radius-full);
+  background: var(--surface-avatar);
+  color: var(--text-primary);
+  font: 500 12px/1 "Rubik", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bm-comment-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.bm-comment-head { display: flex; align-items: center; gap: var(--space-8); min-height: var(--size-small); }
+.bm-comment-author { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-comment-time { font: 12px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+
+.bm-comment-unread {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-info-active);
+  flex-shrink: 0;
+}
+
+.bm-comment-body { font: 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); white-space: pre-wrap; }
+
+.bm-comment-delete {
+  margin-left: auto;
+  width: var(--size-small);
+  height: var(--size-small);
+}
+
+.bm-comment-delete svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-comment-add { align-self: flex-start; }
+.bm-comment-new { display: flex; flex-direction: column; gap: var(--space-8); }
+.bm-comment-actions { display: flex; gap: var(--space-8); }
+
+/* ── Workspace + company tree pickers ──────────────────────── */
+/* Indeterminate checkbox (no system variant yet) */
+.checkbox-input:indeterminate + .checkbox-box {
+  background: var(--action-primary-rest);
+  border-color: var(--action-primary-rest);
+}
+
+.checkbox-input:indeterminate + .checkbox-box::after {
+  content: '';
+  display: block;
+  width: 8px;
+  height: 2px;
+  background: var(--text-on-action);
+}
+
+.bm-ws { margin-left: var(--space-12); }
+
+/* Darker turquoise than the topbar; no token for it, so mix the nav colour */
+.bm-ws-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  height: var(--size-medium);
+  padding: 0 var(--space-12);
+  border: none;
+  border-radius: var(--radius-default);
+  background: color-mix(in srgb, var(--surface-nav) 75%, var(--border-primary));
+  font: 14px/1 "Rubik", sans-serif;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bm-ws-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-tree-panel {
+  left: 0;
+  right: auto;
+  width: 340px;
+  max-width: 340px;
+  max-height: min(70vh, 560px);
+  padding: var(--space-12);
+  background: var(--surface-background);
+  gap: var(--space-8);
+}
+
+.bm-tree-search { width: 100%; }
+.bm-tree { display: flex; flex-direction: column; }
+
+.bm-tree-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--size-large);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-default);
+}
+
+.bm-tree-row:hover { background: var(--action-secondary-rest); }
+.bm-tree-row[data-depth="1"] { padding-left: var(--space-32); }
+.bm-tree-row[data-depth="2"] { padding-left: calc(var(--space-28) * 2); }
+.bm-tree-row[data-depth="3"] { padding-left: calc(var(--space-40) * 2); }
+.bm-tree-row[data-depth="4"] { padding-left: calc(var(--space-48) * 2); }
+
+.bm-tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-tree-row--right.bm-tree-row--on .bm-tree-name,
+.bm-tree-row--group .bm-tree-name { font-weight: 500; }
+
+.bm-tree-empty {
+  padding: var(--space-12) var(--space-8);
+  font: 14px/1.5 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-ws-foot {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-faint);
+  padding-top: var(--space-8);
+}
+
+/* Company filter in the table toolbar */
+.bm-cf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  width: 172px;
+  padding: 0 var(--space-8) 0 var(--space-16);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bm-cf-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); flex-shrink: 0; }
+.bm-cf-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.bm-cf-selected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.bm-cf-selected:not(:empty) {
+  padding-bottom: var(--space-8);
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.bm-cf-selected-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-cf-chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.bm-cf-chip { height: var(--size-medium); padding-right: var(--space-4); }
+
+.bm-cf-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-small);
+  height: var(--size-small);
+  border: none;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.bm-cf-chip-x:hover { background: var(--action-neutral-hover); }
+.bm-cf-chip-x svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+/* ── Pagination (bottom of the list) ───────────────────────── */
+.bm-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-top: 1px solid var(--border-muted);
+  background: var(--surface-default);
+  flex-shrink: 0;
+}
+
+.bm-pager-count {
+  background: none;
+  border: none;
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-default);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-link);
+  cursor: pointer;
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+.bm-pager-count:hover { background: var(--action-neutral-hover); }
+
+.bm-pager-btn {
+  width: var(--size-large);
+  height: var(--size-large);
+}
+
+.bm-pager-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-pager-btn:disabled {
+  background: var(--surface-disabled);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Page-size menu opens upwards from the bottom of the list */
+.bm-pager-menu {
+  top: auto;
+  bottom: calc(100% + var(--space-4));
+  min-width: 160px;
+}
+
+/* ── Figma 3238:108957 updates ─────────────────────────────── */
+.icon-btn[hidden] { display: none; }
+
+/* Sections separated by a hairline */
+.bm-section--divided {
+  border-top: 1px solid var(--border-muted);
+  padding-top: var(--space-24);
+}
+
+.bm-detail-head { border-bottom: none; padding-bottom: 0; }
+
+/* Fakturadetaljer */
+.bm-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+}
+
+.bm-inv-grid .form-group { margin: 0; }
+.bm-inv-desc { min-height: var(--size-large); }
+.bm-inv-paid { flex-shrink: 0; }
+.bm-inv-grid .bm-span { grid-column: 1 / -1; }
+.bm-payment-slot:empty { display: none; }
+
+/* Ordrelinjer */
+.bm-cost-total { font: 500 16px/1.3 "Rubik", sans-serif; }
+.bm-line--open .bm-line-name { font-weight: 500; }
+
+.bm-line-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+/* Currency picker in front of the amount */
+.bm-amount--currency .input { padding-left: calc(var(--space-64) + var(--space-24)); }
+.bm-amount--currency .bm-amount-prefix { pointer-events: auto; }
+
+.bm-currency {
+  border: none;
+  background: transparent;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+
+/* "Legg til/fjern felter" drawer (user screenshot) */
+.bm-fields { position: relative; }
+
+/* While the drawer is open the button keeps its hover state */
+.bm-fields .btn-tertiary[aria-expanded="true"] {
+  background: var(--action-tertiary-hover);
+  border-color: var(--action-tertiary-hover);
+}
+
+/* Footer of Ordrelinjer: field picker (applies to all lines) + new line */
+.bm-lines-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.bm-fields-menu {
+  /* Opens upwards: the button sits at the bottom of the line */
+  top: auto;
+  bottom: calc(100% + var(--space-4));
+  left: auto;
+  right: 0;
+  width: 280px;
+  max-width: 280px;
+  max-height: min(60vh, 520px);
+  padding: 0 0 var(--space-4);
+  background: var(--surface-background);
+  text-align: left;
+}
+
+.bm-fields-head {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-8) var(--space-8);
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.bm-fields-group {
+  padding: var(--space-12) var(--space-12) var(--space-4);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-muted);
+}
+
+.bm-fields-group--divider {
+  border-top: 1px solid var(--border-muted);
+  margin-top: var(--space-4);
+}
+
+.bm-fields-row {
+  display: flex;
+  width: 100%;
+  min-height: var(--size-large);
+  padding: var(--space-4) var(--space-12);
+}
+
+.bm-fields-row .bm-view-name { flex: 1; min-width: 0; }
+
+/* Locked switches: grey track, grey knob (no system variant) */
+.bm-fields-row .toggle-input:disabled + .toggle-track { background: var(--surface-disabled); }
+.bm-fields-row .toggle-input:disabled + .toggle-track .toggle-thumb { background: var(--surface-neutral-active); box-shadow: none; }
+.bm-fields-row:has(.toggle-input:disabled) { color: var(--text-primary); }
+
+/* Comment counter on the table row */
+.bm-comment-btn { position: relative; }
+
+.bm-comment-count {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  min-width: var(--space-16);
+  height: var(--space-16);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--surface-disabled);
+  color: var(--text-primary);
+  font: 500 12px/16px "Rubik", sans-serif;
+  text-align: center;
+}
+
+.bm-comment-btn--unread .bm-comment-count {
+  background: var(--action-primary-rest);
+  color: var(--text-on-action);
+}
+
+/* Prosjekt + Fakturerbar + påslag share one row (user screenshot) */
+.bm-project-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+}
+
+.bm-project-row .form-group { margin: 0; }
+.bm-billable { margin-top: var(--space-8); }
+
+/* Percentage input with a unit after the value */
+.bm-suffix { position: relative; }
+
+.bm-suffix .input {
+  text-align: right;
+  padding-right: var(--space-36);
+  font-feature-settings: 'lnum' 1, 'tnum' 1;
+}
+
+.bm-suffix-unit {
+  position: absolute;
+  right: var(--space-16);
+  top: 50%;
+  transform: translateY(-50%);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  pointer-events: none;
+}
+
+/* ── Design review round ───────────────────────────────────── */
+/* Toast (Figma 1581:27405): top centre, stacking */
+.bm-toast-stack {
+  position: fixed;
+  top: calc(var(--size-xl) + var(--space-16));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 400px;
+  max-width: calc(100vw - var(--space-32));
+  pointer-events: none;
+}
+
+.bm-toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding: var(--space-16) var(--space-8) var(--space-16) var(--space-16);
+  background: var(--surface-default);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-default);
+  box-shadow: 0 6px 8px -2px rgba(0, 0, 0, 0.04), 0 8px 16px -2px rgba(0, 0, 0, 0.06);
+  pointer-events: all;
+}
+
+.bm-toast-icon { width: var(--icon-size-small); height: var(--icon-size-small); flex-shrink: 0; color: var(--text-primary); }
+.bm-toast-text { flex: 1; min-width: 0; }
+.bm-toast-title { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-toast-body { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-toast-close svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+/* Saving indicator next to the voucher type */
+.bm-saved--saving { color: var(--text-active); }
+
+/* Error summary (Atlas validation-feedback: Alert error, heading + linked list) */
+.bm-error-summary { align-items: flex-start; outline: none; }
+.bm-error-summary:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.bm-error-heading { font: 500 14px/1.4 "Rubik", sans-serif; margin-bottom: var(--space-4); }
+.bm-error-list { margin: 0; padding-left: var(--space-20); display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Error beats the automation suggestion on the same field */
+.bm-auto .input.input-error,
+.bm-amount .input.input-error {
+  background: var(--surface-error-rest);
+}
+
+.bm-field-error { font-size: 12px; }
+
+/* Batch-action bar: filter row in info tint */
+.bm-batch { background: var(--surface-info-rest); }
+.table-toolbar[hidden] { display: none; }
+.bm-batch-count { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-batch-note { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+
+/* Narrow mode: bar at the top of the card — back link + "‹ 1 av n ›" */
+.bm-narrow-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--border-muted);
+}
+
+.bm-narrow-bar[hidden] { display: none; }
+.bm-back [data-icon] { display: inline-flex; }
+.bm-back [data-icon] svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-split--narrow-open .table-toolbar { display: none; }
+
+/* Company link sits with the statuses in narrow mode only */
+.bm-statuses { align-items: center; }
+.bm-company--inline { display: none; }
+.bm-status-list { display: flex; gap: var(--space-8); }
+.bm-split--narrow-open .bm-detail-head > .bm-company { display: none; }
+.bm-split--narrow-open .bm-company--inline { display: inline; }
+
+/* Field selector header: scope note + reset */
+.bm-fields-head { justify-content: space-between; align-items: center; padding-left: var(--space-12); }
+.bm-fields-scope { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+
+/* ── Filter overflow panel ─────────────────────────────────── */
+.bm-filter-anchor { flex-shrink: 0; }
+#filterBtn [data-icon] { display: inline-flex; }
+
+.bm-filter-badge {
+  min-width: var(--space-20);
+  height: var(--space-20);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--action-primary-rest);
+  color: var(--text-on-action);
+  font: 500 12px/20px "Rubik", sans-serif;
+  text-align: center;
+}
+
+.bm-filter-badge[hidden] { display: none; }
+
+.bm-filter-panel {
+  left: 0;
+  right: auto;
+  max-width: 360px;
+  width: 320px;
+  max-height: none;
+  overflow: visible;
+  padding: var(--space-12);
+  gap: var(--space-12);
+  background: var(--surface-default);
+}
+
+/* Controls stretch to the panel width */
+.bm-filter-panel > * { width: 100%; }
+.bm-filter-panel .input-search-wrap,
+.bm-filter-panel .toolbar-select,
+.bm-filter-panel .bm-cf-btn { width: 100%; }
+.bm-filter-panel .switcher { display: flex; }
+.bm-filter-panel .switcher-btn { flex: 1; }
+.bm-filter-panel .bm-cf-panel { left: 0; width: 100%; max-width: none; }
+/* Filters keep their size; overflow is handled by moving them into the panel */
+#filterRow > * { flex-shrink: 0; }
+
+/* Icon buttons in the filter row's right group: 2px apart */
+#filterBar .table-toolbar-actions { gap: var(--space-2); }
+
+/* Workspace selector (user screenshot): wide trigger, panel the same width */
+.bm-ws-btn {
+  width: 284px;
+  height: var(--size-large);
+  justify-content: space-between;
+  padding: 0 var(--space-12) 0 var(--space-16);
+}
+
+.bm-ws-panel {
+  width: 284px;
+  max-width: 284px;
+  top: calc(100% + var(--space-4));
+  padding: var(--space-8);
+}
+
+/* Workspace selector colours (Figma 3241:119308): rest / hover / open.
+ * Figma uses raw values with no tokens. Rest = --surface-nav; hover and
+ * open darken it with a surface token so we stay in the surface family. */
+.bm-ws-btn {
+  background: var(--surface-nav);
+  padding: 0 var(--space-8) 0 var(--space-12);
+  transition: background 0.1s;
+}
+
+.bm-ws-btn:hover { background: color-mix(in srgb, var(--surface-nav) 92%, var(--surface-tooltip)); }
+.bm-ws-btn[aria-expanded="true"] { background: color-mix(in srgb, var(--surface-nav) 86%, var(--surface-tooltip)); }
+.bm-ws-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+/* Panel per Figma: background surface, muted border, 8px padding, 24px under the search */
+.bm-ws-panel {
+  border-color: var(--border-muted);
+  border-radius: 0 0 var(--radius-default) var(--radius-default);
+  background: var(--surface-background);
+  gap: var(--space-24);
+}
+
+.bm-ws-panel .bm-tree-row { min-height: var(--space-20); padding: 0; gap: var(--space-8); border-radius: 0; }
+.bm-ws-panel .bm-tree { gap: var(--space-8); }
+.bm-ws-panel .bm-tree-row:hover { background: transparent; }
+.bm-ws-panel .bm-tree-row[data-depth="1"] { padding-left: var(--space-12); }
+.bm-ws-panel .bm-tree-row[data-depth="2"] { padding-left: var(--space-24); }
+.bm-ws-panel .bm-tree-row[data-depth="3"] { padding-left: var(--space-36); }
+.bm-ws-panel .bm-tree-row[data-depth="4"] { padding-left: var(--space-48); }
+
+/* ── Stort konsern (user screenshot) ───────────────────────── */
+.bm-large { margin-right: var(--space-16); white-space: nowrap; }
+
+/* Two columns: teams | companies in the active team */
+.bm-ws-panel--large {
+  width: auto;
+  max-width: none;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+}
+
+.bm-ws-large { display: flex; }
+/* Fixed column width in both pickers, however many columns are open (user request) */
+.bm-ws-col { display: flex; flex-direction: column; gap: var(--space-8); flex: 0 0 280px; width: 280px; min-width: 0; padding: var(--space-8); }
+.bm-ws-col--companies { display: none; border-left: 1px solid var(--border-muted); }
+.bm-ws-large--open .bm-ws-col--companies { display: flex; }
+
+.bm-team-list,
+.bm-team-companies {
+  display: flex;
+  flex-direction: column;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+}
+
+.bm-team {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-large);
+  padding: 0 var(--space-4) 0 var(--space-12);
+  border-radius: var(--radius-default);
+  cursor: pointer;
+}
+
+.bm-team:hover { background: var(--action-neutral-hover); }
+.bm-team--active { background: var(--action-secondary-rest); }
+.bm-team-check { flex: 1; min-width: 0; }
+.bm-team-open svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-ws-col-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--size-large);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-ws-col-head:empty { display: none; }
+.bm-ws-col-head .icon-btn { width: var(--size-medium); height: var(--size-medium); }
+.bm-ws-col-head .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-team-companies .bm-tree-row { min-height: var(--size-large); padding: 0 var(--space-12); }
+.bm-team-hint { color: var(--text-muted); }
+
+
+/* Nested company picker: two drill-down columns */
+.bm-nested-panel {
+  left: 0;
+  right: auto;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  overflow: visible;
+  background: var(--surface-background);
+}
+.bm-nested-panel[hidden] { display: none; }
+.bm-nested-right { border-left: 1px solid var(--border-muted); }
+.bm-nested-panel .bm-team-list { max-height: min(60vh, 340px); }
+.bm-nested-panel .bm-team .bm-tree-name { flex: 1; min-width: 0; }
+.bm-nested-panel .bm-team-open { display: flex; align-items: center; color: var(--text-primary); }
+.bm-nested-panel .bm-team-open svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+/* ── Generated invoice document in the PDF viewer ─────────── */
+.bm-doc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+  padding: var(--space-40) var(--space-36);
+  min-height: 760px;
+  font: 12px/1.5 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-doc p { margin: 0; }
+.bm-doc-head { display: flex; justify-content: space-between; gap: var(--space-24); }
+.bm-doc-supplier { font: 500 16px/1.3 "Rubik", sans-serif; }
+.bm-doc-muted { color: var(--text-muted); }
+.bm-doc-title { font: 500 20px/1.3 "Rubik", sans-serif; margin: 0 0 var(--space-8); text-align: right; letter-spacing: 0.04em; }
+.bm-doc-meta dl,
+.bm-doc-sum { display: grid; grid-template-columns: auto auto; gap: var(--space-2) var(--space-16); margin: 0; }
+.bm-doc-meta dt,
+.bm-doc-sum dt { color: var(--text-muted); }
+.bm-doc-meta dd,
+.bm-doc-sum dd { margin: 0; text-align: right; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.bm-doc-to { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.bm-doc-lines { width: 100%; border-collapse: collapse; }
+.bm-doc-lines th { text-align: left; font-weight: 500; padding: var(--space-4) 0; border-bottom: 1px solid var(--border-primary); }
+.bm-doc-lines td { padding: var(--space-4) 0; border-bottom: 1px solid var(--border-faint); }
+.bm-doc-num { text-align: right; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.bm-doc-sum { align-self: flex-end; min-width: 220px; }
+.bm-doc-total { font-weight: 500; padding-top: var(--space-4); border-top: 1px solid var(--border-primary); }
+.bm-doc-pay { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-12); border: 1px solid var(--border-muted); }
+.bm-doc-foot { margin-top: auto; color: var(--text-muted); text-align: center; }
+.bm-doc-lines th + th,
+.bm-doc-lines td + td { padding-left: var(--space-16); white-space: nowrap; }
+
+/* ── Filtervalg in the Filtre button (production pattern, user screenshot) ── */
+.bm-filter-panel {
+  width: 400px;
+  max-width: min(400px, calc(100vw - var(--space-32)));
+  padding: var(--space-24);
+  gap: var(--space-16);
+  background: var(--surface-background);
+}
+
+.bm-filter-title { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-filter-links { display: flex; justify-content: space-between; margin: 0 calc(var(--space-8) * -1); }
+.bm-filter-panel .form-group { margin: 0; }
+.bm-filter-range { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); }
+
+.bm-filter-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border-muted);
+}
+.bm-filter-more > * { width: 100%; }
+
+/* ── PeriodSelector (Atlas period.md; Storytime look) ──────── */
+.bm-period-trigger {
+  display: flex;
+  align-items: center;
+  height: var(--size-large);
+  width: 220px;
+  padding: 0 var(--space-4) 0 var(--space-16);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-default);
+  background: var(--surface-background);
+}
+
+.bm-period-trigger:focus-within { border-color: var(--border-focus); }
+
+.bm-period-label {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bm-period-label:focus-visible { outline: none; }
+.bm-period-step { width: var(--size-medium); height: var(--size-medium); }
+.bm-period-step svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+
+.bm-period-surface {
+  left: 0;
+  right: auto;
+  width: min(760px, calc(100vw - var(--space-48)));
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  padding: var(--space-16);
+  gap: var(--space-16);
+  background: var(--surface-default);
+}
+
+.bm-period-shortcuts { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-left: calc(var(--space-8) * -1); }
+.bm-period-bands { overflow-x: auto; padding-bottom: var(--space-4); }
+.bm-band-grid { display: grid; grid-auto-rows: var(--size-medium); width: max-content; }
+
+.bm-band-label {
+  grid-column: 1;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  background: var(--surface-default);
+  font: 500 12px/1 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-band-cell {
+  border: none;
+  border-left: 1px solid var(--border-faint);
+  border-bottom: 1px solid var(--border-faint);
+  background: transparent;
+  font: 12px/1 "Rubik", sans-serif;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.bm-band-cell:hover { background: var(--action-neutral-hover); }
+.bm-band-cell--on { background: var(--surface-info-hover); color: var(--text-active); font-weight: 500; }
+.bm-band-cell--on.bm-band-cell--week { box-shadow: inset 0 -3px 0 var(--action-primary-rest); }
+
+.bm-period-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.bm-period-summary { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-band-cell[data-kind="year"] { text-align: left; padding-left: var(--space-8); }
+.bm-filter-more .bm-period-trigger { width: 100%; }
+
+/* ── Horizontal scroll: checkbox + Selskap stay put on the left ── */
+
+.bm-table .col-check,
+.bm-table .col-sticky {
+  position: sticky;
+  z-index: 1;
+}
+
+.bm-table .col-check { left: 0; }
+.bm-table .col-sticky { left: var(--space-32); }
+.bm-table tbody td.col-check,
+.bm-table tbody td.col-sticky { background: var(--surface-default); }
+.bm-main--split .bm-table thead th.col-check,
+.bm-main--split .bm-table thead th.col-sticky { z-index: 2; }
+
+/* ── Resizable columns ─────────────────────────────────────── */
+.bm-table thead th[data-col] { position: relative; }
+.bm-main--split .bm-table thead th[data-col] { position: sticky; }
+
+.bm-col-resize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--space-8);
+  cursor: col-resize;
+  z-index: 3;
+}
+
+.bm-col-resize::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  right: var(--space-2);
+  width: 2px;
+  border-radius: var(--radius-full);
+  background: transparent;
+}
+
+.bm-table thead th:hover .bm-col-resize::after { background: var(--border-muted); }
+.bm-col-resize:hover::after,
+.bm-col-resize:focus-visible::after,
+body.bm-resizing .bm-col-resize::after { background: var(--border-active); }
+.bm-col-resize:focus-visible { outline: none; }
+
+/* Row actions: only the comment icon is left */
+.bm-table .col-actions { width: 56px; }
+/* Comment button fills the cell; ellipsis would otherwise render a stray dot */
+.bm-table td.col-actions { padding-inline: var(--space-8); text-overflow: clip; }
+
+/* ── Avansert bilag / Tolldeklarasjon / Inntekt ─────────────── */
+.bm-form-slot { display: contents; }
+
+.bm-entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.bm-entry {
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-default);
+  padding: var(--space-8) var(--space-12) var(--space-12);
+}
+
+.bm-entry-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--size-medium);
+}
+
+.bm-entry-head .icon-btn { width: var(--size-small); height: var(--size-small); }
+
+.bm-entry-title {
+  flex: 1;
+  font: 500 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+
+.bm-entry-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-12);
+  align-items: start;
+}
+
+.bm-entry-body .form-group { margin: 0; }
+.bm-entry-body .bm-span { grid-column: 1 / -1; }
+
+.bm-total-label { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+
+.bm-section-note { font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); }
+
+.bm-num { text-align: right; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+
+.bm-vat-summary .col-num { text-align: right; font-feature-settings: 'lnum' 1, 'tnum' 1; }
+.bm-vat-summary .bm-vat-sum { font-weight: 500; }
+
+.bm-pay-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+
+@media (max-width: 480px) {
+  .bm-entry-body { grid-template-columns: minmax(0, 1fr); }
+}
+.bm-vat-summary { overflow-x: auto; }
+.bm-vat-summary table { width: 100%; }
+.bm-vat-summary .tx-table th,
+.bm-vat-summary .tx-table td { white-space: nowrap; padding-inline: var(--space-4); font-size: 12px; }
+.bm-vat-summary .tx-table th:first-child,
+.bm-vat-summary .tx-table td:first-child { padding-left: var(--space-8); }
+.bm-vat-summary .tx-table th:last-child,
+.bm-vat-summary .tx-table td:last-child { padding-right: var(--space-8); }
+
+/* Bokfør in the split view: the posted voucher slides out to the right and
+ * the next slides in after it. The content moves inside the panel, which
+ * clips it, so nothing is drawn over the panel's edges. */
+@keyframes bm-slide-out { to { opacity: 0; transform: translateX(var(--space-48)); } }
+@keyframes bm-slide-in { from { opacity: 0; transform: translateX(calc(-1 * var(--space-48))); } }
+.bm-detail--out,
+.bm-detail--in { overflow-x: hidden; }
+.bm-detail--out { pointer-events: none; }
+.bm-detail--out > :not(.bm-form-slot),
+.bm-detail--out > .bm-form-slot > * { animation: bm-slide-out 200ms ease-in forwards; }
+.bm-detail--in > :not(.bm-form-slot),
+.bm-detail--in > .bm-form-slot > * { animation: bm-slide-in 260ms ease-out; }
+
+/* Toolbar tooltips: the anchor disappears with its button */
+.tooltip-anchor:has(> .icon-btn[hidden]) { display: none; }
+/* Rightmost button: keep the tooltip inside the card */
+.bm-tooltip-end .tooltip { left: auto; right: 0; transform: none; }
+
+/* Kostnader: gear by the heading opens the field picker downwards */
+.bm-section-title-group { display: flex; align-items: center; gap: var(--space-8); }
+.bm-fields .icon-btn[aria-expanded="true"] { background: var(--action-tertiary-hover); }
+.bm-fields .bm-fields-menu { top: calc(100% + var(--space-4)); bottom: auto; left: 0; right: auto; }
+
+/* Closed line: "25 % mva." with the full code in a tooltip */
+.bm-line-mva-slot { flex-shrink: 0; display: inline-flex; }
+.bm-line-mva {
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: var(--space-2);
+  white-space: nowrap;
+}
+.bm-line-mva .tooltip { bottom: calc(100% + var(--space-8)); left: auto; right: 0; transform: none; white-space: normal; width: max-content; max-width: calc(var(--space-64) * 3.5); }
+
+/* Gear tooltips: hidden while the gear's panel is open */
+.tooltip-anchor:has(> [aria-expanded="true"]) > .tooltip { display: none; }
+
+/* Kostnad fields in the order of the user's sheet: rows start a new line */
+.bm-cell { min-width: 0; }
+.bm-cell .form-group { margin: 0; }
+.bm-cell--start { grid-column-start: 1; }
+.bm-row-gap { grid-column: 1 / -1; height: var(--space-4); }
+
+/* Wide detail pane: three inputs per row in a kostnad line */
+.bm-lines { container-type: inline-size; }
+@container (min-width: 600px) {
+  .bm-line-body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Table: several cost accounts → first one + "+N" with a tooltip (user screenshot) */
+.bm-multi { display: flex; align-items: baseline; gap: var(--space-4); min-width: 0; cursor: default; }
+.bm-multi-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-multi-count { flex-shrink: 0; }
+.bm-float-tip { position: fixed; bottom: auto; transform: none; z-index: 1000; }
+
+/* Company picker: number of vouchers per company */
+.bm-tree-count { font-weight: 400; color: var(--text-muted); font-feature-settings: 'tnum' 1; }
+
+/* Table empty state (Atlas patterns/empty-states.md: row layout, 32px between,
+ * 12px title → description, 24px text → buttons, ≥ 64px around in a table) */
+/* Empty: the scroll area keeps only the header row; the empty state fills the list */
+.bm-list-scroll.bm-list-scroll--empty,
+.bm-main--split .bm-list-scroll.bm-list-scroll--empty { flex: 0 0 auto; }
+.bm-empty-state[hidden] { display: none; }
+.bm-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-32);
+  flex: 1;
+  padding: var(--space-64) var(--space-24);
+}
+.bm-empty-illustration { flex-shrink: 0; width: calc(var(--space-48) * 2 + var(--space-4)); height: auto; } /* 100 × 100 (Atlas) */
+.bm-empty-content { display: flex; flex-direction: column; max-width: calc(var(--space-64) * 6); }
+.bm-empty-content .bm-empty-title { font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-empty-desc { margin-top: var(--space-12); font: 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-empty-actions { margin-top: var(--space-24); display: flex; gap: var(--space-8); }
+@media (max-width: 640px) {
+  .bm-empty-state { flex-direction: column; align-items: flex-start; }
+}
+
+/* Periodisering in a kostnad line */
+.bm-periodize { display: flex; flex-direction: column; gap: var(--space-12); margin-top: var(--space-16); }
+.bm-period-title { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-period-toggle { display: flex; justify-content: flex-end; }
+.bm-periodize .form-group { margin: 0; }
+.bm-period-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--space-64) * 2), 1fr));
+  gap: var(--space-8) var(--space-12);
+}
+
+/* "Bokfør alle" skipped a voucher: the row and its reason line turn yellow */
+.bm-table tr.bm-row--failed td,
+.bm-table tr.bm-row--failed:hover td,
+.bm-table tr.bm-fail-row td { background: var(--surface-warning-rest); }
+.bm-table tr.bm-row--failed td { border-bottom-color: transparent; }
+.bm-table tr.bm-fail-row td { padding-top: 0; white-space: normal; overflow: visible; cursor: pointer; }
+.bm-fail-msg {
+  position: sticky;
+  left: var(--space-16);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  font: 14px/1.4 "Rubik", sans-serif;
+  color: var(--text-primary);
+}
+.bm-fail-msg svg { width: var(--icon-size-small); height: var(--icon-size-small); flex-shrink: 0; }
+
+
+/* Batch action with a counter: "Bokfør [3]" */
+.bm-count-btn { gap: var(--space-8); }
+.bm-btn-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-small);
+  height: var(--size-small);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-default);
+  background: var(--action-primary-active);
+  color: var(--text-on-action);
+  font: 500 14px/1 "Rubik", sans-serif;
+  font-feature-settings: 'tnum' 1;
+}
+
+.bm-title-btn:hover { background: var(--action-neutral-hover); }
+.bm-title-btn:active,
+.bm-title-btn[aria-expanded="true"] { background: var(--action-neutral-active); }
+.bm-title-btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+/* Selected yellow row (user spec FFEFC6; no exact Atlas token, so mixed from the
+ * warning surfaces → ≈ FDEEC7). The reason line under it follows the row. */
+.bm-table tr.bm-row--failed.bm-row--active td,
+.bm-table tr.bm-row--failed.bm-row--active:hover td,
+.bm-table tr.bm-row--failed:has([data-check]:checked) td,
+.bm-table tr.bm-row--failed.bm-row--active + tr.bm-fail-row td,
+.bm-table tr.bm-row--failed:has([data-check]:checked) + tr.bm-fail-row td {
+  background: color-mix(in srgb, var(--surface-warning-active) 10%, var(--surface-warning-highlight));
+}
+
+
+
+/* Workspace for the big groups: Finder-style columns, up to three side by side */
+.bm-ws-col--sub { border-left: 1px solid var(--border-muted); }
+
+/* Next step per row, sticky on the right (user screenshot) */
+.bm-table .col-next {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  width: 104px;
+  text-align: right;
+  overflow: visible;
+  text-overflow: clip;
+  padding-inline: var(--space-8);
+}
+.bm-table tbody td.col-next { background: var(--surface-default); }
+.bm-table thead th.col-next { z-index: 2; }
+.bm-table .col-next .btn { white-space: nowrap; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Company rows in the column pickers get the same height as team/portefølje rows */
+.bm-ws-col .bm-team-list .bm-tree-row {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-large);
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-default);
+}
+.bm-ws-col .bm-team-list .bm-tree-row:hover { background: var(--action-neutral-hover); }
+
+/* DESIGN: split view open → no next-step column; the panel's Bokfør is the action */
+
+.bm-mode { margin-right: 0; }
+
+/* DESIGN: Last opp */
+.bm-upload-modal { width: min(560px, calc(100vw - var(--space-32))); }
+.bm-drop {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-8);
+  padding: var(--space-24) var(--space-16);
+  border: 1px dashed var(--border-muted); border-radius: var(--radius-default);
+  background: var(--surface-background); text-align: center; margin-bottom: var(--space-16);
+}
+.bm-drop-icon svg { width: var(--size-medium); height: var(--size-medium); color: var(--text-muted); }
+.bm-drop-text { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-drop-hint { font: 12px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-file-picker { border: 1px solid var(--border-muted); border-radius: var(--radius-default); padding: var(--space-8) var(--space-12); margin: 0 0 var(--space-16); }
+.bm-file-picker[hidden] { display: none; }
+.bm-file-row { display: flex; align-items: center; gap: var(--space-8); min-height: var(--size-large); }
+.bm-chosen-list { list-style: none; padding: 0; margin: var(--space-4) 0 var(--space-16); display: flex; flex-direction: column; gap: var(--space-4); }
+.bm-chosen-list li { display: flex; align-items: center; gap: var(--space-8); font: 14px/1.4 "Rubik", sans-serif; }
+.bm-chosen-list svg { width: var(--icon-size-small); height: var(--icon-size-small); color: var(--text-muted); flex-shrink: 0; }
+.bm-chosen-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-chosen-size { color: var(--text-muted); font-size: 12px; flex-shrink: 0; }
+.bm-new-chip { margin-left: var(--space-4); }
+#uploadBtn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+#uploadBtn { gap: var(--space-8); }
+
+/* DESIGN: the page has a fixed height and the table scrolls inside the card
+ * (user request). The pager is always at the bottom of the list, at a fixed
+ * height, with a faint shadow above it so the rows read as passing under it. */
+html.bm-mode-design .bm-main--split .bm-pager {
+  box-sizing: border-box;
+  height: var(--size-xl);
+  padding-top: 0;
+  padding-bottom: 0;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 calc(-1 * var(--space-2)) var(--space-8) color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+/* Company picker inside the upload modal: full width, panel may leave the modal */
+.bm-upload-modal, .bm-upload-modal .modal-body { overflow: visible; }
+.bm-upload-modal #uploadCompany .bm-cf-btn { width: 100%; }
+.bm-nested-panel .radio-label { display: inline-flex; }
+
+/* DESIGN: no period selector (user request); the list always shows all periods */
+html.bm-mode-design #period { display: none; }
+
+/* DESIGN: Registreringsmodus toggle in the table toolbar; the PDF stays open */
+.bm-reg-toggle { white-space: nowrap; margin-right: var(--space-8); }
+.bm-reg-toggle[hidden] { display: none; }
+html.bm-mode-design #pdf [data-pdf="close"],
+html.bm-mode-design #showPdf { display: none; }
+
+/* DESIGN: no close button — Registreringsmodus switches the split view */
+html.bm-mode-design #toolbarClose { display: none; }
+.bm-next-btn { gap: var(--space-4); }
+.bm-next-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-table .col-next { width: 128px; }
+
+/* DESIGN: overdue rows are red with "Forfallsdatoen er passert" under (user screenshot) */
+.bm-table tr.bm-row--overdue td,
+.bm-table tr.bm-overdue-row td { background: var(--surface-error-rest); }
+/* Hover on either line of a red row: error-hover on both (user request) */
+.bm-table tr.bm-row--overdue:hover td,
+.bm-table tr.bm-row--overdue:hover + tr.bm-overdue-row td,
+.bm-table tr.bm-overdue-row:hover td,
+.bm-table tr.bm-row--overdue:has(+ tr.bm-overdue-row:hover) td { background: var(--surface-error-hover); }
+.bm-table tr.bm-row--overdue td { border-bottom-color: transparent; }
+.bm-table tr.bm-row--overdue.bm-row--active td,
+.bm-table tr.bm-row--overdue:has([data-check]:checked) td,
+.bm-table tr.bm-row--overdue.bm-row--active + tr.bm-overdue-row td,
+.bm-table tr.bm-row--overdue:has([data-check]:checked) + tr.bm-overdue-row td { background: var(--surface-error-hover); }
+
+/* DESIGN: the blue selected stripe runs down the whole row, reason line included */
+html.bm-mode-design .bm-table tbody tr.bm-row--active + tr.bm-fail-row td:first-child {
+  box-shadow: inset 3px 0 0 var(--action-primary-rest);
+}
+
+/* DESIGN: list continues behind the detail pane → soft shadow on the pane's left edge */
+/* DESIGN: faint shadows, no line, on the sticky columns while the table scrolls
+ * behind them: left of the action column while there is more to the right, right
+ * of Selskap once scrolled from the start (user request). Gradients rather than
+ * box-shadow, which isn't drawn on cells when the table collapses its borders. */
+html.bm-mode-design .bm-split-body.bm-list-scrolled .bm-table .col-sticky::after,
+html.bm-mode-design .bm-split-body.bm-list-scrolled .bm-table .bm-reason-cell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: var(--space-8);
+  background: linear-gradient(to right, color-mix(in srgb, var(--text-primary) 3%, transparent), transparent);
+  pointer-events: none;
+}
+/* The reason message sticks with Checkbox + Selskap; its text may run on past them */
+html.bm-mode-design .bm-table td.bm-reason-cell { position: sticky; left: 0; z-index: 1; overflow: visible; white-space: nowrap; }
+html.bm-mode-design .bm-split-body.bm-list-more .bm-table .col-next::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  width: var(--space-8);
+  background: linear-gradient(to left, color-mix(in srgb, var(--text-primary) 3%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* DESIGN: comments in the detail are always open — a static heading, no toggle */
+.bm-acc--static .bm-acc-head { cursor: default; margin: 0; font-weight: 500; }
+
+/* DESIGN: comment button in the table's sticky right column; while the split view
+ * is open only this button is left there (the next-step button hides) */
+html.bm-mode-design .bm-table td.col-next { white-space: nowrap; text-overflow: clip; }
+html.bm-mode-design .bm-table .col-next .bm-next-cell { display: inline-flex; align-items: center; gap: var(--space-4); }
+html.bm-mode-design .bm-split-body:not(.bm-split-body--closed) .bm-table .col-next { display: table-cell; width: 56px; }
+html.bm-mode-design .bm-split-body:not(.bm-split-body--closed) .bm-table .col-next .bm-next-btn { display: none; }
+html.bm-mode-design .bm-split-body--closed .bm-table .col-next { width: var(--bm-next-w, 168px); }
+/* Comment button sits close to the line on the left, the same in every row */
+html.bm-mode-design .bm-table .col-next { text-align: right; padding-left: var(--space-4); padding-right: var(--space-12); }
+
+/* DESIGN: comment modal */
+.bm-comment-modal .modal-body { max-height: 60vh; overflow-y: auto; }
+.bm-comment-modal .bm-comment-list { gap: var(--space-16); }
+.bm-comment-empty { color: var(--text-muted); font-size: 14px; margin: 0; }
+
+/* DESIGN: company avatar (Atlas Avatar small: 24px, initials 12px medium, colour
+ * picked from the first letter as Atlas getInitialsColor does) */
+.bm-company-cell { display: inline-flex; align-items: center; gap: var(--space-8); min-width: 0; max-width: 100%; vertical-align: middle; }
+.bm-company-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.bm-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-small);
+  height: var(--size-small);
+  border-radius: var(--radius-full);
+  background: var(--surface-avatar);
+  color: var(--text-primary);
+  font: 500 12px/1 "Rubik", sans-serif;
+  user-select: none;
+}
+
+/* DESIGN: the "+N" on several cost accounts / mva codes is blue (user request) */
+html.bm-mode-design .bm-multi-count { color: var(--text-link); }
+
+/* DESIGN: type chip in the table keeps to the cell width */
+.bm-type-chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: calc(var(--size-small) - 2px); vertical-align: middle; }
+
+/* DESIGN: drag area on the PDF pane's left edge (over the existing grip) */
+.bm-pdf-resize {
+  position: relative;
+  flex: none;
+  width: 0;
+  z-index: 4;
+  outline: none;
+}
+.bm-pdf-resize::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--space-4));
+  width: var(--space-12);
+  cursor: col-resize;
+}
+.bm-pdf-resize:hover + .bm-pdf,
+.bm-pdf-resize:focus-visible + .bm-pdf,
+body.bm-resizing .bm-pdf-resize + .bm-pdf { border-left-color: var(--border-active); }
+.bm-pdf-resize:hover + .bm-pdf::before,
+.bm-pdf-resize:focus-visible + .bm-pdf::before { background: var(--border-active); }
+.bm-pdf-resize + .bm-pdf[hidden] { display: none; }
+
+/* DESIGN: Beskrivelse gets the Atlas input hover (atl-input--text:hover →
+ * blue-40 = --border-hover), user request */
+html.bm-mode-design .bm-detail .input:is(.bm-inv-desc, [data-inv="beskrivelse"], [data-h="beskrivelse"], [data-f="beskrivelse"]):not(:disabled):not(:read-only):not(:focus):hover {
+  border-color: var(--border-hover);
+}
+
+/* DESIGN: Beskrivelse edited in the table (user request). The cell reads as plain
+ * text; hover shows the input border (Atlas input hover), focus the focus border. */
+.bm-table td.bm-td-edit { padding-top: 0; padding-bottom: 0; padding-inline: var(--space-4); text-overflow: clip; }
+.bm-table .bm-cell-input {
+  height: var(--size-medium);
+  padding: 0 var(--space-8);
+  border-color: transparent;
+  background: transparent;
+  text-overflow: ellipsis;
+  cursor: text;
+}
+/* Hovering the row turns the cell into an input; hovering the field itself gives
+ * the Atlas input hover */
+.bm-table tr:hover .bm-cell-input,
+.bm-table tr:has(+ tr.bm-fail-row:hover) .bm-cell-input:not(:focus) { border-color: var(--border-primary); background: var(--surface-background); }
+.bm-table tr .bm-cell-input:hover { border-color: var(--border-hover); background: var(--surface-background); }
+.bm-table tr .bm-cell-input:focus { border-color: var(--border-focus); background: var(--surface-background); }
+.bm-table .bm-cell-input::placeholder { color: var(--text-primary); }
+
+/* DESIGN: the Selskap cell must not clip its shadow; the name keeps its own
+ * ellipsis inside the avatar cell */
+html.bm-mode-design .bm-table td.col-sticky { overflow: visible; text-overflow: clip; }
+html.bm-mode-design .bm-table td.col-sticky .bm-company-cell { overflow: hidden; }
+
+/* DESIGN: popover with the latest comment, from the table's comment button */
+.bm-comment-peek {
+  position: fixed;
+  z-index: 300;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - var(--space-16));
+  padding: var(--space-12) var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  background: var(--surface-default);
+  border: 1px solid var(--border-muted);
+  border-radius: var(--radius-default);
+  pointer-events: none;
+}
+.bm-comment-peek .bm-comment-body {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bm-comment-peek-more { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+/* DESIGN: a row with a reason line below has no border between them. Hide it
+ * (rather than make it transparent), so the sticky action cell shows no gap */
+html.bm-mode-design .bm-table tr:has(+ tr.bm-fail-row) td { border-bottom-style: hidden; }
+
+/* DESIGN: "Lagret" / "Lagrer …" next to the cloud */
+.bm-saved-label { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+/* DESIGN: no save indicator next to the voucher type — too much (user request) */
+html.bm-mode-design .bm-saved-label { display: none; }
+
+/* DESIGN: the reason message stays within Checkbox + Selskap (that column grows to fit it) */
+html.bm-mode-design .bm-table td.bm-reason-cell { white-space: nowrap; }
+
+/* DESIGN: a bigger PDF (user request) — up to 34 % of the window, but never so wide
+ * that list + detail (720px) stop fitting beside it; never smaller than before */
+html.bm-mode-design .bm-pdf { width: clamp(360px, max(28vw, min(34vw, 100vw - 1040px)), 720px); }
+/* …and in a narrow detail panel the actions (Hopp over, Bokfør) wrap below the type
+ * instead of running past the edge */
+html.bm-mode-design .bm-title-row { flex-wrap: wrap; row-gap: var(--space-8); }
+
+/* DESIGN: Nullstill in the topbar */
+.bm-reset { white-space: nowrap; }
+/* display:flex above would otherwise beat the hidden attribute and keep it on screen */
+.bm-comment-peek[hidden] { display: none; }
+
+/* DESIGN: quicker slide-out after Bokfør (user request); the timer in slideTo matches */
+html.bm-mode-design .bm-detail--out > :not(.bm-form-slot),
+html.bm-mode-design .bm-detail--out > .bm-form-slot > * { animation-duration: 100ms; }
+
+/* DESIGN: Leverandørfaktura detail per the user's screenshot ─────────────── */
+/* Invoice total in the Fakturadetaljer head */
+.bm-inv-total { font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); white-space: nowrap; }
+/* Interntransaksjon under Leverandør */
+.bm-intern { margin-top: var(--space-8); }
+/* Kommentarer (n) as a link in the status line */
+.bm-comments-link {
+  border: none; background: none; padding: 0; cursor: pointer;
+  font: 14px/1.5 "Rubik", sans-serif; color: var(--text-link);
+}
+.bm-comments-link:hover { text-decoration: underline; }
+/* Antall: − value + (Atlas number stepper) */
+.bm-stepper {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  height: var(--size-large); box-sizing: border-box;
+  border: 1px solid var(--border-primary); border-radius: var(--radius-default);
+  background: var(--surface-background);
+}
+.bm-stepper .icon-btn { width: var(--size-large); height: calc(var(--size-large) - 2px); border-radius: 0; }
+.bm-stepper .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-stepper .input {
+  width: var(--space-40); height: calc(var(--size-large) - 2px); padding: 0; border: none;
+  text-align: center; background: transparent; -moz-appearance: textfield;
+}
+.bm-stepper .input::-webkit-outer-spin-button,
+.bm-stepper .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.bm-stepper:focus-within { border-color: var(--border-focus); }
+/* Betaling, nothing registered: illustration + text */
+.bm-pay-empty {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-24);
+  padding: var(--space-32) var(--space-16);
+}
+.bm-pay-empty img { flex: none; }
+.bm-pay-empty-title { margin: 0 0 var(--space-4); font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-pay-empty-text { margin: 0; font: 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); }
+/* Foot of Kostnadsoversikt: Legg til/fjern felter + Ny ordrelinje, right-aligned */
+html.bm-mode-design .bm-lines-foot { display: flex; justify-content: flex-end; gap: var(--space-8); }
+html.bm-mode-design .bm-lines-foot .btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+html.bm-mode-design .bm-lines-foot .bm-fields-menu { right: 0; left: auto; bottom: calc(100% + var(--space-4)); top: auto; }
+/* (an older rule stacks .bm-pay-empty in a column; the screenshot has them side by side) */
+html.bm-mode-design .bm-section .bm-pay-empty { flex-direction: row; text-align: left; }
+html.bm-mode-design .bm-more[hidden] { display: none; }
+
+/* DESIGN: Kostnadsoversikt foot — Ny kostnad left, the three sums right (user screenshot) */
+html.bm-mode-design .bm-lines-foot--sums { justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-16); }
+.bm-cost-sums { display: flex; gap: var(--space-40); margin-left: auto; }
+.bm-cost-sum { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.bm-cost-sum-label { font: 14px/1.4 "Rubik", sans-serif; color: var(--text-muted); white-space: nowrap; }
+.bm-cost-sum-value { font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.bm-mode-design [data-section="costs"] .bm-section-meta { display: flex; align-items: center; gap: var(--space-8); }
+
+/* DESIGN: Ordrelinjer modal (user screenshot; size overridden on request) */
+.modal.bm-order-modal { width: min(1280px, calc(100vw - var(--space-48))); max-width: none; max-height: calc(100vh - var(--space-48)); display: flex; flex-direction: column; overflow: visible; }
+.bm-order-close { position: absolute; top: var(--space-16); right: var(--space-16); }
+.bm-order-close .modal-close { position: static; }
+.bm-order-tools, .bm-order-batch { display: flex; gap: var(--space-12); align-items: center; padding: var(--space-16) var(--space-24); border-top: 1px solid var(--border-muted); min-height: var(--size-large); }
+.bm-order-tools[hidden], .bm-order-batch[hidden] { display: none; }
+.bm-order-tools .btn svg, .bm-order-tools .input-search-icon svg, .bm-order-batch .btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-order-tools .btn, .bm-order-batch .btn { gap: var(--space-8); }
+.bm-order-tools .input-search-wrap { width: 280px; }
+.bm-order-filter { left: 0; right: auto; width: 320px; padding: var(--space-16); }
+.bm-order-batch { background: var(--surface-info-rest); }
+.bm-order-batch-n { font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); white-space: nowrap; }
+.bm-order-batch select.input { width: 220px; }
+.bm-order-scroll { flex: 1; min-height: 0; overflow: auto; border-top: 1px solid var(--border-muted); }
+.bm-order-scroll:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.bm-order-table { width: 100%; table-layout: fixed; }
+.bm-order-table thead th { position: sticky; top: 0; z-index: 2; }
+.bm-order-table th:nth-child(2) { width: 22%; }
+.bm-order-table th:nth-child(3) { width: 20%; }
+.bm-order-table th:nth-child(4) { width: 12%; }
+.bm-order-table th:nth-child(5) { width: 8%; }
+.bm-order-table th:nth-child(6) { width: 12%; }
+.bm-order-table th:nth-child(7) { width: 12%; }
+.bm-order-table .bm-ol-check { width: 48px; }
+.bm-order-table .bm-ol-act { width: 104px; text-align: right; white-space: nowrap; }
+.bm-order-table .bm-ol-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bm-order-table td { padding-block: var(--space-8); padding-inline: var(--space-4); }
+.bm-order-table th { padding-inline: var(--space-4) ; }
+.bm-order-table td:first-child, .bm-order-table th:first-child { padding-left: var(--space-16); }
+.bm-order-table td.bm-ol-num > span { padding-right: var(--space-12); }
+/* Editing table rows (KB): fields read as text at rest, every editable field in the
+ * row shows as a field on row hover or keyboard focus; the box is there at rest,
+ * transparent, so nothing moves */
+.bm-order-table .bm-ol-field {
+  width: 100%; min-width: 0; height: var(--size-medium); padding-inline: var(--space-8);
+  border-color: transparent; background-color: transparent; text-overflow: ellipsis;
+}
+.bm-order-table .bm-ol-num .bm-ol-field { text-align: right; }
+.bm-order-table select.bm-ol-field { background-image: none; padding-right: var(--space-8); cursor: pointer; }
+.bm-order-table tbody tr:hover .bm-ol-field,
+.bm-order-table tbody tr:focus-within .bm-ol-field { border-color: var(--border-primary); background-color: var(--surface-background); }
+.bm-order-table tbody tr:hover select.bm-ol-field,
+.bm-order-table tbody tr:focus-within select.bm-ol-field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5l5 5 5-5' stroke='%23818794' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  padding-right: var(--space-32);
+}
+.bm-order-table tbody tr .bm-ol-field:hover { border-color: var(--border-hover); }
+.bm-order-table tbody tr .bm-ol-field:focus { border-color: var(--border-focus); }
+.bm-order-table tbody tr:hover td { background: var(--surface-info-rest); }
+.bm-order-table tbody tr.bm-ol-selected td { background: var(--surface-info-rest); }
+.bm-order-table .bm-ol-tip { display: block; }
+.bm-order-table .bm-ol-tip .tooltip { white-space: normal; width: max-content; max-width: 320px; }
+.bm-order-table tfoot td { border-top: 1px solid var(--border-muted); padding-block: var(--space-8); font: 500 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); background: var(--surface-default); position: sticky; bottom: 0; }
+.bm-ol-empty { text-align: center; padding-block: var(--space-32); color: var(--text-muted); }
+.bm-ol-empty p { margin: 0 0 var(--space-4); }
+.bm-ol-empty-title { font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-order-foot { flex-direction: column; align-items: flex-start; gap: var(--space-16); border-top: 1px solid var(--border-muted); }
+.bm-order-actions { display: flex; gap: var(--space-8); }
+.bm-order-gives { margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-order-gives-n { font-weight: 500; color: var(--text-primary); }
+
+/* DESIGN: detail head per the user's screenshot — Minimer / Fullskjerm on top,
+ * the company link leads the status line, no save cloud */
+/* Figma 3377:126972: 40px icon buttons side by side (no gap), 20px icons, 12px above the title */
+.bm-head-tools { display: flex; gap: 0; margin-bottom: var(--space-12); }
+.bm-head-tools .tooltip-anchor { display: inline-flex; }
+.bm-head-tools .icon-btn { width: var(--size-large); height: var(--size-large); }
+.bm-head-tools .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+html.bm-mode-design .bm-detail-head > .bm-company { display: none; }
+html.bm-mode-design .bm-company--inline { display: inline; }
+html.bm-mode-design .bm-saved { display: none; }
+/* …not in the detail-only view (fullskjerm or narrow): "Tilbake til listen" is there (user request) */
+.bm-split-body--narrow .bm-head-tools { display: none; }
+/* DESIGN: detail-panel tooltips are drawn by the floating tooltip instead (they
+ * can cross the panel edge); the inline one never shows */
+html.bm-mode-design .bm-detail .tooltip-anchor:hover .tooltip,
+html.bm-mode-design .bm-detail .tooltip-anchor:focus-within .tooltip { display: none; }
+html.bm-mode-design .bm-order-modal .tooltip-anchor:hover .tooltip,
+html.bm-mode-design .bm-order-modal .tooltip-anchor:focus-within .tooltip { display: none; }
+html.bm-mode-design .bm-float-tip { z-index: 2000; }
+
+/* DESIGN: "Bokføres i" + company avatar in the Fakturadetaljer head; the company
+ * link no longer leads the status line (user screenshot) */
+.bm-posted-in { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; min-width: 0; }
+.bm-posted-in-label { font: 16px/1.4 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-posted-in-name { font: 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; }
+.bm-posted-in .bm-avatar { width: var(--size-medium); height: var(--size-medium); font-size: 14px; }
+html.bm-mode-design .bm-company--inline { display: none; }
+/* DESIGN: head spacing (user redlines) — 12px from Minimer/Fullskjerm to the type,
+ * 24px from the type to the status line */
+html.bm-mode-design .bm-detail-head { gap: 0; }
+html.bm-mode-design .bm-head-tools { margin-bottom: var(--space-12); }
+html.bm-mode-design .bm-statuses { margin-top: var(--space-24); }
+html.bm-mode-design .bm-title-btn { min-height: var(--size-large); }
+/* DESIGN: placeholder for voucher types outside the prototype */
+.bm-type-placeholder { border-top: 1px solid var(--border-muted); padding-top: var(--space-24); }
+/* DESIGN: "Forfalte øverst" in Filtervalg */
+.bm-filter-late { margin-top: var(--space-4); }
+.bm-filter-late[hidden] { display: none; }
+/* DESIGN: Minimer / Fullskjerm close to the panel's top edge — 12px, as in Figma
+ * (Bilag frame padding 12 / 32); the detail-only view keeps its 24 */
+html.bm-mode-design .bm-split-body:not(.bm-split-body--narrow) .bm-detail { padding-top: var(--space-12); }
+.bm-head-tools .tooltip-anchor[hidden] { display: none; }
+
+/* Ordrelinjer: tabellen pakket inn som en vanlig tabell (table-container + table-toolbar) */
+.bm-order-body { flex: 1; min-height: 0; display: flex; }
+.bm-order-tc { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: visible; }
+.bm-order-tc .bm-order-tools, .bm-order-tc .bm-order-batch { border-top: 0; border-bottom: 1px solid var(--border-muted); padding: var(--space-12) var(--space-16); border-radius: var(--radius-default) var(--radius-default) 0 0; }
+.bm-order-tc .bm-order-scroll { border-top: 0; border-radius: 0 0 var(--radius-default) var(--radius-default); }
+
+/* Ordrelinjer v3: tabellen går kant-i-kant i modalen (som i Tripletex), standard tetthet
+ * med 40px felt, og beløp som Atlas Currency-input med NOK-merke */
+.bm-order-body { margin-inline: calc(var(--space-32) * -1); }
+.bm-order-tc { border: 0; border-top: 1px solid var(--border-muted); border-bottom: 1px solid var(--border-muted); border-radius: var(--radius-none); }
+.bm-order-tc .bm-order-tools, .bm-order-tc .bm-order-batch { padding: var(--space-12) var(--space-16); border-radius: var(--radius-none); border-bottom: 0; }
+.bm-order-tc .bm-order-scroll { border-radius: var(--radius-none); }
+.bm-order-tc .bm-order-table thead th { border-top: 1px solid var(--border-muted); }
+.bm-order-table td { padding-block: var(--space-8); padding-inline: var(--space-8); }
+.bm-order-table th { padding-inline: var(--space-16); }
+.bm-order-table td:first-child, .bm-order-table th:first-child { padding-left: var(--space-16); }
+.bm-order-table td:last-child, .bm-order-table th:last-child { padding-right: var(--space-16); }
+.bm-order-table .bm-ol-field { height: var(--size-large); padding-inline: var(--space-8); }
+.bm-order-table .bm-ol-num th, .bm-order-table th.bm-ol-num { text-align: right; }
+.bm-order-table th:nth-child(2) { width: 20%; }
+.bm-order-table th:nth-child(3) { width: 19%; }
+.bm-order-table th:nth-child(4) { width: 11%; }
+.bm-order-table th:nth-child(5) { width: 9%; }
+.bm-order-table th:nth-child(6) { width: 13%; }
+.bm-order-table th:nth-child(7) { width: 15%; }
+.bm-ol-money { position: relative; display: block; }
+.bm-ol-cur { position: absolute; left: var(--space-8); top: 50%; transform: translateY(-50%); font: 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); pointer-events: none; }
+.bm-order-table .bm-ol-money .bm-ol-field { padding-left: var(--space-48); text-align: right; }
+
+/* Kostnadslinje med minimumsfeltene (Figma 3392:134531): tre kolonner, 16 mellom kolonner,
+ * 8 mellom radene, 24 rundt feltblokka (toggle over, Slett kostnad under) */
+html.bm-mode-design .bm-line-body { gap: var(--space-8) var(--space-16); padding: var(--space-16) 0; }
+html.bm-mode-design .bm-line-body .bm-period-toggle { margin-bottom: var(--space-16); }
+html.bm-mode-design .bm-line-body .bm-line-actions { margin-top: var(--space-16); }
+
+/* DESIGN: Legg til/fjern felter floats above the panel so the panel edge never cuts it */
+html.bm-mode-design .bm-fields-menu.bm-float-menu { position: fixed; right: auto; bottom: auto; z-index: 2000; }
+
+/* DESIGN: keyboard focus on a table row (Enter opens it) */
+html.bm-mode-design .bm-table tbody tr[tabindex]:focus { outline: none; }
+html.bm-mode-design .bm-table tbody tr[tabindex]:focus-visible td { box-shadow: inset 0 2px 0 var(--border-focus), inset 0 -2px 0 var(--border-focus); }
+html.bm-mode-design .bm-table tbody tr[tabindex]:focus-visible td:first-child { box-shadow: inset 2px 2px 0 var(--border-focus), inset 0 -2px 0 var(--border-focus); }
+html.bm-mode-design .bm-table tbody tr[tabindex]:focus-visible td:last-child { box-shadow: inset -2px 2px 0 var(--border-focus), inset 0 -2px 0 var(--border-focus); }
+
+/* DESIGN: inline tooltips open after the Atlas hover delay (250 ms, tooltip.md);
+ * keyboard focus shows them at once */
+@keyframes bm-tip-delay { from { visibility: hidden; } }
+html.bm-mode-design .tooltip-anchor:hover .tooltip { animation: bm-tip-delay 250ms step-end; }
+html.bm-mode-design .tooltip-anchor:has(:focus-visible) .tooltip { animation: none; }
+
+/* DESIGN: visible focus on every field in the side panel (Atlas V2: --border-active
+ * inside a 2px --surface-info-hover ring) — also on automation-filled and error fields */
+html.bm-mode-design .bm-detail .input:focus,
+html.bm-mode-design .bm-detail .bm-auto .input:focus,
+html.bm-mode-design .bm-detail .bm-amount--auto .input:focus {
+  border-color: var(--border-active);
+  outline: 2px solid var(--surface-info-hover);
+  outline-offset: 0;
+}
+html.bm-mode-design .bm-detail .input.input-error:focus { border-color: var(--border-error); }
+html.bm-mode-design .bm-detail .bm-currency:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 0; border-radius: var(--radius-default); }
+
+/* Ordrelinjer v4 (Atlas KB 2026-10-23): modal.md § Modal anatomy, table.md § Inline editing
+ * and § Summary footer. The system .tx-table cell padding (24px) beat the earlier rules. */
+.bm-order-close { top: var(--space-8); right: var(--space-8); }
+.bm-order-close .modal-close { width: var(--size-medium); height: var(--size-medium); }
+.bm-order-modal .modal-header { gap: var(--space-4); }
+.bm-order-table tbody td { padding-inline: var(--space-8); }
+.bm-order-table thead th { padding-inline: var(--space-16); }
+.bm-order-table tbody td:first-child, .bm-order-table thead th:first-child { padding-left: var(--space-16); }
+.bm-order-table tbody td:last-child, .bm-order-table thead th:last-child { padding-right: var(--space-16); }
+.bm-order-table td.bm-ol-num > .bm-ol-money { padding-right: 0; }
+/* Summary footer: one surface, 28px lines (4px block padding), Text Base Medium, value under its column */
+.bm-order-table tfoot td { padding: var(--space-4) var(--space-8); border-top: 1px solid var(--border-muted); }
+.bm-order-table tfoot td.bm-ol-sum-label { padding-left: var(--space-16); }
+.bm-order-table tfoot td.bm-ol-sum { padding-right: var(--space-16); }
+.bm-order-table tfoot tr { height: auto; }
+/* One hairline between table and the rest; "Gir N kostnader" is content above the buttons */
+.bm-order-foot { border-top: 0; padding-top: 0; }
+.bm-order-gives { margin: 0; }
+.bm-order-table .icon-btn:disabled { color: var(--text-disabled); cursor: default; background: transparent; }
+
+/* Ordrelinjer v5 (user: "en modal med tabell skal ikke være sånn"): back inside the modal's
+ * 32px padding. table.md § 2.1 — the table is one bordered surface (1px hairline, 4px radius):
+ * filter row → header → body → summary footer, all inside it. modal.md § Modal anatomy —
+ * no full-width dividers in the modal; 24px between the blocks of the stack. */
+.bm-order-body { margin-inline: 0; }
+.bm-order-tc { border: 1px solid var(--border-muted); border-radius: var(--radius-default); overflow: visible; }
+.bm-order-tc .bm-order-tools, .bm-order-tc .bm-order-batch { border-bottom: 1px solid var(--border-muted); border-radius: var(--radius-default) var(--radius-default) 0 0; }
+.bm-order-tc .bm-order-scroll { border-radius: 0 0 var(--radius-default) var(--radius-default); overflow: auto; }
+.bm-order-tc .bm-order-table thead th { border-top: 0; }
+.bm-order-tc .bm-order-table tbody tr:last-child td { border-bottom: 0; }
+
+/* Published copy: no prototype index here */
+.sidebar-back-link { display: none; }
+
+/* ── DESIGN: Kostnader as one table — cost rows with their order lines (user screenshots 2026-11-19) ── */
+.bm-ct-section .bm-section-head { margin-bottom: var(--space-12); }
+.bm-ct-wrap { border: 1px solid var(--border-muted); border-radius: var(--radius-default); background: var(--surface-default); }
+.bm-ct-tools, .bm-ct-batch { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); min-height: var(--size-large); border-bottom: 1px solid var(--border-muted); }
+.bm-ct-tools[hidden], .bm-ct-batch[hidden] { display: none; }
+.bm-ct-tools .btn, .bm-ct-batch .btn { gap: var(--space-8); }
+.bm-ct-tools .btn svg, .bm-ct-batch .btn svg, .bm-ct-tools .input-search-icon svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-ct-tools .input-search-wrap { width: 200px; }
+.bm-ct-cols-anchor { margin-left: auto; }
+.bm-ct-batch { background: var(--surface-info-rest); flex-wrap: wrap; }
+.bm-ct-batch-n { font: 500 14px/1.4 "Rubik", sans-serif; white-space: nowrap; }
+.bm-ct-batch select.input { width: 200px; }
+.bm-ct-filter { left: 0; right: auto; width: 280px; padding: var(--space-16); }
+/* Vis felt (user screenshot) */
+.bm-ct-cols { width: 300px; max-width: 300px; padding: var(--space-12) var(--space-16) var(--space-16); max-height: none; gap: var(--space-4); }
+.bm-ct-cols-title { margin: 0; font: 500 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-ct-cols-desc { margin: var(--space-4) 0 var(--space-8); font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); }
+.bm-ct-cols-row { min-height: var(--size-large); }
+
+.bm-ct-scroll { overflow-x: auto; }
+.bm-ct { width: 100%; table-layout: fixed; }   /* min-width set inline: the sum of the columns shown */
+.bm-ct thead th { padding: var(--space-12) var(--space-8); font-weight: 500; }
+.bm-ct tbody td { padding: var(--space-8) var(--space-8); border-bottom: 1px solid var(--border-muted); }
+.bm-ct tbody tr:hover td { background: transparent; }
+.bm-ct th:first-child, .bm-ct td:first-child { padding-left: var(--space-16); }
+.bm-ct th:last-child, .bm-ct td:last-child { padding-right: var(--space-16); }
+/* Beskrivelse takes what is left; the rest have set widths (keep in step with CT_W in bilag.js) */
+.bm-ct .bm-ct-check { width: 48px; }
+.bm-ct th.bm-ct-konto { width: 176px; }
+.bm-ct th.bm-ct-mva { width: 96px; }
+.bm-ct th.bm-ct-dim { width: 160px; }
+.bm-ct th.bm-ct-vid { width: 120px; }
+.bm-ct th.bm-ct-antall { width: 88px; }
+.bm-ct th.bm-ct-pris { width: 128px; }
+.bm-ct th.bm-ct-sum { width: 128px; }
+.bm-ct th.bm-ct-act { width: 120px; }
+.bm-ct .bm-ct-act { text-align: right; white-space: nowrap; }
+.bm-ct .bm-ct-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bm-ct .bm-ct-act .tooltip-anchor { display: inline-flex; }
+.bm-ct .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-ct select.input, .bm-ct input.input { width: 100%; min-width: 0; height: var(--size-medium); padding-inline: var(--space-8); text-overflow: ellipsis; }
+.bm-ct select.input { padding-right: var(--space-28); }
+.bm-ct-th-name { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: calc(-1 * var(--space-4)); }
+
+/* Cost row: the posting — real fields, a light blue band (user screenshot) */
+.bm-cg-row td { background: var(--surface-info-rest); }
+.bm-cg-name { display: flex; align-items: center; gap: var(--space-8); }
+.bm-cg-name .input { flex: 1; font-weight: 500; }
+.bm-cg-toggle { flex: none; }
+.bm-cg-count { flex: none; min-width: var(--size-small); height: var(--size-small); padding: 0 var(--space-8); display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-full); background: var(--surface-info-highlight); color: var(--text-primary); font: 12px/1 "Rubik", sans-serif; font-variant-numeric: tabular-nums; }
+.bm-cg-row .bm-ct-num { font-weight: 500; }
+.bm-ct-dash { color: var(--text-muted); }
+.bm-ct-videre-cell .checkbox-label { gap: var(--space-8); }
+.bm-ct .bm-ct-auto { border-color: var(--border-automation); background-color: var(--surface-automation-rest); }
+[data-cg-period][data-on] { color: var(--text-active); background: var(--action-secondary-rest); }
+.bm-ct-inkl .bm-ct-money .input { font-weight: 500; }
+
+/* Order lines: indented under the cost; fields read as text at rest, every field in
+ * the row shows on hover or keyboard focus (Atlas KB: editing table rows) */
+.bm-ct .bm-ol-row input.bm-ol-name { margin-left: var(--space-40); width: calc(100% - var(--space-40)); }
+.bm-ct .bm-ct-field { border-color: transparent; background-color: transparent; }
+.bm-ct select.bm-ct-field { background-image: none; padding-right: var(--space-8); cursor: pointer; }
+.bm-ct .bm-ct-num .bm-ct-field { text-align: right; }
+.bm-ol-row:hover .bm-ct-field, .bm-ol-row:focus-within .bm-ct-field { border-color: var(--border-primary); background-color: var(--surface-default); }
+.bm-ol-row:hover select.bm-ct-field, .bm-ol-row:focus-within select.bm-ct-field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5l5 5 5-5' stroke='%23818794' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  padding-right: var(--space-28);
+}
+.bm-ct .bm-ct-field:focus { border-color: var(--border-focus); }
+.bm-ol-row:hover td { background: var(--surface-background); }
+.bm-ct tr.bm-ct-selected td { background: var(--surface-info-hover); }
+.bm-ct-money { position: relative; display: block; }
+.bm-ct-cur { position: absolute; left: var(--space-8); top: 50%; transform: translateY(-50%); font: 14px/1.5 "Rubik", sans-serif; color: var(--text-muted); pointer-events: none; }
+.bm-ct .bm-ct-money .input { padding-left: var(--space-44); text-align: right; }
+.bm-ct .input-error { border-color: var(--border-error) !important; }
+
+/* Periodisering under its cost */
+.bm-cg-period td { background: var(--surface-info-rest); padding-top: 0; }
+.bm-cg-period-fields { display: grid; grid-template-columns: minmax(200px, 2fr) repeat(3, minmax(120px, 1fr)); gap: var(--space-12); padding-left: var(--space-40); max-width: 760px; }
+.bm-cg-period-fields .form-group { margin: 0; }
+
+.bm-ct-empty { text-align: center; padding-block: var(--space-32) !important; color: var(--text-muted); }
+.bm-ct-empty p { margin: 0 0 var(--space-4); }
+.bm-ct-empty .btn { margin-top: var(--space-8); }
+.bm-ct-empty-title { font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+
+.bm-ct-wrap .bm-remaining-slot:not(:empty) { padding: var(--space-12) var(--space-16) 0; }
+.bm-ct-foot { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--space-16); padding: var(--space-16); }
+.bm-ct-foot .btn { gap: var(--space-8); }
+.bm-ct-foot .btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-ct-foot .bm-cost-sum-label { font-size: 14px; }
+.bm-ct-foot .bm-cost-sum-value { font-size: 14px; font-weight: 500; }
+
+/* Prosjekt og viderefakturering (user screenshot) */
+.bm-ct-videre { padding: var(--space-16) 0 0; }
+.bm-ct-videre-title { margin: 0 0 var(--space-4); font: 500 16px/1.4 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-ct-videre-sum { display: flex; align-items: center; gap: var(--space-8); margin: 0; font: 14px/1.5 "Rubik", sans-serif; color: var(--text-primary); }
+.bm-ct-videre-sum .icon-btn svg { width: var(--icon-size-small); height: var(--icon-size-small); }
+.bm-ct-videre-form { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-8) 0 0; padding: 0; border: 0; }
+.bm-ct-videre-actions { display: flex; gap: var(--space-8); margin-top: var(--space-8); }

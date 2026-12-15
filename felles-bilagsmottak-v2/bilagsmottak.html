@@ -1,0 +1,2421 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilagsføring – Tripletex Konsern</title>
+  <meta name="claude:search" content="Prototype av felles bilagsføring i Tripletex Konsern: en sorterbar liste over innkommende bilag for alle selskapene i konsernet, med registrering og bokføring av faktura i et sidepanel.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="status.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="bm-layout">
+      <div class="bm-main bm-main--split">
+        <div class="page">
+
+          <div class="page-header">
+            <div class="page-intro">
+              <h1 class="page-title">Bilagsføring</h1>
+              <p class="page-description">Bilagene i listen er delvis automatisert eller manuelle og må kontrolleres eller registreres manuelt.</p>
+            </div>
+            <div class="page-actions">
+              <!-- DESIGN: upload vouchers by hand -->
+              <button class="btn btn-secondary" type="button" id="uploadBtn" hidden><span data-icon="upload"></span>Last opp</button>
+            </div>
+          </div>
+
+          <!-- Three tabs (user request): why a voucher is here decides the tab -->
+          <!-- Bilagsstatus widget (user request): Klar til bekreftelse and Til kontroll switch the list;
+               Bokført automatisk is a link to its own view (info), not a tab. No period picker. -->
+          <section class="card bm-sw" id="statusWidget" aria-labelledby="swTitle">
+            <h2 class="bm-sw-title" id="swTitle">Bilagsstatus</h2>
+            <div class="bm-sw-bar" aria-hidden="true"><span class="bm-sw-seg bm-sw-seg--ok" data-bar="bokfort"></span><span class="bm-sw-seg bm-sw-seg--info" data-bar="bekreft"></span><span class="bm-sw-seg bm-sw-seg--warn" data-bar="kontroll"></span></div>
+            <div class="bm-sw-cards" role="tablist" aria-label="Bilag" id="mainTabs">
+              <button class="bm-sw-card" type="button" role="tab" data-tab="bekreft" aria-selected="true">
+                <span class="bm-sw-n"><span class="bm-sw-dot bm-sw-dot--info"></span><span data-tabcount="bekreft"></span></span>
+                <span class="bm-sw-label">Klar til bekreftelse</span>
+                <span class="bm-sw-sub">Ett klikk hver</span>
+              </button>
+              <button class="bm-sw-card" type="button" role="tab" data-tab="kontroll" aria-selected="false">
+                <span class="bm-sw-n"><span class="bm-sw-dot bm-sw-dot--warn"></span><span data-tabcount="kontroll"></span></span>
+                <span class="bm-sw-label">Til kontroll</span>
+                <span class="bm-sw-sub" id="swKontrollSub"></span>
+              </button>
+              <a class="bm-sw-link" href="#bokforte" id="swBokfort">
+                <span class="bm-sw-n"><span class="bm-sw-dot bm-sw-dot--ok"></span><span id="swAutoCount"></span></span>
+                <span class="bm-sw-label">Bokført automatisk denne uken</span>
+                <span class="bm-sw-sub"><span id="swBokfortSub"></span><span class="bm-sw-more">Se bilagene<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h12.17l-5.59 5.59L12 20l8-8-8-8-1.41 1.41L16.17 11H4v2z" fill="currentColor"/></svg></span></span>
+              </a>
+            </div>
+          </section>
+
+          <!-- Bokførte: its own view, reached from the widget -->
+          <div class="bm-bokf-head" id="bokforteHead" hidden>
+            <a class="bm-back-link" href="#" id="backFromBokforte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" fill="currentColor"/></svg>Tilbake til Bilagsføring</a>
+            <p class="bm-bokf-note">Bilag som er bokført automatisk, bekreftet eller bokført av deg. Bare til informasjon.</p>
+          </div>
+
+
+          <div class="card bm-split" id="splitCard">
+            <!-- Narrow mode: the detail replaces the list — back + step through the list -->
+            <div class="bm-narrow-bar" id="narrowBar" hidden>
+              <button class="btn btn-tertiary bm-back" type="button" id="backToList"><span data-icon="arrowBack"></span>Tilbake til listen</button>
+              <div class="bq-nav">
+                <button class="icon-btn" type="button" id="narrowPrev" title="Forrige bilag" data-icon="chevronLeft"></button>
+                <span class="bq-nav-count" id="narrowCount" aria-live="polite"></span>
+                <button class="icon-btn" type="button" id="narrowNext" title="Neste bilag" data-icon="chevronRight"></button>
+              </div>
+            </div>
+            <!-- Batch-action bar: the filter row transformed while rows are selected (Atlas table.md §3) -->
+            <div class="table-toolbar bm-batch" id="batchBar" hidden>
+              <div class="table-toolbar-filters">
+                <span class="bm-batch-count" id="batchCount" aria-live="polite"></span>
+                <span id="batchEscalate"></span>
+                <button class="btn btn-tertiary btn-small" type="button" id="batchClear">Avbryt</button>
+              </div>
+              <div class="table-toolbar-actions">
+                <!-- Variant "Kø": the selection becomes a work queue in the detail-only view -->
+                <button class="btn btn-secondary" type="button" id="batchQueue" hidden>Legg i arbeidskø <span data-icon="openNew"></span></button>
+                <button class="btn btn-secondary" type="button" id="batchDelete">Slett</button>
+                <button class="btn btn-primary bm-count-btn" type="button" id="batchBook">Bokfør <span class="bm-btn-count" id="batchBookCount"></span></button>
+              </div>
+            </div>
+            <div class="table-toolbar" id="filterBar">
+              <!-- Order per user screenshot. When space runs out, filters move right to left into "Filter" -->
+              <div class="table-toolbar-filters" id="filterRow">
+                <div class="drawer-anchor bm-filter-anchor">
+                  <button class="btn btn-secondary" type="button" id="filterBtn" aria-haspopup="dialog" aria-expanded="false">Filtre<span class="bm-filter-badge" id="filterBadge" hidden></span><span data-icon="filter"></span></button>
+                  <!-- Filtervalg as in production (user screenshot); filters that don't fit the bar collect below -->
+                  <div class="drawer bm-filter-panel" id="filterPanel" role="dialog" aria-labelledby="filterTitle" hidden>
+                    <p class="bm-filter-title" id="filterTitle">Filtervalg</p>
+                    <div class="bm-filter-links">
+                      <button class="btn btn-tertiary btn-small" type="button" id="filterSave">Lagre filter</button>
+                      <button class="btn btn-tertiary btn-small" type="button" id="filterReset">Tilbakestill filtre</button>
+                    </div>
+                    <div class="form-group">
+                      <label class="input-label" for="fType">Type</label>
+                      <select class="input" id="fType"><option value="">Alle</option></select>
+                    </div>
+                    <div class="form-group">
+                      <label class="input-label" for="fSupplier">Leverandør</label>
+                      <select class="input" id="fSupplier"><option value="">Alle</option></select>
+                    </div>
+                    <!-- DESIGN: ansvarlig regnskapsfører for the company (user request) -->
+                    <div class="form-group" id="fAnsvarligGroup" hidden>
+                      <label class="input-label" for="fAnsvarlig">Ansvarlig</label>
+                      <select class="input" id="fAnsvarlig"><option value="">Alle</option></select>
+                    </div>
+                    <div class="form-group">
+                      <span class="input-label" id="fAmountLabel">Beløp</span>
+                      <div class="bm-filter-range" role="group" aria-labelledby="fAmountLabel">
+                        <input class="input" type="text" inputmode="decimal" id="fMin" placeholder="Fra" aria-label="Beløp fra">
+                        <input class="input" type="text" inputmode="decimal" id="fMax" placeholder="Til" aria-label="Beløp til">
+                      </div>
+                    </div>
+                    <!-- DESIGN: overdue vouchers pinned to the top, on by default (user request) -->
+                    <label class="toggle-label bm-filter-late" id="fLateGroup" hidden>
+                      <input type="checkbox" class="toggle-input" id="fLateFirst" checked><span class="toggle-track"><span class="toggle-thumb"></span></span>Forfalte øverst
+                    </label>
+                    <div class="bm-filter-more" id="filterMore" hidden></div>
+                  </div>
+                </div>
+                <div class="input-search-wrap" data-collapse-order="4">
+                  <input class="input" type="search" placeholder="Søk" id="search">
+                  <span class="input-search-icon" data-icon="search"></span>
+                </div>
+                <div id="companyFilter" data-collapse-order="2"></div>
+                <!-- Status filter (user request): replaces Alle/Klare/Delvis utfylt/Ikke startet and the period -->
+                <div class="drawer-anchor bm-cf bm-sf" id="statusFilter" data-collapse-order="3">
+                  <button type="button" class="input bm-cf-btn" id="statusBtn" aria-haspopup="listbox" aria-expanded="false"><span class="bm-cf-label" id="statusLabel">Status</span><span data-icon="chevronDown"></span></button>
+                  <div class="drawer" id="statusPanel" role="dialog" aria-label="Filtrer på status" hidden></div>
+                </div>
+                <div class="switcher" role="group" aria-label="Vis bilag" data-collapse-order="3">
+                  <button class="switcher-btn" type="button" data-filter="all">Alle <span data-count="all"></span></button>
+                  <button class="switcher-btn switcher-btn--active" type="button" data-filter="ready">Klare <span data-count="ready"></span></button>
+                  <button class="switcher-btn" type="button" data-filter="partial">Delvis utfylt <span data-count="partial"></span></button>
+                  <button class="switcher-btn" type="button" data-filter="manual">Ikke startet <span data-count="manual"></span></button>
+                </div>
+                <!-- Atlas PeriodSelector: trigger with steppers + surface with bands, shortcuts and Ok -->
+                <div class="drawer-anchor bm-period" id="period" data-collapse-order="1">
+                  <div class="bm-period-trigger">
+                    <button class="bm-period-label" type="button" id="periodOpen" aria-haspopup="dialog" aria-expanded="false" aria-label="Periode"></button>
+                    <button class="icon-btn bm-period-step" type="button" id="periodPrev" title="Forrige periode" data-icon="chevronLeft"></button>
+                    <button class="icon-btn bm-period-step" type="button" id="periodNext" title="Neste periode" data-icon="chevronRight"></button>
+                  </div>
+                  <div class="drawer bm-period-surface" id="periodSurface" role="dialog" aria-label="Velg periode" hidden>
+                    <div class="bm-period-shortcuts" id="periodShortcuts"></div>
+                    <div class="bm-period-bands" id="periodBands"></div>
+                    <div class="bm-period-foot"><span class="bm-period-summary" id="periodSummary"></span>
+                      <button class="btn btn-primary" type="button" id="periodOk">Ok</button></div>
+                  </div>
+                </div>
+              </div>
+              <div class="table-toolbar-actions">
+                <!-- DESIGN: Registreringsmodus = split view open (user screenshot) -->
+                <label class="toggle-label bm-reg-toggle" id="regToggleWrap" hidden>
+                  <input type="checkbox" class="toggle-input" id="regToggle"><span class="toggle-track"><span class="toggle-thumb"></span></span>Registreringsmodus
+                </label>
+                <!-- Visning (user request): Tabell = rows expand downwards, Split = registration beside the table -->
+                <div class="switcher bm-viewmode" role="group" aria-label="Visning" id="viewMode">
+                  <button class="switcher-btn" type="button" data-viewmode="table" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v9h14V5H5zm0 11v3h14v-3H5z" fill="currentColor"/></svg>Tabell</button>
+                  <button class="switcher-btn" type="button" data-viewmode="split" aria-pressed="false">Split<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3V3zm2 2v14h3.67V5H5zm5.67 0v14h2.66V5h-2.66zm4.66 0v14H19V5h-3.67z" fill="currentColor"/></svg></button>
+                </div>
+                <!-- Visningsvalg (Figma 3217:94311) -->
+                <div class="drawer-anchor tooltip-anchor bm-tooltip-end">
+                  <button class="icon-btn" type="button" id="viewBtn" aria-label="Visningsvalg for tabellen" aria-describedby="ttView" aria-haspopup="dialog" aria-expanded="false" aria-controls="viewPanel" data-icon="settings"></button>
+                  <span class="tooltip" role="tooltip" id="ttView">Visningsvalg for tabellen</span>
+                  <div class="drawer bm-view" id="viewPanel" role="dialog" aria-label="Visningsvalg" hidden>
+                    <div class="bm-view-head">
+                      <div class="tabs" role="tablist"><button class="tab tab--active" type="button" role="tab" aria-selected="true">Visningsvalg</button></div>
+                      <button class="btn btn-tertiary" type="button" id="viewReset">Tilbakestill</button>
+                    </div>
+                    <p class="bm-view-group">Visningsvalg</p>
+                    <label class="radio-label bm-view-option">
+                      <span class="bm-view-icon" data-icon="densityDefault"></span>
+                      <span class="bm-view-name">Standard</span>
+                      <input type="radio" class="radio-input" name="density" value="standard"><span class="radio-circle"></span>
+                    </label>
+                    <label class="radio-label bm-view-option">
+                      <span class="bm-view-icon" data-icon="densityLoose"></span>
+                      <span class="bm-view-name">Detaljert</span>
+                      <input type="radio" class="radio-input" name="density" value="detailed"><span class="radio-circle"></span>
+                    </label>
+                    <p class="bm-view-group bm-view-group--divider">Kolonner</p>
+                    <ul class="bm-view-cols" id="viewCols"></ul>
+                  </div>
+                </div>
+                <div class="tooltip-anchor">
+                  <button class="icon-btn" type="button" id="toolbarOpenQueue" aria-label="Vis kun detaljpanelet" aria-describedby="ttOpenQueue" data-icon="openNew"></button>
+                  <span class="tooltip" role="tooltip" id="ttOpenQueue">Vis kun detaljpanelet</span>
+                </div>
+                <div class="tooltip-anchor bm-tooltip-end">
+                  <button class="icon-btn" type="button" id="toolbarClose" aria-label="Lukk panel" aria-describedby="ttClose" data-icon="close"></button>
+                  <span class="tooltip" role="tooltip" id="ttClose">Lukk panel</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bm-split-body" id="split">
+              <div class="bm-list">
+                <div class="bm-list-scroll" id="listScroll">
+                  <table class="tx-table table-standard bm-table" id="table">
+                    <thead id="head"></thead>
+                    <tbody id="rows"></tbody>
+                  </table>
+                </div>
+                <!-- Atlas empty state, "No results" (patterns/empty-states.md) -->
+                <div class="bm-empty-state" id="emptyState" role="status" hidden>
+                  <img class="bm-empty-illustration" src="assets/illustration-search.svg" alt="" width="100" height="100">
+                  <div class="bm-empty-content">
+                    <p class="bm-empty-title">Ingen treff</p>
+                    <p class="bm-empty-desc">Prøv å fjerne eller endre filtervalgene dine for å få et annet resultat.</p>
+                    <div class="bm-empty-actions"><button type="button" class="btn btn-secondary" data-reset-all>Tilbakestill filtre</button></div>
+                  </div>
+                </div>
+                <!-- Pagination at the bottom of the list (user screenshot) -->
+                <div class="bm-pager" id="pager">
+                  <div class="drawer-anchor bm-pager-size">
+                    <button class="bm-pager-count" type="button" id="pagerCount" aria-haspopup="listbox" aria-expanded="false" title="Antall per side"></button>
+                    <div class="drawer bm-pager-menu" id="pagerMenu" role="listbox" hidden>
+                      <button class="drawer-option" type="button" role="option" data-size="20">20 per side</button>
+                      <button class="drawer-option" type="button" role="option" data-size="50">50 per side</button>
+                      <button class="drawer-option" type="button" role="option" data-size="100">100 per side</button>
+                    </div>
+                  </div>
+                  <button class="icon-btn bm-pager-btn" type="button" id="pagePrev" title="Forrige side" data-icon="chevronLeft"></button>
+                  <button class="icon-btn bm-pager-btn" type="button" id="pageNext" title="Neste side" data-icon="chevronRight"></button>
+                </div>
+              </div>
+
+              <div class="bm-handle" id="handle" role="separator" tabindex="0" aria-orientation="vertical"
+                   aria-label="Endre størrelse på panelene" aria-valuemin="35" aria-valuemax="65" aria-valuenow="48"></div>
+
+              <div class="bm-detail" id="detail" aria-live="polite"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="bm-pdf" id="pdf" aria-label="Vedlegg"></aside>
+    </div>
+
+    <button class="btn btn-secondary bm-pdf-show" type="button" id="showPdf" hidden data-icon-after="chevronLeft">Vis vedlegg</button>
+  </main>
+
+  <!-- DESIGN: "Last opp" — fictional file picker + company -->
+  <div class="modal-backdrop" id="uploadModal" hidden>
+    <div class="modal bm-upload-modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle">
+      <div class="modal-header">
+        <p class="modal-title" id="uploadTitle">Last opp bilag</p>
+        <p class="modal-subtitle">Bilaget legges øverst i listen som «Ikke startet».</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Lukk" data-up-close data-icon="close"></button>
+      <div class="modal-body">
+        <div data-up-error></div>
+        <div class="bm-drop" id="uploadDrop">
+          <span class="bm-drop-icon" data-icon="upload"></span>
+          <p class="bm-drop-text">Dra filer hit, eller</p>
+          <button class="btn btn-secondary btn-small" type="button" id="uploadPick">Velg filer</button>
+          <p class="bm-drop-hint">PDF, JPG eller PNG · EHF kommer automatisk</p>
+        </div>
+        <fieldset class="bm-file-picker" id="uploadPicker" hidden>
+          <legend class="input-label">Velg filer (eksempelfiler)</legend>
+          <div id="uploadFiles"></div>
+        </fieldset>
+        <div class="bm-upload-chosen" id="uploadChosen"></div>
+        <div class="form-group">
+          <span class="input-label" id="uploadCompanyLabel">Selskap bilaget skal føres i <span class="required">*</span></span>
+          <!-- Same nested picker as the table's company filter, one company, within the workspace -->
+          <div id="uploadCompany" aria-labelledby="uploadCompanyLabel"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="uploadConfirm">Last opp</button>
+        <button class="btn btn-secondary" type="button" data-up-close>Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESIGN: comments from the table, in a modal (user request) -->
+  <div class="modal-backdrop" id="commentModal" hidden>
+    <div class="modal bm-comment-modal" role="dialog" aria-modal="true" aria-labelledby="commentTitle">
+      <div class="modal-header">
+        <p class="modal-title" id="commentTitle">Kommentarer</p>
+        <p class="modal-subtitle" id="commentSub"></p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Lukk" data-cm-close data-icon="close"></button>
+      <div class="modal-body">
+        <div class="bm-comment-list" id="commentList"></div>
+        <div class="form-group">
+          <label class="input-label" for="commentText">Ny kommentar</label>
+          <textarea class="input" id="commentText" placeholder="Skriv en kommentar"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="commentSave">Lagre</button>
+        <button class="btn btn-secondary" type="button" data-cm-close>Lukk</button>
+      </div>
+    </div>
+  </div>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script src="status.js"></script>
+<script>konsernShell('bilagsmottak');</script>
+<script src="system/spacesuit.js"></script>
+<script>
+(function () {
+  var I = window.ATLAS_ICONS;
+  var MIN = 35, MAX = 65, DEFAULT = 48;   // % of the split (absence SplitView)
+  // Pixel floors win over the percentages:
+  //   list   320px — PDF package's 300px pane floor, on the 8px grid; the table scrolls sideways below 640px
+  //   detail 400px — Atlas modal minimum; keeps the two-column field grid usable
+  var LIST_MIN = 320, DETAIL_MIN = 400;
+  // DESIGN: below room for a useful list (Selskap, Leverandør and part of
+  // Beskrivelse) beside a detail with two-column fields, show the detail only
+  // (user screenshot: a list of just Selskap was not useful)
+  if (KV2.design) { LIST_MIN = 520; DETAIL_MIN = 440; }
+
+  // Static icons declared in markup
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = I[el.dataset.icon]; });
+  document.querySelectorAll('[data-icon-after]').forEach(function (el) { el.insertAdjacentHTML('beforeend', I[el.dataset.iconAfter]); });
+
+  var rowsEl = document.getElementById('rows');
+  var split = document.getElementById('split');
+  var detail = document.getElementById('detail');
+  var pdf = document.getElementById('pdf');
+  var showPdf = document.getElementById('showPdf');
+  var handle = document.getElementById('handle');
+  var batchBar = document.getElementById('batchBar');
+  var filterBar = document.getElementById('filterBar');
+  var headEl = document.getElementById('head');
+  var table = document.getElementById('table');
+  var checkAll; // rendered with the header
+
+  var state = {
+    active: null,
+    queue: null,     // variant "Kø": ids in the work queue, stepped through one by one
+    skipped: [],     // "Hopp over" in this session (nothing is changed on the voucher)
+    uploaded: [],    // DESIGN: ids uploaded in this session, newest first, pinned on top
+    failed: [],      // ids "Bokfør alle" could not post; shown yellow with the reason
+    viewMode: (function () { try { return localStorage.getItem('konsern-v2-visning-modus') || 'table'; } catch (e) { return 'table'; } })(),
+    expanded: [],    // Tabell: rows opened downwards
+    tab: location.hash === '#bokforte' ? 'bokfort' : location.hash === '#til-kontroll' ? 'kontroll' : 'bekreft',  // Til bekreftelse | Til kontroll | Bokførte (user request)
+    statuses: [],    // status filter: labels; empty = all
+    filter: 'all', // was 'ready' — the switch is gone (user request); default "Klare" (user request); 'all' | 'ready' (can be posted as is) | 'partial' (some fields filled) | 'manual' ("Ikke startet": nothing suggested)
+    query: '',
+    sort: { key: 'selskap', dir: 'desc' },
+    checked: [],
+    deleted: [],     // removed via the batch bar (prototype only, Angre restores)
+    lastCheck: null, // for shift+click ranges
+    page: 0,
+    pageSize: 20,
+    companies: [],   // company filter; empty = everything in the workspace
+    fv: { type: '', supplier: '', ansvarlig: '', min: '', max: '' }, // Filtervalg
+    period: { kind: 'all' },                        // PeriodSelector (committed)
+    pdfHidden: false,
+    width: DEFAULT
+  };
+
+  /* ── Visning: Tabell (expandable rows) | Split (user request) ─────── */
+  var EXP_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z" fill="currentColor"/></svg>';
+  var COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" fill="currentColor"/></svg>';
+  function expandBtn(v) {
+    if (state.viewMode !== 'table') return '';
+    var on = state.expanded.indexOf(v.id) !== -1;
+    return '<button type="button" class="icon-btn bm-exp-btn' + (on ? ' bm-exp-btn--open' : '') + '" data-expand aria-expanded="' + on + '" aria-label="' + (on ? 'Skjul' : 'Vis') + ' oppsummering">' + EXP_CHEV + '</button>';
+  }
+  function toggleExpand(id) {
+    var i = state.expanded.indexOf(id);
+    if (i === -1) state.expanded.push(id); else state.expanded.splice(i, 1);
+    state.lastExpanded = i === -1 ? id : null;
+    renderRows();
+  }
+  function dmy(iso) { if (!iso) return '–'; var p = iso.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+  function addDaysIso(iso, n) { if (!iso) return ''; var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function kid(v) { return String(1000000000000 + v.id * 9176431).slice(-13); }
+  function bankAcc(v) { var h = 0, n = v.leverandor || v.selskap; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 100000; return '1607 ' + String(10 + h % 89) + ' ' + String(10000 + h).slice(-5); }
+  function box(label, value, sub) {
+    return '<div class="bm-exp-box"><span class="bm-exp-label">' + label + '</span><span class="bm-exp-value" title="' + escHtml(value) + '">' + escHtml(value) + '</span>' + (sub ? '<span class="bm-exp-sub" title="' + escHtml(sub) + '">' + escHtml(sub) + '</span>' : '') + '</div>';
+  }
+  function expandedRow(v, span) {
+    var st = BSTATUS.get(v);
+    var lev = KV2.cellValue(v, 'leverandor') || v.leverandor || 'Ukjent leverandør';
+    var forfall = KV2.cellValue(v, 'forfall') || v.forfall;
+    var fdato = KV2.cellValue(v, 'fakturadato') || v.fakturadato;
+    var konto = KV2.accounts(v)[0] || '';
+    var mva = KV2.vatCodes(v)[0] || '';
+    var pay = box('Å betale', 'NOK ' + KV2.nok(v.belop).replace(/^NOK\s*/, ''), forfall ? 'Forfall ' + dmy(forfall) : '');
+    var first;
+    if (st.label === 'Purring') first = box('Kobles til', 'Faktura ' + ((v.fakturanummer || '241').replace(/^P-/, '').split('-')[0]) + ' fra ' + lev, 'Bokført ' + dmy(addDaysIso(fdato, -30)) + ' · ikke betalt') + box('Purregebyr', '70,00', '8150 Rentekostnad');
+    else if (st.label === 'Kreditnota') first = box('Kobles til', 'Faktura ' + (v.fakturanummer || '').replace(/1$/, '4') + ' fra ' + lev, 'Bokført ' + dmy(fdato)) + box('Kontering', konto || '–', mva ? 'Mva ' + mva : '');
+    else if (st.label === 'Delt og periodisert') first = box('Periodisering', '12 måneder', 'Oktober 2026 – september 2027') + box('Kontering', konto || '–', '1700 Forskuddsbetalt kostnad');
+    else first = box('Leverandør', lev, v.fakturanummer ? 'Faktura ' + v.fakturanummer : '') + box('Kontering', konto || 'Ikke kontert', mva ? 'Mva ' + mva : '');
+    var tone = st.tone === 'warning' ? 'alert--warning' : st.tone === 'success' ? 'alert--success' : 'alert--info';
+    var icon = st.tone === 'warning' ? I.warning : st.tone === 'success' ? I.approved : I.info;
+    var primary = state.tab === 'bekreft'
+      ? '<button type="button" class="btn btn-primary" data-exp-act="confirm">Bekreft bokføring <kbd class="bm-kbd">B</kbd></button>'
+      : state.tab === 'kontroll'
+        ? '<button type="button" class="btn btn-primary" data-exp-act="open">Kontroller bilaget <kbd class="bm-kbd">E</kbd></button>'
+        : '';
+    var secondary = state.tab === 'kontroll' ? '' : '<button type="button" class="btn btn-secondary" data-exp-act="open">Åpne faktura <kbd class="bm-kbd">E</kbd></button>';
+    var meta = [
+      ['Fakturadato', dmy(fdato)], ['Forfall', dmy(forfall)],
+      ['KID', kid(v), true], ['Kontonummer', bankAcc(v), true],
+      ['Mottatt', dmy(addDaysIso(fdato, 2)) + ' · ' + (v.doc === 'EHF' ? 'EHF' : 'PDF')]
+    ].map(function (m) {
+      return '<span class="bm-exp-meta-item"><span class="bm-exp-meta-label">' + m[0] + '</span> ' + m[1]
+        + (m[2] ? '<button type="button" class="icon-btn bm-exp-copy" data-copy="' + m[1] + '" aria-label="Kopier ' + m[0] + '">' + COPY + '</button>' : '') + '</span>';
+    }).join('');
+    return '<tr class="bm-exp-row" data-exp-id="' + v.id + '"><td colspan="' + span + '"><div class="bm-exp">'
+      + '<div class="alert ' + tone + ' bm-exp-alert">' + icon.replace('<svg', '<svg class="alert-icon"') + '<p class="alert-message"><b>' + escHtml(st.label) + '.</b> ' + escHtml(st.text) + '</p></div>'
+      + '<div class="bm-exp-boxes">' + first + pay + '</div>'
+      + '<div class="bm-exp-meta">' + meta + '</div>'
+      + (primary || secondary ? '<div class="bm-exp-actions">' + primary + secondary + '</div>' : '')
+      + '</div></td></tr>';
+  }
+  rowsEl.addEventListener('click', function (e) {
+    var ex = e.target.closest('[data-expand]');
+    if (ex) { toggleExpand(Number(ex.closest('tr[data-id]').dataset.id)); return; }
+    var cp = e.target.closest('[data-copy]');
+    if (cp) {
+      try { navigator.clipboard.writeText(cp.dataset.copy.replace(/\s/g, '')); } catch (err) {}
+      notify('Kopiert', { body: cp.dataset.copy, icon: I.info });
+      return;
+    }
+    var a = e.target.closest('[data-exp-act]');
+    if (!a) return;
+    expAct(Number(a.closest('[data-exp-id]').dataset.expId), a.dataset.expAct);
+  });
+  function expAct(id, what) {
+    if (what === 'confirm') { state.expanded = state.expanded.filter(function (x) { return x !== id; }); nextStep(id, 'confirm'); return; }
+    if (what === 'open') { open(id); if (state.tab === 'kontroll') checkVoucher(detail, KV2.byId(id)); }
+  }
+  // B / E on the last opened summary (shown on the buttons)
+  document.addEventListener('keydown', function (e) {
+    if (state.viewMode !== 'table' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, select, textarea, [contenteditable]')) return;
+    var id = state.lastExpanded;
+    if (id == null || state.expanded.indexOf(id) === -1 || !rowsEl.querySelector('[data-exp-id="' + id + '"]')) return;
+    var k = e.key.toLowerCase();
+    if (k === 'b' && state.tab === 'bekreft') { e.preventDefault(); expAct(id, 'confirm'); }
+    if (k === 'e') { e.preventDefault(); expAct(id, 'open'); }
+  });
+  var viewModeEl = document.getElementById('viewMode');
+  function syncViewMode() {
+    viewModeEl.querySelectorAll('[data-viewmode]').forEach(function (b) {
+      var on = b.dataset.viewmode === state.viewMode;
+      b.classList.toggle('switcher-btn--active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+  viewModeEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-viewmode]');
+    if (!b || b.dataset.viewmode === state.viewMode) return;
+    state.viewMode = b.dataset.viewmode;
+    try { localStorage.setItem('konsern-v2-visning-modus', state.viewMode); } catch (err) {}
+    syncViewMode();
+    if (state.viewMode === 'table') { close(); return; }
+    state.expanded = [];
+    var first = visible()[0];
+    if (first) open(first.id); else renderRows();
+  });
+  syncViewMode();
+
+  /* ── Tabs + status filter (user request) ─────────────────── */
+  var tabsEl = document.getElementById('mainTabs');
+  var statusBtn = document.getElementById('statusBtn'), statusPanel = document.getElementById('statusPanel');
+  function syncTabs(base) {
+    // Tab counts: every voucher in the workspace / company filter, before search and status
+    var allowed = state.companies.length ? state.companies : KV2.getWorkspace();
+    var n = { bekreft: 0, kontroll: 0, bokfort: 0 };
+    KV2.vouchers.forEach(function (v) { if (allowed.indexOf(v.selskap) !== -1 && state.deleted.indexOf(v.id) === -1) n[BSTATUS.tab(v)]++; });
+    ['bekreft', 'kontroll'].forEach(function (k) { tabsEl.querySelector('[data-tabcount="' + k + '"]').textContent = n[k]; });
+    // Widget: automatic postings this week, what Til kontroll is made of, and the bar
+    var auto = 0, manual = 0, why = {};
+    KV2.vouchers.forEach(function (v) {
+      if (allowed.indexOf(v.selskap) === -1 || state.deleted.indexOf(v.id) !== -1) return;
+      var st = BSTATUS.get(v);
+      if (st.tab === 'bokfort') { if (st.label === 'Bokført automatisk') auto++; else manual++; }
+      if (st.tab === 'kontroll') why[st.label] = (why[st.label] || 0) + 1;
+    });
+    document.getElementById('swAutoCount').textContent = auto;
+    document.getElementById('swBokfortSub').textContent = (manual ? manual + ' bekreftet eller bokført av deg' : 'Ingen bokført manuelt') + ' · ';
+    document.getElementById('swKontrollSub').textContent = Object.keys(why).sort(function (a, b) { return why[b] - why[a]; }).slice(0, 3)
+      .map(function (l) { return why[l] + ' ' + l.toLowerCase(); }).join(' · ');
+    var tot = auto + n.bekreft + n.kontroll || 1;
+    [['bokfort', auto], ['bekreft', n.bekreft], ['kontroll', n.kontroll]].forEach(function (x) {
+      document.querySelector('[data-bar="' + x[0] + '"]').style.flexGrow = Math.max(x[1], 0) / tot;
+      document.querySelector('[data-bar="' + x[0] + '"]').hidden = !x[1];
+    });
+    tabsEl.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === state.tab)); b.tabIndex = b.dataset.tab === state.tab ? 0 : -1; });
+    // Status filter: the reasons in this tab, with counts
+    var by = {};
+    base.forEach(function (v) { var st = BSTATUS.get(v); (by[st.label] = by[st.label] || { n: 0, tone: st.tone }).n++; });
+    state.statuses = state.statuses.filter(function (l) { return by[l]; });
+    var labels = Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n || a.localeCompare(b, 'nb'); });
+    statusPanel.innerHTML = (labels.length ? labels.map(function (l) {
+      return '<label class="bm-sf-opt"><span class="checkbox-label"><input type="checkbox" class="checkbox-input" data-status="' + escHtml(l) + '"' + (state.statuses.indexOf(l) !== -1 ? ' checked' : '') + '><span class="checkbox-box"></span></span>'
+        + '<span class="bm-status bm-status--' + by[l].tone + '">' + escHtml(l) + '</span><span class="bm-sf-n">' + by[l].n + '</span></label>';
+    }).join('') : '<p class="bm-sf-opt bm-sf-n">Ingen bilag</p>')
+      + '<div class="bm-sf-foot"><button type="button" class="btn btn-tertiary btn-small" data-sf-clear>Vis alle</button></div>';
+    var k = state.statuses.length;
+    document.getElementById('statusLabel').textContent = !k ? 'Alle statuser' : k === 1 ? state.statuses[0] : k + ' statuser';
+  }
+  function syncBokforteView() {
+    var on = state.tab === 'bokfort';
+    document.getElementById('statusWidget').hidden = on;
+    document.getElementById('bokforteHead').hidden = !on;
+    document.querySelector('.page-title').textContent = on ? 'Bokførte bilag' : 'Bilagsføring';
+    var d = document.querySelector('.page-description'); if (d) d.hidden = on;
+  }
+  function route() {
+    var want = location.hash === '#bokforte' ? 'bokfort' : (state.tab === 'bokfort' ? 'bekreft' : state.tab);
+    if (want === state.tab) { syncBokforteView(); return; }
+    state.tab = want; state.statuses = []; state.checked = []; state.expanded = []; state.page = 0;
+    syncBokforteView();
+    if (state.active != null) close(); else renderRows();
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  document.getElementById('backFromBokforte').addEventListener('click', function (e) {
+    e.preventDefault();
+    try { history.pushState(null, '', location.pathname); } catch (err) {}
+    route();
+  });
+  syncBokforteView();
+  tabsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (!b || b.dataset.tab === state.tab) return;
+    state.tab = b.dataset.tab;
+    state.statuses = [];
+    state.checked = [];
+    state.page = 0;
+    var first = visible()[0];
+    if (state.active != null) { if (first) open(first.id); else close(); } else renderRows();
+  });
+  tabsEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var tabs = Array.prototype.slice.call(tabsEl.querySelectorAll('[data-tab]'));
+    var i = tabs.findIndex(function (t) { return t.dataset.tab === state.tab; });
+    var to = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    to.click(); to.focus();
+  });
+  statusBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    statusPanel.hidden = !statusPanel.hidden;
+    statusBtn.setAttribute('aria-expanded', String(!statusPanel.hidden));
+  });
+  statusPanel.addEventListener('click', function (e) { e.stopPropagation(); });
+  statusPanel.addEventListener('change', function (e) {
+    var cb = e.target.closest('[data-status]'); if (!cb) return;
+    var l = cb.dataset.status;
+    state.statuses = cb.checked ? state.statuses.concat(l) : state.statuses.filter(function (x) { return x !== l; });
+    state.page = 0;
+    renderRows();
+    statusPanel.hidden = false;
+    var again = statusPanel.querySelector('[data-status="' + CSS.escape(l) + '"]'); if (again) again.focus();
+  });
+  statusPanel.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-sf-clear]')) return;
+    state.statuses = []; state.page = 0; renderRows(); statusPanel.hidden = false;
+  });
+  document.addEventListener('click', function () { if (!statusPanel.hidden) { statusPanel.hidden = true; statusBtn.setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !statusPanel.hidden) { statusPanel.hidden = true; statusBtn.setAttribute('aria-expanded', 'false'); statusBtn.focus(); e.stopImmediatePropagation(); } }, true);
+
+  /* ── Data view ─────────────────────────────────────────── */
+  // Open (unposted) vouchers within the workspace / company filter and search
+  function baseList() {
+    var booked = KV2.getBooked();
+    var q = state.query.toLowerCase();
+    var allowed = state.companies.length ? state.companies : KV2.getWorkspace();
+    return KV2.vouchers.filter(function (v) {
+      if (allowed.indexOf(v.selskap) === -1) return false;
+      if (BSTATUS.tab(v) !== state.tab) return false;   // tabs replace the posted/open split
+      if (state.deleted.indexOf(v.id) !== -1) return false;
+      // Search what the row shows (a voucher without automation has no supplier or description yet)
+      if (q && (v.selskap + ' ' + KV2.cellValue(v, 'beskrivelse') + ' ' + KV2.cellValue(v, 'leverandor') + ' ' + KV2.cellValue(v, 'fakturanummer')).toLowerCase().indexOf(q) === -1) return false;
+      if (state.period.kind !== 'all') {
+        if (!v.fakturadato) return false;
+        var d = parseIso(v.fakturadato);
+        if (d < state.period.from || d > state.period.to) return false;
+      }
+      var fv = state.fv;
+      if (fv.type && v.bilagstype !== fv.type) return false;
+      if (fv.supplier && KV2.cellValue(v, 'leverandor') !== fv.supplier) return false;
+      if (fv.ansvarlig && KV2.ansvarlig(v.selskap) !== fv.ansvarlig) return false;
+      var min = toAmount(fv.min), max = toAmount(fv.max);
+      if (min !== null && v.belop < min) return false;
+      if (max !== null && v.belop > max) return false;
+      return true;
+    });
+  }
+
+  function toAmount(t) {
+    if (t == null || String(t).trim() === '') return null;
+    var n = parseFloat(String(t).replace(/\s/g, '').replace(',', '.'));
+    return isNaN(n) ? null : n;
+  }
+
+  // The automation filled in something (KV2.autoLevel)
+  function hasSuggestions(v) { return KV2.autoLevel(v) !== 'none'; }
+  // Switcher groups (user request). "Klare" follows the Bokfør checks, so a voucher
+  // moves there as soon as the user has filled in what was missing.
+  function group(v) {
+    if (!validateVoucher(v)) return 'ready';
+    // DESIGN: two groups only — ready or not (Ferdig utfylt / Delvis utfylt)
+    if (KV2.design) return 'partial';
+    return hasSuggestions(v) ? 'partial' : 'manual';
+  }
+  function inGroup(v, g) { return g === 'all' || group(v) === g; }
+
+  function isOverdue(v) { var d = KV2.cellValue(v, 'forfall'); return !!d && d < TODAY_ISO; }
+
+  function sortValue(v, k) {
+    if (k === 'status') return BSTATUS.get(v).label;
+    if (k === 'kostnadskonto') return KV2.accounts(v)[0] || '';
+    if (k === 'mva') return KV2.vatCodes(v)[0] || '';
+    if (k === 'selskap' || k === 'type') return v[k];
+    return KV2.cellValue(v, k);
+  }
+
+  function visible() {
+    var list = baseList();
+    if (state.filter !== 'all') list = list.filter(function (v) { return inGroup(v, state.filter); });
+    if (state.statuses.length) list = list.filter(function (v) { return state.statuses.indexOf(BSTATUS.get(v).label) !== -1; });
+    // Default order is the Figma order; a header click sorts
+    if (state.sort.touched) {
+      var k = state.sort.key, d = state.sort.dir === 'asc' ? 1 : -1;
+      // Sort on what the cell shows; empty cells ("–") stay together at the bottom in both directions
+      list = list.slice().sort(function (a, b) {
+        var x = sortValue(a, k), y = sortValue(b, k);
+        var ex = x === '' || x == null, ey = y === '' || y == null;
+        if (ex || ey) return ex === ey ? 0 : ex ? 1 : -1;
+        if (typeof x === 'string') return x.localeCompare(y, 'nb', { numeric: true }) * d;
+        return (x > y ? 1 : x < y ? -1 : 0) * d;
+      });
+    }
+    // Overdue vouchers always on top (user request), oldest due date first; the
+    // rest keep their order (default or the chosen sort)
+    // DESIGN: "Forfalte øverst" in Filtre can switch this off (user request)
+    var due = state.lateFirst === false ? [] : list.filter(isOverdue).sort(function (a, b) {
+      var x = KV2.cellValue(a, 'forfall'), y = KV2.cellValue(b, 'forfall');
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+    list = due.length ? due.concat(list.filter(function (v) { return !isOverdue(v); })) : list;
+    // Just uploaded: on top of everything (user request)
+    if (state.uploaded.length) {
+      var up = state.uploaded.map(function (id) { return list.filter(function (v) { return v.id === id; })[0]; }).filter(Boolean);
+      list = up.concat(list.filter(function (v) { return state.uploaded.indexOf(v.id) === -1; }));
+    }
+    return list;
+  }
+
+  /* ── Visningsvalg: density, column order + visibility (per viewer) ── */
+  // v2: new default column order — older saved views are ignored
+  // DESIGN has its own key, since its default order differs (Forfallsdato after
+  // Beløp, Type after Fakturadato)
+  var VIEW_KEY = KV2.design ? 'konsern-v2-visning-v7-design' : 'konsern-v2-visning-v2';
+  function defaultView() {
+    var on = {};
+    KV2.columns.forEach(function (c) { on[c.key] = !!c.on; });
+    return { density: 'standard', order: KV2.columns.map(function (c) { return c.key; }), on: on };
+  }
+  var view = (function () {
+    try {
+      var saved = JSON.parse(localStorage.getItem(VIEW_KEY));
+      if (saved && saved.order && saved.order.length === KV2.columns.length) return saved;
+    } catch (e) {}
+    return defaultView();
+  })();
+  function saveView() { try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) {} }
+  function colDef(key) { return KV2.columns.filter(function (c) { return c.key === key; })[0]; }
+
+  // Open split → only the compact columns; closed → every column switched on
+  // Every column switched on in Visningsvalg, also while the detail is open (the list scrolls sideways)
+  function shownColumns() {
+    return view.order.map(colDef).filter(function (c) { return view.on[c.key]; });
+  }
+
+  var TODAY_ISO = '2026-10-19';   // the prototype's "today" (same as the PeriodSelector)
+  // The field the status is about is marked yellow (user request)
+  function cell(v, c) {
+    var html = cellRaw(v, c), st = BSTATUS.get(v);
+    if (st.field !== c.key) return html;
+    var a = html.indexOf('>') + 1, b = html.lastIndexOf('</td>');
+    return html.slice(0, a) + '<span class="bm-flag">' + html.slice(a, b) + '</span>' + html.slice(b);
+  }
+  function statusCell(v) {
+    var st = BSTATUS.get(v);
+    return '<td><span class="bm-status bm-status--' + st.tone + '" tabindex="0" data-status-id="' + v.id + '">' + st.label + '</span></td>';
+  }
+  function cellRaw(v, c) {
+    if (c.num) { var n = KV2.cellValue(v, c.key); return '<td class="col-num">' + (n == null ? '–' : KV2.nok(n)) + '</td>'; }
+    // Several cost accounts / mva codes: the first one (truncated) + "+N", all of them in a tooltip
+    if (c.key === 'kostnadskonto' || c.key === 'mva') {
+      var acc = c.key === 'mva' ? KV2.vatCodes(v) : KV2.accounts(v);
+      if (acc.length > 1) {
+        return '<td><span class="bm-multi" tabindex="0" data-tip="' + acc.join(', ') + '" aria-label="' + acc.join(', ') + '">'
+          + '<span class="bm-multi-text">' + acc[0] + '</span><span class="bm-multi-count">+' + (acc.length - 1) + '</span></span></td>';
+      }
+      if (acc.length === 1) return '<td title="' + acc[0] + '">' + acc[0] + '</td>';
+      // Not coded yet (no lines or empty fields): nothing to show
+      return '<td>–</td>';
+    }
+    // DESIGN: Beskrivelse is plain text again (user request; it was an inline input)
+    var val = KV2.cellValue(v, c.key) || '–';
+    // DESIGN: the voucher type as an Atlas chip (user request)
+    if (KV2.design && c.key === 'type' && val !== '–') return '<td title="' + val + '"><span class="chip bm-type-chip">' + val + '</span></td>';
+    // Overdue (user screenshot): red status dot in front of the due date
+    if (c.key === 'forfall' && isOverdue(v)) {
+      return '<td title="Forfalt ' + val + '"><span class="status-dot status-dot--error">' + val + '</span></td>';
+    }
+    return '<td title="' + val + '">' + val + '</td>';
+  }
+
+  // Table cells clip their content, so the tooltip floats outside the table
+  var floatTip = document.createElement('span');
+  floatTip.className = 'tooltip bm-float-tip';
+  floatTip.setAttribute('role', 'tooltip');
+  document.body.appendChild(floatTip);
+  function showTip(el, text) {
+    floatTip.textContent = text || el.dataset.tip;
+    floatTip.style.display = 'block';
+    var r = el.getBoundingClientRect(), w = floatTip.offsetWidth, h = floatTip.offsetHeight;
+    var left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 8));
+    floatTip.style.left = left + 'px';
+    floatTip.style.top = (r.top - h - 6) + 'px';
+  }
+  // DESIGN: hover opens after a short delay (Atlas tooltip.md: 250 ms), so tips don't
+  // flash as the pointer crosses the page; keyboard focus opens at once
+  var TIP_DELAY = KV2.design ? 250 : 0, tipTimer = null;
+  function showTipLater(el, text) {
+    clearTimeout(tipTimer);
+    if (!TIP_DELAY) return showTip(el, text);
+    tipTimer = setTimeout(function () { if (el.isConnected && el.matches(':hover')) showTip(el, text); }, TIP_DELAY);
+  }
+  function hideTip() { clearTimeout(tipTimer); floatTip.style.display = ''; }
+  document.addEventListener('mouseover', function (e) { var t = e.target.closest('[data-tip]'); if (t) showTipLater(t); });
+  document.addEventListener('mouseout', function (e) { if (e.target.closest('[data-tip]')) hideTip(); });
+  document.addEventListener('focusin', function (e) { var t = e.target.closest('[data-tip]'); if (t) showTip(t); });
+  document.addEventListener('focusout', hideTip);
+  /* DESIGN: tooltips inside the detail panel float above everything, so the panel
+   * edge never cuts them off (user request) — the inline .tooltip stays hidden */
+  if (KV2.design) {
+    var tipFrom = function (e) {
+      var a = e.target.closest && e.target.closest('.bm-detail .tooltip-anchor, .bm-order-modal .tooltip-anchor');
+      return a && a.querySelector('.tooltip') ? a : null;
+    };
+    document.addEventListener('mouseover', function (e) { var a = tipFrom(e); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) showTipLater(a, a.querySelector('.tooltip').textContent); });
+    document.addEventListener('mouseout', function (e) { var a = tipFrom(e); if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) hideTip(); });
+    document.addEventListener('focusin', function (e) { var a = tipFrom(e); if (a && e.target.matches(':focus-visible')) showTip(a, a.querySelector('.tooltip').textContent); });
+  }
+  document.addEventListener('scroll', hideTip, true);
+
+  function sortBtn(key, label, right) {
+    var on = state.sort.key === key;
+    var icon = on ? (state.sort.dir === 'asc' ? I.sortUp : I.sortDown) : I.sortBoth;
+    return '<button class="bm-sort' + (right ? ' bm-sort--right' : '') + '" type="button" data-sort="' + key + '">' + label + icon + '</button>';
+  }
+
+  function ariaSort(key) {
+    return state.sort.key === key ? (state.sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
+  }
+
+  function renderHead(cols) {
+    headEl.innerHTML = '<tr>'
+      + '<th class="col-check"><label class="checkbox-label" title="Velg alle"><input type="checkbox" class="checkbox-input" id="checkAll"><span class="checkbox-box"></span></label></th>'
+      + '<th class="col-sticky" data-col="selskap" aria-sort="' + ariaSort('selskap') + '">' + sortBtn('selskap', 'Selskap') + resizeHandle('selskap', 'Selskap') + '</th>'
+      + '<th data-col="status" aria-sort="' + ariaSort('status') + '">' + sortBtn('status', 'Status') + resizeHandle('status', 'Status') + '</th>'
+      + cols.map(function (c) {
+          return '<th' + (c.num ? ' class="col-num"' : '') + ' data-col="' + c.key + '" aria-sort="' + ariaSort(c.key) + '">' + sortBtn(c.key, c.label, c.num) + resizeHandle(c.key, c.label) + '</th>';
+        }).join('')
+      + '<th class="col-next"><span class="sr-only">Neste steg</span></th></tr>';
+    checkAll = document.getElementById('checkAll');
+    applyColWidths();
+    table.classList.toggle('table-standard', view.density === 'standard');
+    table.classList.toggle('table-detailed', view.density === 'detailed');
+  }
+
+  /* ── Resizable columns: drag the right edge of a header, ←/→ on the
+   * focused handle, double-click to reset. Widths are kept per viewer. */
+  var COLW_KEY = 'konsern-v2-kolonnebredde', COL_MIN = 64;
+  var colW = (function () { try { return JSON.parse(localStorage.getItem(COLW_KEY)) || {}; } catch (e) { return {}; } })();
+  function defaultW(key) { if (key === 'status') return 210; if (KV2.design && key === 'type') return 184; /* DESIGN: room for the type chip */ return key === 'selskap' ? 160 : (colDef(key) || {}).num ? 140 : 150; }
+  function widthOf(key) {
+    var w = colW[key] || defaultW(key);
+    // DESIGN: Selskap grows so the reason line under a row fits inside Checkbox + Selskap
+    return key === 'selskap' ? Math.max(w, reasonMin - 32) : w;
+  }
+  var reasonMin = 0;
+  function fitReasonCol() {
+    if (!KV2.design) return;
+    var need = 0;
+    rowsEl.querySelectorAll('.bm-reason-cell').forEach(function (td) {
+      var msg = td.querySelector('.bm-fail-msg');
+      if (msg) need = Math.max(need, Math.ceil(msg.getBoundingClientRect().width) + 16 + 12);   // padding left (sticky offset) + right
+    });
+    if (need === reasonMin) return;
+    reasonMin = need;
+    applyColWidths();
+  }
+  function saveColW() { try { localStorage.setItem(COLW_KEY, JSON.stringify(colW)); } catch (e) {} }
+
+  function resizeHandle(key, label) {
+    return '<span class="bm-col-resize" data-resize="' + key + '" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Endre bredde på ' + label + '" title="Dra for å endre bredden. Dobbeltklikk for å tilbakestille."></span>';
+  }
+
+  /* DESIGN: the action column is as wide as the widest buttons on the page, so a
+   * page of Bokfør has no extra room on the right (user request) */
+  var nextW = 168;
+  function fitNextCol() {
+    if (!KV2.design || !split.classList.contains('bm-split-body--closed')) return;
+    var max = 0;
+    rowsEl.querySelectorAll('.bm-next-cell').forEach(function (c) { max = Math.max(max, c.getBoundingClientRect().width); });
+    if (!max) return;
+    var w = Math.ceil(max) + 4 + 12;  // cell padding: --space-4 left, --space-12 right
+    if (w === nextW) return;
+    nextW = w;
+    table.style.setProperty('--bm-next-w', w + 'px');
+    applyColWidths();
+  }
+
+  function applyColWidths() {
+    // checkbox + next step; in Design the next-step column is hidden while the split
+    // view is open, so it must not count (else the rows stop short of the edge)
+    // DESIGN: the column holds the comment button (56) while the split is open,
+    // comment + next-step button otherwise (fitted, see fitNextCol)
+    var splitOpen = !split.classList.contains('bm-split-body--closed');
+    var total = 32 + (KV2.design ? (splitOpen ? 56 : nextW) : 128);
+    headEl.querySelectorAll('th[data-col]').forEach(function (th) {
+      var w = widthOf(th.dataset.col);
+      th.style.width = w + 'px';
+      total += w;
+    });
+    // At least the sum of the columns; wider containers stretch them
+    table.style.minWidth = total + 'px';
+  }
+
+  function setColW(key, w) {
+    colW[key] = Math.max(COL_MIN, Math.round(w));
+    var th = headEl.querySelector('th[data-col="' + key + '"]');
+    if (th) th.style.width = colW[key] + 'px';
+    applyColWidths();
+  }
+
+  headEl.addEventListener('pointerdown', function (e) {
+    var h = e.target.closest('[data-resize]');
+    if (!h) return;
+    e.preventDefault();
+    var key = h.dataset.resize, th = h.closest('th');
+    var startX = e.clientX, startW = th.getBoundingClientRect().width;
+    h.setPointerCapture(e.pointerId);
+    document.body.classList.add('bm-resizing');
+    function move(ev) { setColW(key, startW + ev.clientX - startX); }
+    function up() {
+      document.body.classList.remove('bm-resizing');
+      h.removeEventListener('pointermove', move);
+      h.removeEventListener('pointerup', up);
+      saveColW();
+    }
+    h.addEventListener('pointermove', move);
+    h.addEventListener('pointerup', up);
+  });
+  headEl.addEventListener('dblclick', function (e) {
+    var h = e.target.closest('[data-resize]');
+    if (!h) return;
+    delete colW[h.dataset.resize];
+    saveColW();
+    applyColWidths();
+  });
+  headEl.addEventListener('keydown', function (e) {
+    var h = e.target.closest('[data-resize]');
+    if (!h || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    setColW(h.dataset.resize, widthOf(h.dataset.resize) + (e.key === 'ArrowRight' ? 16 : -16));
+    saveColW();
+  });
+  // A click on the handle must not sort the column
+  headEl.addEventListener('click', function (e) { if (e.target.closest('[data-resize]')) e.stopPropagation(); }, true);
+
+  function pageRows(list) {
+    var pages = Math.max(1, Math.ceil(list.length / state.pageSize));
+    state.page = Math.min(state.page, pages - 1);
+    return list.slice(state.page * state.pageSize, (state.page + 1) * state.pageSize);
+  }
+
+  // Prev/next walk the work queue while one is running, else the list
+  function navIds() { return state.queue ? state.queue.slice() : visible().map(function (v) { return v.id; }); }
+
+  function syncNarrow() {
+    var narrowOpen = split.classList.contains('bm-split-body--narrow') && state.active != null;
+    document.getElementById('narrowBar').hidden = !narrowOpen;
+    if (narrowOpen) {
+      var ids = navIds();
+      var i = ids.indexOf(state.active);
+      document.getElementById('narrowCount').textContent = (state.queue ? 'Arbeidskø: ' : '') + (i === -1 ? '–' : (i + 1) + ' av ' + ids.length);
+      document.getElementById('backToList').lastChild.textContent = state.queue ? 'Avslutt arbeidskø' : 'Tilbake til listen';
+      document.getElementById('narrowPrev').disabled = i <= 0;
+      document.getElementById('narrowNext').disabled = i === -1 || i >= ids.length - 1;
+    }
+    document.getElementById('splitCard').classList.toggle('bm-split--narrow-open', narrowOpen);
+  }
+
+  function syncToolbar() {
+    syncNarrow();
+    var openNow = state.active != null;
+    document.getElementById('regToggle').checked = KV2.design ? !!state.alwaysOpen : openNow;
+    // DESIGN: no "Vis kun detaljpanelet" in the toolbar — Fullskjerm in the panel does it (user request)
+    document.getElementById('toolbarOpenQueue').hidden = KV2.design || !openNow;
+    document.getElementById('toolbarClose').hidden = !openNow;
+  }
+
+  function renderPager(total) {
+    var from = total ? state.page * state.pageSize + 1 : 0;
+    var to = Math.min(total, (state.page + 1) * state.pageSize);
+    document.getElementById('pagerCount').textContent = from + '–' + to + ' av ' + total;
+    document.getElementById('pagePrev').disabled = state.page === 0;
+    document.getElementById('pageNext').disabled = to >= total;
+    document.querySelectorAll('#pagerMenu [data-size]').forEach(function (o) {
+      o.classList.toggle('drawer-option--selected', Number(o.dataset.size) === state.pageSize);
+    });
+  }
+
+
+
+  // "Kunne ikke bokføres fordi …" (user screenshot): second line under a skipped row
+  function reason(msg) {
+    if (msg === 'Legg til minst én kostnad' || msg === 'Legg til minst én rad') return 'bilaget mangler kostnader';
+    var m = /^(.*?): (.*)$/.exec(msg);
+    var text = m ? m[2] : msg;
+    text = text.charAt(0).toLowerCase() + text.slice(1);
+    return m ? text + ' på «' + m[1] + '»' : text;
+  }
+  function failRow(v, span) {
+    var msgs = voucherErrorMessages(v);
+    var more = msgs.length > 1 ? ' (og ' + (msgs.length - 1) + ' ' + (msgs.length === 2 ? 'feil' : 'feil') + ' til)' : '';
+    return reasonRow(v, 'bm-fail-row', '<span class="bm-fail-msg" id="fail-' + v.id + '">' + I.warning + 'Kunne ikke bokføres fordi ' + reason(msgs[0]) + more + '</span>', span);
+  }
+  // Reason line under a row (failed / overdue). DESIGN: the message sits in a cell
+  // that sticks with Checkbox + Selskap, and the line has its own empty sticky action
+  // cell, so the shadows on both sticky columns run unbroken past it (user request)
+  function reasonRow(v, cls, msg, span) {
+    if (!KV2.design) return '<tr class="' + cls + '" data-id="' + v.id + '"><td colspan="' + span + '">' + msg + '</td></tr>';
+    return '<tr class="' + cls + '" data-id="' + v.id + '"><td colspan="2" class="bm-reason-cell">' + msg + '</td>'
+      + (span > 3 ? '<td colspan="' + (span - 3) + '"></td>' : '')
+      + '<td class="col-next" aria-hidden="true"></td></tr>';
+  }
+
+
+  // Next step per row (user screenshot), by stage: Klare → Bokfør (posts right
+  // away, with Angre), Delvis utfylt → Fortsett, Ikke startet → Start
+  var NEXT = { ready: ['book', 'Bokfør'], partial: ['continue', 'Fortsett'], manual: ['start', 'Start'] };
+  /* DESIGN: company names as Atlas Avatar + name (user screenshot). Initials and
+   * colour follow Atlas getInitials / getInitialsColor. */
+  var AV_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZÆØÅÄÖ';
+  function initials(name) {
+    return name.split(' ').filter(function (w) { return ['AS', 'ANS', 'DA'].indexOf(w) === -1; })
+      .map(function (w) { return w.charAt(0).toLocaleUpperCase(); })
+      .filter(function (c) { return AV_CHARS.indexOf(c) !== -1; }).join('').slice(0, 2);
+  }
+  function companyCell(name) {
+    if (!KV2.design) return name;
+    var deg = Math.max(0, Math.round(360 / AV_CHARS.length * AV_CHARS.indexOf(name.charAt(0).toLocaleUpperCase())));
+    return '<span class="bm-company-cell"><span class="bm-avatar" aria-hidden="true" style="background:hsl(' + deg + ' 37% 87%)">' + initials(name) + '</span>'
+      + '<span class="bm-company-name">' + name + '</span></span>';
+  }
+  /* DESIGN: comment button on the row (user request), opens the comment modal */
+  function commentBtn(v) {
+    var c = KV2.commentInfo(v);
+    var title = c.count ? c.count + (c.count === 1 ? ' kommentar' : ' kommentarer') + (c.unread ? ', uleste' : '') : 'Legg til kommentar';
+    return '<button class="icon-btn bm-comment-btn' + (c.unread ? ' bm-comment-btn--unread' : '') + '" type="button" data-comments' + (c.count ? ' data-comment-peek="' + v.id + '"' : ' title="' + title + '"') + ' aria-label="' + title + '">'
+      + I.note + (c.count ? '<span class="bm-comment-count">' + c.count + '</span>' : '') + '</button>';
+  }
+
+  function nextStepBtn(v) {
+    // Tabs: Bekreft in Til bekreftelse, nothing to do in Bokførte
+    if (state.tab === 'bokfort') return '';
+    if (state.tab === 'bekreft') return '<button type="button" class="btn btn-secondary btn-small" data-next="confirm" aria-label="Bekreft: ' + escHtml(KV2.cellValue(v, 'leverandor') || v.selskap) + '">Bekreft</button>';
+    // DESIGN: one "Åpne" for every row (user request; was Bokfør / Registrer) —
+    // opens the voucher in the detail panel
+    if (KV2.design) {
+      return '<button type="button" class="btn btn-tertiary btn-small bm-next-btn" data-next="continue" aria-label="Åpne: ' + escHtml(KV2.cellValue(v, 'leverandor') || v.selskap) + '">Åpne' + I.arrowForward + '</button>';
+    }
+    var n = NEXT[group(v)];
+    return '<button type="button" class="btn btn-tertiary btn-small" data-next="' + n[0] + '" aria-label="' + n[1] + ': ' + v.selskap + '">' + n[1] + '</button>';
+  }
+
+  function renderRows() {
+    var all = visible();
+    var list = pageRows(all);
+    syncToolbar();
+    renderPager(all.length);
+    var cols = shownColumns();
+    renderHead(cols);
+    // A skipped voucher stops being yellow once it can be posted
+    state.failed = state.failed.filter(function (id) { return voucherErrorMessages(KV2.byId(id)).length; });
+    var listIds = list.map(function (v) { return v.id; });
+    var roveId = listIds.indexOf(state.rowFocus) !== -1 ? state.rowFocus : listIds.indexOf(state.active) !== -1 ? state.active : listIds[0];
+    // DESIGN: a focused row keeps its focus through the redraw (a click opens and
+    // redraws, then Enter / ↑ / ↓ must still land on the row)
+    var ae = document.activeElement;
+    var keepRow = KV2.design && ae && ae.matches && ae.matches('tr[data-id][tabindex]') && rowsEl.contains(ae) ? Number(ae.dataset.id) : null;
+    if (keepRow != null) { state.rowFocus = keepRow; roveId = listIds.indexOf(keepRow) !== -1 ? keepRow : roveId; }
+    rowsEl.innerHTML = list.map(function (v) {
+      var checked = state.checked.indexOf(v.id) !== -1;
+      var failed = state.failed.indexOf(v.id) !== -1;
+      // DESIGN: overdue rows are red with a reason line (a skipped one stays yellow)
+      var late = KV2.design && !failed && isOverdue(v);
+      // DESIGN: rows are one Tab stop (roving tabindex); arrows move, Enter opens
+      var rove = KV2.design ? ' tabindex="' + (v.id === roveId ? 0 : -1) + '"' : '';
+      return '<tr data-id="' + v.id + '"' + rove + ' class="' + (v.id === state.active ? 'bm-row--active' : '') + (failed ? ' bm-row--failed' : '') + (late ? ' bm-row--overdue' : '') + (state.viewMode === 'table' && state.expanded.indexOf(v.id) !== -1 ? ' bm-row--expanded' : '') + '" aria-selected="' + (v.id === state.active) + '"'
+        + (failed ? ' aria-describedby="fail-' + v.id + '"' : late ? ' aria-describedby="late-' + v.id + '"' : '') + '>'
+        + '<td class="col-check"><label class="checkbox-label"><input type="checkbox" class="checkbox-input" data-check' + (checked ? ' checked' : '') + '><span class="checkbox-box"></span></label></td>'
+        + '<td class="col-sticky" title="' + v.selskap + '">' + companyCell(v.selskap)
+        + (v.uploaded ? ' <span class="chip bm-new-chip">Lastet opp</span>' : '') + '</td>'
+        + statusCell(v)   // right after Selskap, so the reason is always in view
+        + cols.map(function (c) { return cell(v, c); }).join('')
+        + '<td class="col-next"><span class="bm-next-cell">' + (KV2.design ? commentBtn(v) : '') + nextStepBtn(v) + expandBtn(v) + '</span></td>'
+        + '</tr>'
+        + (state.viewMode === 'table' && state.expanded.indexOf(v.id) !== -1 ? expandedRow(v, cols.length + 4) : '')
+        + (failed ? failRow(v, cols.length + 4) : '')
+        + (late ? reasonRow(v, 'bm-fail-row bm-overdue-row', '<span class="bm-fail-msg" id="late-' + v.id + '">' + I.fail + 'Forfallsdatoen er passert</span>', cols.length + 4) : '');
+    }).join('');
+    if (keepRow != null) { var kr = rowsEl.querySelector('tr[data-id="' + keepRow + '"][tabindex]'); if (kr) kr.focus({ preventScroll: true }); }
+    // No results: the empty state replaces the rows; the column headings stay
+    document.getElementById('emptyState').hidden = all.length > 0;
+    document.getElementById('listScroll').classList.toggle('bm-list-scroll--empty', !all.length);
+
+    var base = baseList();
+    var counts = { ready: 0, partial: 0, manual: 0 };
+    base.forEach(function (v) { counts[group(v)]++; });
+    document.querySelector('[data-count="all"]').textContent = '(' + base.length + ')';
+    ['ready', 'partial', 'manual'].forEach(function (g) { document.querySelector('[data-count="' + g + '"]').textContent = '(' + counts[g] + ')'; });
+    syncTabs(base);
+
+    // Selection survives paging; it only drops rows that left the result
+    var allIds = all.map(function (v) { return v.id; });
+    var pageIds = list.map(function (v) { return v.id; });
+    state.checked = state.checked.filter(function (id) { return allIds.indexOf(id) !== -1; });
+    var onPage = pageIds.filter(function (id) { return state.checked.indexOf(id) !== -1; }).length;
+    if (checkAll) {
+      checkAll.checked = pageIds.length > 0 && onPage === pageIds.length;
+      checkAll.indeterminate = onPage > 0 && onPage < pageIds.length;
+    }
+    renderBatch(allIds, pageIds);
+    fitNextCol();
+    fitReasonCol();
+    syncListShadow();
+    syncHeadTools();
+    // DESIGN: always a selected row while there is one to select
+    if (KV2.design && state.active == null && all.length && !state.reopening) {
+      state.reopening = true;
+      open(all[0].id);
+      state.reopening = false;
+    }
+  }
+
+  function renderBatch(allIds, pageIds) {
+    var n = state.checked.length;
+    var batch = n > 0;
+    batchBar.hidden = !batch;
+    filterBar.hidden = batch;
+    // Single-row actions are off while acting on the selection
+    rowsEl.querySelectorAll('.col-actions .icon-btn').forEach(function (b) { b.disabled = batch; });
+    if (!batch) return;
+    document.getElementById('batchCount').textContent = n + ' valgt';
+    // Counter on the batch action (user screenshot): how many it will try to post
+    document.getElementById('batchBookCount').textContent = n;
+    document.getElementById('batchBook').setAttribute('aria-label', 'Bokfør ' + n + ' bilag');
+    var esc = document.getElementById('batchEscalate');
+    var pageAll = pageIds.every(function (id) { return state.checked.indexOf(id) !== -1; });
+    if (n === allIds.length && allIds.length > pageIds.length) {
+      esc.innerHTML = '<span class="bm-batch-note">Alle ' + allIds.length + ' bilag er valgt</span>';
+    } else if (pageAll && allIds.length > pageIds.length) {
+      esc.innerHTML = '<span class="bm-batch-note">Alle ' + pageIds.length + ' på denne siden er valgt.</span>'
+        + '<button class="btn btn-tertiary btn-small" type="button" id="batchAll">Velg alle ' + allIds.length + '</button>';
+    } else {
+      esc.innerHTML = '';
+    }
+  }
+
+  /* ── Split view ────────────────────────────────────────── */
+  function open(id) {
+    state.active = id;
+    state.lastActive = id;
+    // Turn to the page that holds the voucher
+    var idx = visible().map(function (v) { return v.id; }).indexOf(id);
+    if (idx !== -1) state.page = Math.floor(idx / state.pageSize);
+    var v = KV2.byId(id);
+    split.classList.remove('bm-split-body--closed');
+    if (KV2.design && state.regMode === false) split.classList.add('bm-split-body--closed');
+    applyWidth();
+    detail.innerHTML = renderVoucherDetail(v, { mode: 'split' });
+    // A voucher "Bokfør" skipped opens with its errors showing (summary + fields)
+    if (state.failed.indexOf(id) !== -1) checkVoucher(detail, v, false);
+    showVoucherPdf(pdf, v);
+    pdf.hidden = state.pdfHidden;
+    showPdf.hidden = !state.pdfHidden;
+    try { history.replaceState(null, '', '#bilag=' + id); } catch (e) {}
+    renderRows();
+  }
+
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function slideTo(next) {
+    var go = function () { if (next) open(next); else close(); };
+    if (REDUCED) return go();
+    detail.classList.add('bm-detail--out');
+    detail.querySelectorAll('[data-action="book"]').forEach(function (btn) { btn.disabled = true; });
+    setTimeout(function () {
+      detail.classList.remove('bm-detail--out');
+      go();
+      if (!next) return;
+      detail.scrollTop = 0;
+      detail.classList.add('bm-detail--in');
+      setTimeout(function () { detail.classList.remove('bm-detail--in'); }, 260);
+    }, KV2.design ? 100 : 200);   // DESIGN: quicker slide-out (user request), matches bilag.css
+  }
+
+  function close() {
+    state.focus = false;
+    state.queue = null;
+    state.active = null;
+    split.classList.add('bm-split-body--closed');
+    detail.innerHTML = '';
+    // No voucher open → no attachment to show (user request); opening a voucher
+    // brings the viewer back as the user last left it
+    pdf.hidden = true;
+    showPdf.hidden = true;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    renderRows();
+  }
+
+  function step(delta) {
+    var ids = navIds();
+    var i = ids.indexOf(state.active);
+    var next = ids[Math.max(0, Math.min(ids.length - 1, i + delta))];
+    if (next) {
+      open(next);
+      var tr = rowsEl.querySelector('tr[data-id="' + next + '"]');
+      if (tr) tr.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function queueUrl(ids, current) {
+    // Hash, not query: the dev server's clean-URL redirect drops query strings
+    return 'bilagsko.html#ids=' + ids.join(',') + '&bilag=' + current;
+  }
+
+  /* DESIGN: keyboard on the table rows — ↑/↓ (Home/End) move between rows,
+   * Enter opens the voucher in the registreringspanel, same as "Åpne" */
+  function panelOpen() { return state.active != null && !split.classList.contains('bm-split-body--closed'); }
+  function focusRow(id) {
+    var tr = rowsEl.querySelector('tr[data-id="' + id + '"][tabindex]');
+    if (!tr) return;
+    rowsEl.querySelectorAll('tr[data-id][tabindex="0"]').forEach(function (r) { r.setAttribute('tabindex', '-1'); });
+    tr.setAttribute('tabindex', '0');
+    state.rowFocus = id;
+    tr.focus();
+  }
+  rowsEl.addEventListener('keydown', function (e) {
+    if (!KV2.design) return;
+    var tr = e.target;
+    if (!tr.matches || !tr.matches('tr[data-id][tabindex]')) return;
+    var rows = Array.prototype.slice.call(rowsEl.querySelectorAll('tr[data-id][tabindex]'));
+    var i = rows.indexOf(tr), to = null;
+    if (e.key === 'ArrowDown') to = rows[i + 1];
+    else if (e.key === 'ArrowUp') to = rows[i - 1];
+    else if (e.key === 'Home') to = rows[0];
+    else if (e.key === 'End') to = rows[rows.length - 1];
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      var id = Number(tr.dataset.id);
+      nextStep(id, 'continue');
+      focusRow(id);   // stay on the row so ↑/↓ keep working; Tab goes on into the row
+      return;
+    } else if (e.key === 'Tab' && !e.shiftKey && panelOpen()) {
+      // Panel open: Tab from the row goes straight to the first field still to fill
+      var f = window.firstOpenField(detail, KV2.byId(state.active));
+      if (f) { e.preventDefault(); e.stopPropagation(); f.focus(); f.scrollIntoView({ block: 'nearest' }); }
+      return;
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();   // a focused row owns ↑/↓; the open-voucher shortcut is left alone
+    if (!to) return;
+    var toId = Number(to.dataset.id);
+    // Panel open: ↑/↓ also switch the voucher shown in it
+    if (panelOpen() && toId !== state.active) open(toId);
+    focusRow(toId);
+  });
+  rowsEl.addEventListener('focusin', function (e) {
+    var tr = e.target.closest && e.target.closest('tr[data-id][tabindex]');
+    if (tr) state.rowFocus = Number(tr.dataset.id);
+  });
+
+  /* DESIGN: save an edit made in a table cell; Enter saves, Esc puts the old text back */
+  rowsEl.addEventListener('keydown', function (e) {
+    var inp = e.target.closest('[data-cell-edit]');
+    if (!inp) return;
+    if (e.key === 'Enter') { e.preventDefault(); inp.blur(); }
+    if (e.key === 'Escape') { e.stopPropagation(); inp.value = inp.defaultValue; inp.blur(); }
+  });
+  rowsEl.addEventListener('change', function (e) {
+    var inp = e.target.closest('[data-cell-edit]');
+    if (!inp) return;
+    var id = Number(inp.closest('tr[data-id]').dataset.id), v = KV2.byId(id);
+    KV2.setCellValue(v, inp.dataset.cellEdit, inp.value.trim());
+    // Keep the open detail in step with the table
+    if (id === state.active) {
+      var desc = detail.querySelector('[data-inv="beskrivelse"], [data-h="beskrivelse"], [data-f="beskrivelse"]');
+      if (desc) desc.value = inp.value.trim();
+    }
+    renderRows();
+  });
+
+  rowsEl.addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    var id = Number(tr.dataset.id);
+    if (e.target.closest('.checkbox-label')) {
+      var cb = tr.querySelector('[data-check]');
+      if (e.target === cb) {
+        var pageIds = Array.prototype.map.call(rowsEl.querySelectorAll('tr[data-id]:not(.bm-fail-row)'), function (r) { return Number(r.dataset.id); });
+        var range = [id];
+        if (e.shiftKey && state.lastCheck != null && pageIds.indexOf(state.lastCheck) !== -1) {
+          var a1 = pageIds.indexOf(state.lastCheck), b1 = pageIds.indexOf(id);
+          range = pageIds.slice(Math.min(a1, b1), Math.max(a1, b1) + 1);
+        }
+        state.checked = cb.checked
+          ? state.checked.concat(range.filter(function (x) { return state.checked.indexOf(x) === -1; }))
+          : state.checked.filter(function (x) { return range.indexOf(x) === -1; });
+        state.lastCheck = id;
+        renderRows();
+      }
+      return;
+    }
+    if (e.target.closest('[data-cell-edit]')) return;   // DESIGN: editing in the cell, don't open
+    var nb = e.target.closest('[data-next]');
+    if (nb) {
+      nextStep(id, nb.dataset.next);
+      if (KV2.design) { state.rowFocus = id; var r2 = rowsEl.querySelector('tr[data-id="' + id + '"][tabindex]'); if (r2) r2.focus({ preventScroll: true }); }
+      return;
+    }
+    if (e.target.closest('[data-comments]')) { openComments(id); return; }
+    if (e.target.closest('button, a')) { e.preventDefault(); if (!e.target.closest('a')) return; }
+    // DESIGN: clicking a row selects it (and shows its PDF); the detail panel only
+    // opens with the Registreringsmodus toggle or Registrer (user request)
+    // (the reason line under a row is its own <tr>; focus goes to the voucher row)
+    if (KV2.design) { state.rowFocus = id; var main = rowsEl.querySelector('tr[data-id="' + id + '"][tabindex]'); if (main) main.focus({ preventScroll: true }); }
+    if (state.viewMode === 'table') { toggleExpand(id); return; }   // Tabell: the row opens downwards
+    open(id);
+  });
+
+  headEl.addEventListener('change', function (e) {
+    if (e.target.id !== 'checkAll') return;
+    var pageIds = pageRows(visible()).map(function (v) { return v.id; });
+    var onPage = pageIds.filter(function (id) { return state.checked.indexOf(id) !== -1; }).length;
+    // Indeterminate or all checked → clear first (Atlas checkbox states); unchecked → select this page
+    if (onPage > 0) state.checked = state.checked.filter(function (id) { return pageIds.indexOf(id) === -1; });
+    else state.checked = state.checked.concat(pageIds);
+    renderRows();
+    document.getElementById('checkAll').focus();
+  });
+
+  headEl.addEventListener('click', function (e) {
+    var b = e.target.closest('.bm-sort');
+    if (!b) return;
+    var k = b.dataset.sort;
+    state.sort = { key: k, dir: state.sort.key === k && state.sort.dir === 'asc' ? 'desc' : 'asc', touched: true };
+    state.page = 0;
+    renderRows();
+  });
+
+  /* ── Batch actions ──────────────────────────────────────── */
+  function clearSelection() {
+    state.checked = [];
+    renderRows();
+    // After the selection clears, focus goes to the header select-all (Atlas)
+    var ca = document.getElementById('checkAll');
+    if (ca) ca.focus();
+  }
+  document.getElementById('batchClear').addEventListener('click', clearSelection);
+  batchBar.addEventListener('click', function (e) {
+    if (e.target.id === 'batchAll') {
+      state.checked = visible().map(function (v) { return v.id; });
+      renderRows();
+    }
+  });
+  // Bokfør alle: posts every selected voucher that passes the Bokfør checks.
+  // Vouchers with errors stay selected so the user can open and fix them.
+  document.getElementById('batchBook').addEventListener('click', function () {
+    var ids = visible().map(function (v) { return v.id; }).filter(function (id) { return state.checked.indexOf(id) !== -1; });
+    var ok = ids.filter(function (id) { return !validateVoucher(KV2.byId(id)); });
+    var bad = ids.filter(function (id) { return ok.indexOf(id) === -1; });
+    state.failed = bad.slice();
+    // The open voucher was skipped: show why in the detail pane right away
+    if (state.active != null && bad.indexOf(state.active) !== -1) checkVoucher(detail, KV2.byId(state.active), false);
+    // Leave multiselect either way (user request); the skipped ones stay yellow in the list
+    state.checked = [];
+    if (!ok.length) {
+      renderRows();
+      notify('Ingen bilag ble bokført', { body: bad.length + ' bilag har feil som må rettes først. De er markert i listen.', icon: I.warning });
+      return;
+    }
+    var nextOpen = state.active;
+    if (ok.indexOf(state.active) !== -1) {
+      var rest = visible().map(function (v) { return v.id; }).filter(function (id) { return ok.indexOf(id) === -1; });
+      nextOpen = rest[0];
+    }
+    ok.forEach(function (id) { KV2.book(id); });
+    state.checked = [];
+    if (nextOpen != null && nextOpen !== state.active) open(nextOpen); else if (nextOpen == null) close(); else renderRows();
+    notify(ok.length === 1 ? '1 bilag er bokført' : ok.length + ' bilag er bokført', {
+      body: bad.length ? bad.length + ' bilag har feil og er markert i listen.' : '',
+      undo: function () { ok.forEach(function (id) { KV2.unbook(id); }); renderRows(); }
+    });
+  });
+  document.getElementById('batchDelete').addEventListener('click', function () {
+    var gone = state.checked.slice();
+    state.deleted = state.deleted.concat(gone);
+    if (gone.indexOf(state.active) !== -1) close();
+    clearSelection();
+    notify(gone.length === 1 ? 'Bilaget er slettet' : gone.length + ' bilag er slettet', {
+      undo: function () {
+        state.deleted = state.deleted.filter(function (id) { return gone.indexOf(id) === -1; });
+        renderRows();
+      }
+    });
+  });
+
+
+  detail.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var a = b.dataset.action;
+    if (a === 'skip') { skipCurrent(); return; }
+    if (a === 'book') {
+      var cur = KV2.byId(state.active);
+      if (!checkVoucher(detail, cur)) return;
+      // In a work queue: on to the next unposted voucher of the queue; the end finishes it
+      var bookedNow = KV2.getBooked();
+      var ids2 = state.queue
+        ? state.queue.filter(function (id) { return id === state.active || bookedNow.indexOf(id) === -1; })
+        : visible().map(function (v) { return v.id; });
+      var i = ids2.indexOf(state.active);
+      KV2.book(cur.id);
+      notify('Bilaget er bokført', {
+        body: cur.leverandor + ' · ' + KV2.nok(cur.belop),
+        undo: function () { KV2.unbook(cur.id); open(cur.id); }
+      });
+      // Posted vouchers leave the list of open vouchers: the posted one slides
+      // out to the left, the next one slides in from the right
+      var next = ids2[i + 1] || ids2[i - 1];
+      if (state.queue && !next) { finishQueue(); return; }
+      slideTo(next);
+    }
+  });
+  bindVoucherDetail(detail, function () { return KV2.byId(state.active); });
+  // Comment added/removed in the detail → update the row's counter
+  detail.addEventListener('voucherchange', function () { renderRows(); });
+
+  document.getElementById('toolbarClose').addEventListener('click', closeOrLeaveFocus);
+  document.getElementById('backToList').addEventListener('click', closeOrLeaveFocus);
+  document.getElementById('narrowPrev').addEventListener('click', function () { step(-1); });
+  document.getElementById('narrowNext').addEventListener('click', function () { step(1); });
+  // Opens just this invoice in a new tab — the queue only starts from "Start registrering"
+  /* ── Variant "Kø": Legg i arbeidskø ─────────────────────── */
+  var batchQueue = document.getElementById('batchQueue');
+  function syncQueueMode() { batchQueue.hidden = !KV2.queueMode(); }
+  window.addEventListener('kv2-queuemode', syncQueueMode);
+  syncQueueMode();
+  batchQueue.addEventListener('click', function () {
+    // The queue keeps the order of the list
+    var ids = visible().map(function (v) { return v.id; }).filter(function (id) { return state.checked.indexOf(id) !== -1; });
+    if (!ids.length) return;
+    state.queue = ids;
+    state.checked = [];
+    state.focus = true;
+    open(ids[0]);
+    applyWidth();
+    renderRows();
+    notify('Arbeidskøen er startet', { body: ids.length + ' bilag. Bokfør går videre til neste.', icon: I.info });
+  });
+  // Back to the split view on the voucher you were at
+  function leaveQueue() {
+    state.queue = null;
+    state.focus = false;
+    applyWidth();
+    renderRows();
+  }
+  function finishQueue() {
+    var q = state.queue, booked = KV2.getBooked();
+    var done = q.filter(function (id) { return booked.indexOf(id) !== -1; }).length;
+    var skipped = q.filter(function (id) { return state.skipped.indexOf(id) !== -1 && booked.indexOf(id) === -1; }).length;
+    leaveQueue();
+    close();
+    notify('Arbeidskøen er ferdig', { body: done + ' bokført' + (skipped ? ', ' + skipped + ' hoppet over' : '') + '.' });
+  }
+
+  function nextStep(id, what) {
+    var v = KV2.byId(id);
+    if (what === 'confirm') {
+      var ids0 = visible().map(function (x) { return x.id; });
+      var after0 = ids0[ids0.indexOf(id) + 1] || ids0[ids0.indexOf(id) - 1];
+      KV2.book(id);
+      notify('Bilaget er bekreftet og bokført', {
+        body: (KV2.cellValue(v, 'leverandor') || v.selskap) + ' · ' + KV2.nok(v.belop) + '. Du finner det under Bokførte.',
+        undo: function () { KV2.unbook(id); renderRows(); }
+      });
+      if (state.active === id) { if (after0) open(after0); else close(); } else renderRows();
+      return;
+    }
+    if (what === 'book') {
+      if (validateVoucher(v)) { open(id); checkVoucher(detail, v); return; }
+      var ids = visible().map(function (x) { return x.id; });
+      var after = ids[ids.indexOf(id) + 1] || ids[ids.indexOf(id) - 1];
+      KV2.book(id);
+      notify('Bilaget er bokført', {
+        body: (KV2.cellValue(v, 'leverandor') || v.selskap) + ' · ' + KV2.nok(v.belop),
+        undo: function () { KV2.unbook(id); renderRows(); }
+      });
+      // The open voucher was the one posted: go on to the next, like Bokfør in the panel
+      if (state.active === id) { if (after) open(after); else close(); } else renderRows();
+      return;
+    }
+    if (KV2.design) { state.regMode = true; }
+    open(id);
+    // Fortsett: show what is missing; Start: straight into the first field
+    if (what === 'continue') checkVoucher(detail, v);
+    else { var first = detail.querySelector('.bm-form-slot input:not([readonly]), .bm-form-slot select, .bm-form-slot textarea'); if (first) first.focus(); }
+  }
+
+  // "Hopp over": on to the next voucher (queue or list) without posting this one
+  function skipCurrent() {
+    var id = state.active;
+    if (id == null) return;
+    if (state.skipped.indexOf(id) === -1) state.skipped.push(id);
+    var booked = KV2.getBooked();
+    var ids = state.queue
+      ? state.queue.filter(function (x) { return x === id || booked.indexOf(x) === -1; })
+      : visible().map(function (v) { return v.id; });
+    var next = ids[ids.indexOf(id) + 1];
+    if (next) { slideTo(next); return; }
+    if (state.queue) { finishQueue(); return; }
+    notify('Ingen flere bilag i listen', { body: state.skipped.length + ' hoppet over i denne økten.', icon: I.info });
+  }
+
+  /* DESIGN: a soft shadow on the detail pane's left edge while the list has more
+   * columns to scroll to behind it (user request) */
+  var listScrollEl = document.getElementById('listScroll');
+  function syncListShadow() {
+    if (!KV2.design) return;
+    var more = listScrollEl.scrollLeft + listScrollEl.clientWidth < listScrollEl.scrollWidth - 1;
+    split.classList.toggle('bm-list-more', more);
+    // …and one right of Selskap once the list is scrolled away from the start
+    split.classList.toggle('bm-list-scrolled', listScrollEl.scrollLeft > 0);
+  }
+  listScrollEl.addEventListener('scroll', syncListShadow, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(syncListShadow).observe(listScrollEl);
+
+  /* DESIGN: Registreringsmodus (user screenshot). On: split view. Off: the table
+   * alone, but the active voucher stays selected and its PDF stays open. A row is
+   * always selected. No close button; the PDF can't be hidden; settings far right. */
+  state.regMode = true;
+  function applyRegMode() {
+    if (!KV2.design) return;
+    split.classList.toggle('bm-split-body--closed', !state.regMode || state.active == null);
+    applyWidth();
+  }
+  if (KV2.design) {
+    state.pdfHidden = false;
+    // The "Registreringsmodus" switch moves into Visningsvalg as Sidepanel → Alltid
+    // åpent (user screenshot); the same input, so its handlers keep working
+    (function () {
+      var cols = document.getElementById('viewCols');
+      var group = document.createElement('p');
+      group.className = 'bm-view-group bm-view-group--divider';
+      group.textContent = 'Sidepanel';
+      var row = document.createElement('label');
+      row.className = 'toggle-label bm-view-option';
+      row.innerHTML = '<span class="bm-view-icon">' + I.sidePanel + '</span><span class="bm-view-name">Alltid åpent</span>';
+      var input = document.getElementById('regToggle');
+      row.appendChild(input);
+      row.insertAdjacentHTML('beforeend', '<span class="toggle-track"><span class="toggle-thumb"></span></span>');
+      var colsHead = cols.previousElementSibling;   // "Kolonner"
+      colsHead.parentNode.insertBefore(group, colsHead);
+      colsHead.parentNode.insertBefore(row, colsHead);
+      document.getElementById('regToggleWrap').remove();
+      // Tooltip just "Visningsvalg" (user request); the toolbar's detail-only button goes
+      var vb = document.getElementById('viewBtn');
+      vb.setAttribute('aria-label', 'Visningsvalg');
+      document.getElementById('ttView').textContent = 'Visningsvalg';
+      var oq = document.getElementById('toolbarOpenQueue').closest('.tooltip-anchor');
+      if (oq) oq.hidden = true;
+      // Tilbakestill puts the side panel back to the default: not always open
+      document.getElementById('viewReset').addEventListener('click', function () { if (input.checked) input.click(); });
+    })();
+    var bar = document.getElementById('viewBtn').closest('.table-toolbar-actions');
+    bar.appendChild(document.getElementById('viewBtn').closest('.drawer-anchor'));
+    document.querySelector('[data-filter="ready"]').firstChild.textContent = 'Ferdig utfylt ';
+    document.querySelector('[data-filter="manual"]').hidden = true;
+    // Order: Ferdig utfylt / Delvis utfylt / Alle (user request)
+    var allBtn = document.querySelector('[data-filter="all"]');
+    allBtn.parentNode.appendChild(allBtn);
+    // "Alltid åpent" is the preference; regMode is whether the panel is open now.
+    // On: the panel is always open (no Minimer). Off: Åpne opens it, Minimer closes it.
+    // Default off (user request): the panel starts closed and opens with Åpne / Enter
+    state.alwaysOpen = false;
+    state.regMode = false;
+    document.getElementById('regToggle').addEventListener('change', function (e) {
+      state.alwaysOpen = e.target.checked;
+      if (state.alwaysOpen) state.regMode = true;
+      if (state.active == null) { var first = visible()[0]; if (first) open(first.id); }
+      applyRegMode();
+      renderRows();
+    });
+  }
+
+  // "Vis kun detaljpanelet": the detail takes the full width on this page
+  document.getElementById('toolbarOpenQueue').addEventListener('click', function () {
+    state.focus = true;
+    applyWidth();
+    renderRows();
+  });
+  /* DESIGN: Minimer (») closes the detail panel — Registreringsmodus off, the row
+   * stays selected and its PDF open; Fullskjerm shows the detail panel alone, and
+   * again leaves that view (user screenshot) */
+  detail.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action="panel-minimize"], [data-action="panel-fullscreen"]');
+    if (!b || !KV2.design) return;
+    if (b.dataset.action === 'panel-minimize') {
+      if (state.alwaysOpen) return;
+      state.focus = false;
+      state.regMode = false;
+      applyRegMode();
+      renderRows();
+      return;
+    }
+    if (state.focus) { closeOrLeaveFocus(); return; }
+    state.focus = true;
+    applyWidth();
+    renderRows();
+  });
+  function syncHeadTools() {
+    // DESIGN: no Minimer while "Alltid åpent" is on (user request)
+    var mn = detail.querySelector('[data-action="panel-minimize"]');
+    if (mn) mn.closest('.tooltip-anchor').hidden = !!state.alwaysOpen;
+    var fs = detail.querySelector('[data-action="panel-fullscreen"]');
+    if (!fs) return;
+    var label = state.focus ? 'Avslutt fullskjerm' : 'Fullskjerm';
+    fs.setAttribute('aria-label', label);
+    var tip = detail.querySelector('[data-fs-tip]');
+    if (tip) tip.textContent = label;
+  }
+  // Lukk / Tilbake til listen: from the detail-only view back to the split view on
+  // the same voucher (user request); from the split view the panel closes
+  function closeOrLeaveFocus() {
+    if (state.queue) { leaveQueue(); return; }
+    // DESIGN: Esc leaves full screen first; next it minimises the side panel (unless
+    // "Alltid åpent" is on) and puts the keyboard back on the voucher's row
+    if (KV2.design && !state.focus) {
+      if (state.alwaysOpen || !panelOpen()) return;
+      var id = state.active;
+      state.regMode = false;
+      applyRegMode();
+      renderRows();
+      focusRow(id);
+      return;
+    }
+    if (state.focus) {
+      state.focus = false;
+      applyWidth();
+      renderRows();
+      return;
+    }
+    close();
+  }
+
+  renderPdfViewer(pdf, function () {
+    state.pdfHidden = true;
+    pdf.hidden = true;
+    showPdf.hidden = false;
+  });
+  showPdf.addEventListener('click', function () {
+    state.pdfHidden = false;
+    pdf.hidden = false;
+    showPdf.hidden = true;
+  });
+
+  /* ── Toolbar ───────────────────────────────────────────── */
+  document.querySelectorAll('[data-filter]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.remove('switcher-btn--active'); });
+      b.classList.add('switcher-btn--active');
+      state.filter = b.dataset.filter;
+      state.page = 0;
+      renderRows();
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', function (e) {
+    state.query = e.target.value;
+    state.page = 0;
+    renderRows();
+  });
+
+  /* ── Visningsvalg panel ─────────────────────────────────── */
+  var viewBtn = document.getElementById('viewBtn');
+  var viewPanel = document.getElementById('viewPanel');
+  var viewCols = document.getElementById('viewCols');
+
+  function renderViewPanel() {
+    viewPanel.querySelectorAll('[name="density"]').forEach(function (r) { r.checked = r.value === view.density; });
+    viewCols.innerHTML = view.order.map(function (key) {
+      var c = colDef(key);
+      return '<li class="bm-view-col" draggable="true" data-key="' + key + '">'
+        + '<span class="bm-view-icon bm-view-drag" title="Dra for å flytte">' + I.drag + '</span>'
+        + '<label class="toggle-label bm-view-toggle"><span class="bm-view-name">' + c.label + '</span>'
+        + '<input type="checkbox" class="toggle-input" data-col="' + key + '"' + (view.on[key] ? ' checked' : '') + '>'
+        + '<span class="toggle-track"><span class="toggle-thumb"></span></span></label></li>';
+    }).join('');
+  }
+
+  function setViewOpen(open) {
+    viewPanel.hidden = !open;
+    viewBtn.setAttribute('aria-expanded', String(open));
+    if (open) renderViewPanel();
+  }
+  viewBtn.addEventListener('click', function () { setViewOpen(viewPanel.hidden); });
+  document.addEventListener('click', function (e) {
+    if (!viewPanel.hidden && !e.target.closest('.drawer-anchor')) setViewOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !viewPanel.hidden) { setViewOpen(false); viewBtn.focus(); e.stopImmediatePropagation(); }
+  }, true);
+
+  viewPanel.addEventListener('change', function (e) {
+    if (e.target.name === 'density') view.density = e.target.value;
+    if (e.target.dataset.col) view.on[e.target.dataset.col] = e.target.checked;
+    saveView();
+    renderRows();
+  });
+  document.getElementById('viewReset').addEventListener('click', function () {
+    view = defaultView();
+    saveView();
+    renderViewPanel();
+    renderRows();
+  });
+
+  // Drag to reorder columns
+  var dragKey = null;
+  viewCols.addEventListener('dragstart', function (e) {
+    var li = e.target.closest('.bm-view-col');
+    dragKey = li.dataset.key;
+    li.classList.add('bm-view-col--dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  viewCols.addEventListener('dragover', function (e) {
+    var li = e.target.closest('.bm-view-col');
+    if (!li || !dragKey || li.dataset.key === dragKey) return;
+    e.preventDefault();
+    var dragged = viewCols.querySelector('[data-key="' + dragKey + '"]');
+    var after = e.clientY > li.getBoundingClientRect().top + li.offsetHeight / 2;
+    viewCols.insertBefore(dragged, after ? li.nextSibling : li);
+  });
+  viewCols.addEventListener('dragend', function () {
+    view.order = Array.prototype.map.call(viewCols.children, function (li) { return li.dataset.key; });
+    dragKey = null;
+    saveView();
+    renderViewPanel();
+    renderRows();
+  });
+
+
+  // Keyboard: ↑/↓ moves the open voucher (inbox shortcut pattern)
+  document.addEventListener('keydown', function (e) {
+    // DESIGN: Esc closes the side panel — also from a field in it — unless a dialog,
+    // menu or popover is open (those take Esc themselves)
+    if (KV2.design && e.key === 'Escape' && state.active != null && !e.defaultPrevented
+        && !document.querySelector('.modal-backdrop:not([hidden]), .drawer:not([hidden]), #viewPanel:not([hidden]), .bm-comment-peek:not([hidden])')
+        && (!e.target.closest('input, select, textarea') || e.target.closest('.bm-detail'))) {
+      closeOrLeaveFocus();
+      return;
+    }
+    if (state.active == null || e.target.closest('input, select, textarea, [role="separator"]')) return;
+    // DESIGN: with nothing else focused, Enter opens the selected row in the side panel,
+    // and ↑/↓ put the keyboard on the row so Enter / Tab carry on from there
+    var loose = KV2.design && !e.target.closest('button, a, [tabindex], .modal, [role="dialog"], .drawer, .bm-detail');
+    if (loose && e.key === 'Enter') {
+      e.preventDefault();
+      if (!panelOpen()) nextStep(state.active, 'continue');
+      focusRow(state.active);
+      return;
+    }
+    if (e.key === 'ArrowDown') { e.preventDefault(); step(1); if (loose) focusRow(state.active); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); step(-1); if (loose) focusRow(state.active); }
+    if (e.key === 'Escape') closeOrLeaveFocus();
+  });
+
+  // Posting in the queue tab updates this list
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KV2.storeKey) return;
+    var booked = KV2.getBooked();
+    if (booked.indexOf(state.active) !== -1) close();
+    else renderRows();
+  });
+
+  /* ── Resize handle (absence SplitView / useResizablePanel) ── */
+  var idleTimer;
+  function setWidth(w) {
+    state.width = Math.max(MIN, Math.min(MAX, w));
+    applyWidth();
+  }
+  // Turn the % into px within both floors. If the split can't fit both panes,
+  // the detail takes the full width and Lukk goes back to the list.
+  function applyWidth() {
+    var W = split.clientWidth;
+    if (!W) return;
+    var lo = Math.max(LIST_MIN, W * MIN / 100);
+    var hi = Math.min(W - DETAIL_MIN, W * MAX / 100);
+    var narrow = hi < lo || !!state.focus;
+    split.classList.toggle('bm-split-body--narrow', narrow);
+    syncNarrow();
+    if (narrow) return;
+    var px = Math.max(lo, Math.min(hi, W * state.width / 100));
+    px = Math.max(lo, Math.min(hi, snapToColumn(px, lo, hi)));
+    split.style.setProperty('--bm-list-width', px + 'px');
+    var pct = Math.round(px / W * 100);
+    handle.setAttribute('aria-valuenow', pct);
+    handle.setAttribute('aria-valuetext', pct + '%');
+  }
+  /* DESIGN: the split always cuts through a column (user request), so a half-shown
+   * column tells you the list scrolls sideways. The edge lands in the middle of the
+   * column nearest to the chosen width; not while the handle is being dragged or
+   * moved with the arrow keys, so it doesn't fight the user. */
+  var noSnap = false;
+  function snapToColumn(px, lo, hi) {
+    if (!KV2.design || noSnap || document.body.classList.contains('bm-resizing')) return px;
+    if (split.classList.contains('bm-split-body--closed')) return px;
+    // The sticky comment column covers the right edge, so the cut is just left of it
+    var nextTh = headEl.querySelector('th.col-next');
+    var sticky = nextTh ? nextTh.getBoundingClientRect().width : 0;
+    px -= sticky; lo -= sticky; hi -= sticky;
+    var x = 0, best = px, bestD = Infinity;
+    headEl.querySelectorAll('th').forEach(function (th) {
+      if (th.classList.contains('col-next')) return;
+      var w = th.getBoundingClientRect().width;
+      var mid = x + w / 2;
+      // Prefer the first column middle at or right of the chosen width, so the
+      // list never ends up much narrower than asked for
+      var d = mid >= px ? mid - px : (px - mid) * 3;
+      if (w && mid >= lo && mid <= hi && d < bestD) { best = mid; bestD = d; }
+      x += w;
+    });
+    // Everything fits: nothing to cut, keep the width
+    return (x > px ? best : px) + sticky;
+  }
+  // Re-clamp when the available width changes (window, sidebar collapse, PDF toggle)
+  if (window.ResizeObserver) new ResizeObserver(function () { applyWidth(); }).observe(split);
+  window.addEventListener('resize', applyWidth);
+
+  function activate() {
+    handle.classList.add('bm-handle--active');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () {
+      if (document.activeElement !== handle && !document.body.classList.contains('bm-resizing')) handle.classList.remove('bm-handle--active');
+    }, 1700);
+  }
+  handle.addEventListener('pointermove', activate);
+  handle.addEventListener('pointerdown', function (e) {
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add('bm-resizing');
+    activate();
+    var rect = split.getBoundingClientRect();
+    var frame;
+    function move(ev) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(function () { setWidth((ev.clientX - rect.left) / rect.width * 100); });
+    }
+    function up() {
+      document.body.classList.remove('bm-resizing');
+      handle.removeEventListener('pointermove', move);
+      handle.removeEventListener('pointerup', up);
+      applyWidth();   // DESIGN: snap to the middle of a column on release
+      activate();
+    }
+    handle.addEventListener('pointermove', move);
+    handle.addEventListener('pointerup', up);
+  });
+  handle.addEventListener('keydown', function (e) {
+    noSnap = true;
+    if (e.key === 'ArrowLeft') setWidth(state.width - 2);
+    else if (e.key === 'ArrowRight') setWidth(state.width + 2);
+    else if (e.key === 'Home') setWidth(MIN);
+    else if (e.key === 'End') setWidth(MAX);
+    else { noSnap = false; return; }
+    noSnap = false;
+    e.preventDefault();
+  });
+  handle.addEventListener('focus', function () { if (handle.matches(':focus-visible')) handle.classList.add('bm-handle--active'); });
+  handle.addEventListener('blur', function () { handle.classList.remove('bm-handle--active'); });
+  handle.addEventListener('dblclick', function () { setWidth(DEFAULT); });
+
+  /* ── Pagination ─────────────────────────────────────────── */
+  var listScroll = document.getElementById('listScroll');
+  var pagerMenu = document.getElementById('pagerMenu');
+  var pagerCount = document.getElementById('pagerCount');
+  function goPage(delta) {
+    state.page += delta;
+    renderRows();
+    listScroll.scrollTop = 0;
+  }
+  document.getElementById('pagePrev').addEventListener('click', function () { goPage(-1); });
+  document.getElementById('pageNext').addEventListener('click', function () { goPage(1); });
+  pagerCount.addEventListener('click', function () {
+    pagerMenu.hidden = !pagerMenu.hidden;
+    pagerCount.setAttribute('aria-expanded', String(!pagerMenu.hidden));
+  });
+  pagerMenu.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-size]');
+    if (!o) return;
+    state.pageSize = Number(o.dataset.size);
+    state.page = 0;
+    pagerMenu.hidden = true;
+    pagerCount.setAttribute('aria-expanded', 'false');
+    renderRows();
+    listScroll.scrollTop = 0;
+  });
+  document.addEventListener('click', function (e) {
+    if (!pagerMenu.hidden && !e.target.closest('.bm-pager-size')) { pagerMenu.hidden = true; pagerCount.setAttribute('aria-expanded', 'false'); }
+  });
+
+  /* ── Filter overflow: move filters right to left into "Filter" ──
+   * Search is the last to go. The moved controls keep their handlers. */
+  var filterRow = document.getElementById('filterRow');
+  var filterPanel = document.getElementById('filterPanel');
+  var filterBtn = document.getElementById('filterBtn');
+  var collapsible = Array.prototype.slice.call(filterRow.querySelectorAll('[data-collapse-order]'));
+  var homeOrder = collapsible.slice(); // original left-to-right order
+
+  // Width of the controls themselves; an open dropdown panel (absolutely
+  // positioned) must not count, or opening it pushes its own filter away
+  function rowOverflows() {
+    var kids = Array.prototype.filter.call(filterRow.children, function (el) { return !el.hidden && el.offsetParent !== null; });
+    var gap = parseFloat(getComputedStyle(filterRow).columnGap) || 0;
+    var w = kids.reduce(function (t, el) { return t + el.offsetWidth; }, 0) + gap * Math.max(0, kids.length - 1);
+    return w > filterRow.clientWidth + 1;
+  }
+  function layoutFilters() {
+    // Put everything back, then move the rightmost out until it fits
+    homeOrder.forEach(function (el) { filterRow.appendChild(el); });
+    var moved = [];
+    var byOrder = collapsible.slice().sort(function (a, b) { return a.dataset.collapseOrder - b.dataset.collapseOrder; });
+    var more = document.getElementById('filterMore');
+    while (rowOverflows() && moved.length < byOrder.length) {
+      moved.push(byOrder[moved.length]);
+      more.appendChild(moved[moved.length - 1]);
+    }
+    // In the panel they read left to right like in the bar
+    homeOrder.filter(function (el) { return moved.indexOf(el) !== -1; }).forEach(function (el) { more.appendChild(el); });
+    more.hidden = !moved.length;
+  }
+
+  /* ── Filtervalg ─────────────────────────────────────────── */
+  var FV_KEY = 'konsern-v2-filtervalg';
+  var fType = document.getElementById('fType'), fSupplier = document.getElementById('fSupplier');
+  var fAnsvarlig = document.getElementById('fAnsvarlig');
+  if (KV2.design) {
+    document.getElementById('fLateGroup').hidden = false;
+    document.getElementById('fLateFirst').addEventListener('change', function (e) {
+      state.lateFirst = e.target.checked;
+      state.page = 0;
+      renderRows();
+    });
+    // Tilbakestill filtre puts it back on
+    document.getElementById('filterReset').addEventListener('click', function () {
+      var t = document.getElementById('fLateFirst');
+      if (!t.checked) { t.checked = true; state.lateFirst = true; renderRows(); }
+    });
+  }
+  if (KV2.design) {
+    document.getElementById('fAnsvarligGroup').hidden = false;
+    KV2.ansvarlige.forEach(function (n) { fAnsvarlig.insertAdjacentHTML('beforeend', '<option>' + n + '</option>'); });
+  }
+  var fMin = document.getElementById('fMin'), fMax = document.getElementById('fMax');
+  function uniqSorted(list) { return list.filter(function (x, i) { return x && list.indexOf(x) === i; }).sort(function (a, b) { return a.localeCompare(b, 'nb'); }); }
+  // The four supported voucher types, in the order of the type menu
+  ['Leverandørfaktura', 'Avansert bilag', 'Inntekt', 'Tolldeklarasjon'].forEach(function (t) { fType.insertAdjacentHTML('beforeend', '<option>' + t + '</option>'); });
+  uniqSorted(KV2.vouchers.map(function (v) { return v.leverandor; })).forEach(function (t) { fSupplier.insertAdjacentHTML('beforeend', '<option>' + t.replace(/&/g, '&amp;') + '</option>'); });
+  function syncFilterInputs() { fType.value = state.fv.type; fSupplier.value = state.fv.supplier; fAnsvarlig.value = state.fv.ansvarlig || ''; fMin.value = state.fv.min; fMax.value = state.fv.max; }
+  function filterBadge() {
+    var fv = state.fv, n = (fv.type ? 1 : 0) + (fv.supplier ? 1 : 0) + (fv.ansvarlig ? 1 : 0) + (toAmount(fv.min) !== null || toAmount(fv.max) !== null ? 1 : 0);
+    var badge = document.getElementById('filterBadge');
+    badge.hidden = !n;
+    badge.textContent = n;
+    filterBtn.title = n ? n + (n === 1 ? ' filter er i bruk' : ' filtre er i bruk') : 'Filtre';
+  }
+  function applyFilterValues() {
+    state.fv = { type: fType.value, supplier: fSupplier.value, ansvarlig: fAnsvarlig.value, min: fMin.value, max: fMax.value };
+    state.page = 0;
+    filterBadge();
+    var ids = visible().map(function (v) { return v.id; });
+    if (state.active != null && ids.indexOf(state.active) === -1) { if (ids.length) open(ids[0]); else close(); }
+    else renderRows();
+  }
+  [fType, fSupplier, fAnsvarlig].forEach(function (el) { el.addEventListener('change', applyFilterValues); });
+  [fMin, fMax].forEach(function (el) { el.addEventListener('input', applyFilterValues); });
+  /* ── DESIGN: Last opp ──────────────────────────────────────── */
+  (function () {
+    var btn = document.getElementById('uploadBtn');
+    if (!KV2.design) return;
+    btn.hidden = false;
+    var modal = document.getElementById('uploadModal');
+    var picker = document.getElementById('uploadPicker');
+    var filesEl = document.getElementById('uploadFiles');
+    var chosenEl = document.getElementById('uploadChosen');
+    var companyPick = KV2.mountNestedFilter(document.getElementById('uploadCompany'), function () {
+      errEl.innerHTML = '';
+    }, { single: true, placeholder: 'Velg selskap' });
+    var company = { get value() { return companyPick.value()[0] || ''; }, focus: function () { document.querySelector('#uploadCompany .bm-cf-btn').focus(); } };
+    var errEl = modal.querySelector('[data-up-error]');
+    var chosen = [];
+    function renderChosen() {
+      chosenEl.innerHTML = chosen.length
+        ? '<p class="input-label">Valgt</p><ul class="bm-chosen-list">' + chosen.map(function (i) {
+            var f = KV2.uploadFiles[i];
+            return '<li>' + I.voucher + '<span class="bm-chosen-name">' + f.file + '</span><span class="bm-chosen-size">' + f.size + '</span></li>';
+          }).join('') + '</ul>'
+        : '';
+    }
+    function openModal() {
+      chosen = [];
+      errEl.innerHTML = '';
+      picker.hidden = true;
+      filesEl.innerHTML = KV2.uploadFiles.map(function (f, i) {
+        return '<label class="checkbox-label bm-file-row"><input type="checkbox" class="checkbox-input" data-file="' + i + '"><span class="checkbox-box"></span>'
+          + '<span class="bm-chosen-name">' + f.file + '</span><span class="bm-chosen-size">' + f.size + '</span></label>';
+      }).join('');
+      // The company the list is filtered to is picked already
+      companyPick.set(state.companies.length === 1 ? [state.companies[0]] : []);
+      renderChosen();
+      modal.hidden = false;
+      document.getElementById('uploadPick').focus();
+    }
+    function closeModal() { modal.hidden = true; btn.focus(); }
+    btn.addEventListener('click', openModal);
+    document.getElementById('uploadPick').addEventListener('click', function () {
+      picker.hidden = !picker.hidden;
+      if (!picker.hidden) { var first = filesEl.querySelector('input'); if (first) first.focus(); }
+    });
+    filesEl.addEventListener('change', function () {
+      chosen = Array.prototype.filter.call(filesEl.querySelectorAll('[data-file]'), function (c) { return c.checked; }).map(function (c) { return Number(c.dataset.file); });
+      renderChosen();
+    });
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-up-close]')) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || modal.hidden) return;
+      // Esc closes the company picker first, then the modal
+      var p = modal.querySelector('.bm-nested-panel');
+      if (p && !p.hidden) return;
+      closeModal(); e.stopImmediatePropagation();
+    }, true);
+    document.getElementById('uploadConfirm').addEventListener('click', function () {
+      var msg = !chosen.length ? 'Velg minst én fil.' : !company.value ? 'Velg hvilket selskap bilaget skal føres i.' : '';
+      if (msg) {
+        errEl.innerHTML = '<div class="alert alert--error">' + I.fail.replace('<svg', '<svg class="alert-icon"') + '<p class="alert-message">' + msg + '</p></div>';
+        (!chosen.length ? document.getElementById('uploadPick') : company).focus();
+        return;
+      }
+      var added = chosen.map(function (i) { return KV2.addUpload(KV2.uploadFiles[i], company.value); });
+      added.slice().reverse().forEach(function (v) { state.uploaded.unshift(v.id); });
+      // Make sure the new ones are in view: "Alle", and the company not filtered away
+      if (state.filter !== 'all' && state.filter !== 'manual') {
+        state.filter = 'all';
+        document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.toggle('switcher-btn--active', x.dataset.filter === 'all'); });
+      }
+      if (state.companies.length && state.companies.indexOf(company.value) === -1) { state.companies = []; companyFilter.clear(); }
+      state.page = 0;
+      modal.hidden = true;
+      renderRows();
+      notify(added.length === 1 ? 'Bilaget er lastet opp' : added.length + ' bilag er lastet opp', {
+        body: added.length === 1 ? 'Bilaget ligger øverst i listen' : 'Bilagene ligger øverst i listen'
+      });
+      var row = rowsEl.querySelector('tr[data-id="' + added[0].id + '"]');
+      if (row) row.scrollIntoView({ block: 'nearest' });
+    });
+  })();
+
+  // Empty state: clear search, Filtervalg, company, period and the Alle/Klare/Delvis utfylt/Ikke startet switch in one go
+  document.getElementById('emptyState').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-reset-all]')) return;
+    state.query = '';
+    document.getElementById('search').value = '';
+    state.filter = 'all';
+    document.querySelectorAll('[data-filter]').forEach(function (x) { x.classList.toggle('switcher-btn--active', x.dataset.filter === 'all'); });
+    state.fv = { type: '', supplier: '', ansvarlig: '', min: '', max: '' };
+    syncFilterInputs();
+    filterBadge();
+    state.companies = [];
+    companyFilter.clear();
+    commitPeriod({ kind: 'all' });
+    // The button left with the empty state: focus the table heading
+    var h = document.querySelector('.page-title');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus(); }
+  });
+
+  document.getElementById('filterReset').addEventListener('click', function () {
+    state.fv = { type: '', supplier: '', ansvarlig: '', min: '', max: '' };
+    syncFilterInputs();
+    applyFilterValues();
+  });
+  // Saved filter: used again the next time the inbox opens (per browser)
+  document.getElementById('filterSave').addEventListener('click', function () {
+    try { localStorage.setItem(FV_KEY, JSON.stringify(state.fv)); } catch (e) {}
+    notify('Filteret er lagret', { body: 'Det brukes neste gang du åpner bilagsmottaket.', icon: I.info });
+  });
+  try {
+    var savedFv = JSON.parse(localStorage.getItem(FV_KEY) || 'null');
+    if (savedFv) { state.fv = { type: savedFv.type || '', supplier: savedFv.supplier || '', ansvarlig: KV2.design ? (savedFv.ansvarlig || '') : '', min: savedFv.min || '', max: savedFv.max || '' }; }
+  } catch (e) {}
+  syncFilterInputs();
+  filterBadge();
+
+  filterBtn.addEventListener('click', function () {
+    filterPanel.hidden = !filterPanel.hidden;
+    filterBtn.setAttribute('aria-expanded', String(!filterPanel.hidden));
+  });
+  document.addEventListener('click', function (e) {
+    if (!filterPanel.hidden && !e.target.closest('.bm-filter-anchor')) { filterPanel.hidden = true; filterBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  if (window.ResizeObserver) new ResizeObserver(function () { layoutFilters(); }).observe(document.getElementById('filterBar'));
+  window.addEventListener('resize', layoutFilters);
+
+  /* ── Workspace + company filter ─────────────────────────── */
+  KV2.mountWorkspace();
+  // Nested like the workspace picker (user request)
+  var companyFilter = KV2.mountNestedFilter(document.getElementById('companyFilter'), function (list) {
+    state.companies = list;
+    state.page = 0;
+    var ids = visible().map(function (v) { return v.id; });
+    // The open voucher left the selection: open the first one that is left
+    if (state.active != null && ids.indexOf(state.active) === -1) {
+      if (ids.length) open(ids[0]); else close();
+    } else {
+      renderRows();
+    }
+  }, {
+    // "(n)" per company in the picker: the list with every filter except the company filter
+    counts: function () {
+      var keep = state.companies;
+      state.companies = [];
+      var map = {};
+      visible().forEach(function (v) { map[v.selskap] = (map[v.selskap] || 0) + 1; });
+      state.companies = keep;
+      return map;
+    }
+  });
+
+  /* ── PeriodSelector (Atlas: components/period-selectors/period.md) ──
+   * Bands Year / Month / Week. A click on a band cell stages that period,
+   * Shift+click stretches it into a custom range. Shortcuts commit at once;
+   * Ok commits the staged period; Esc or an outside click discards it. */
+  var MONTHS = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+  var MON3 = ['jan', 'feb', 'mar', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'des'];
+  function parseIso(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function fmt(d) { return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }
+  function isoWeek(d) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - (d.getDay() + 6) % 7);
+    var w1 = new Date(t.getFullYear(), 0, 4);
+    return { week: 1 + Math.round(((t - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7), year: t.getFullYear() };
+  }
+  // Weeks from the Monday of the first ISO week of 2023 to the end of 2026
+  var WEEKS = [];
+  (function () {
+    var d = new Date(2023, 0, 2); // Monday, ISO week 1 2023
+    while (d.getFullYear() < 2027 || (d.getFullYear() === 2027 && d.getMonth() === 0 && d.getDate() < 4)) {
+      var thu = addDays(d, 3), iw = isoWeek(d);
+      WEEKS.push({ from: new Date(d), to: addDays(d, 6), week: iw.week, month: thu.getMonth(), year: thu.getFullYear() });
+      d = addDays(d, 7);
+      if (thu.getFullYear() > 2026) break;
+    }
+  })();
+  var TODAY = new Date(2026, 9, 19);
+
+  function periodOf(kind, d) {
+    if (kind === 'year') return { kind: kind, from: new Date(d.getFullYear(), 0, 1), to: new Date(d.getFullYear(), 11, 31) };
+    if (kind === 'month') return { kind: kind, from: new Date(d.getFullYear(), d.getMonth(), 1), to: new Date(d.getFullYear(), d.getMonth() + 1, 0) };
+    if (kind === 'week') { var m = addDays(d, -((d.getDay() + 6) % 7)); return { kind: kind, from: m, to: addDays(m, 6) }; }
+    return { kind: 'all' };
+  }
+
+  function periodLabel(p) {
+    if (p.kind === 'all') return 'Alle perioder';
+    if (p.kind === 'year') return String(p.from.getFullYear());
+    if (p.kind === 'month') { var m = MONTHS[p.from.getMonth()]; return m.charAt(0).toUpperCase() + m.slice(1) + ' ' + p.from.getFullYear(); }
+    if (p.kind === 'week') { var w = isoWeek(p.from); return 'Uke ' + w.week + ', ' + w.year; }
+    return fmt(p.from) + ' – ' + fmt(p.to);
+  }
+
+  function stepPeriod(p, dir) {
+    if (p.kind === 'year') return periodOf('year', new Date(p.from.getFullYear() + dir, 0, 1));
+    if (p.kind === 'month') return periodOf('month', new Date(p.from.getFullYear(), p.from.getMonth() + dir, 1));
+    if (p.kind === 'week') return periodOf('week', addDays(p.from, 7 * dir));
+    if (p.kind === 'range') { var len = Math.round((p.to - p.from) / 864e5) + 1; return { kind: 'range', from: addDays(p.from, len * dir), to: addDays(p.to, len * dir) }; }
+    return p;
+  }
+
+  var periodEl = document.getElementById('period');
+  var surface = document.getElementById('periodSurface');
+  var openBtn = document.getElementById('periodOpen');
+  var staged = null;
+
+  var SHORTCUTS = [
+    ['Denne måneden', function () { return periodOf('month', TODAY); }],
+    ['Forrige måned', function () { return periodOf('month', new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 1)); }],
+    ['Hittil i år', function () { return { kind: 'range', from: new Date(TODAY.getFullYear(), 0, 1), to: TODAY }; }],
+    ['I fjor', function () { return periodOf('year', new Date(TODAY.getFullYear() - 1, 0, 1)); }],
+    ['Alle perioder', function () { return { kind: 'all' }; }]
+  ];
+
+  function commitPeriod(p) {
+    state.period = p;
+    state.page = 0;
+    renderTrigger();
+    var ids = visible().map(function (v) { return v.id; });
+    if (state.active != null && ids.indexOf(state.active) === -1) { if (ids.length) open(ids[0]); else close(); }
+    else renderRows();
+  }
+
+  function renderTrigger() {
+    openBtn.textContent = periodLabel(state.period);
+    var all = state.period.kind === 'all';
+    document.getElementById('periodPrev').disabled = all;
+    document.getElementById('periodNext').disabled = all;
+  }
+
+  function inRange(w, p) { return p.kind !== 'all' && w.to >= p.from && w.from <= p.to; }
+
+  function renderBands() {
+    var p = staged;
+    var years = [], months = [];
+    WEEKS.forEach(function (w, i) {
+      var y = years[years.length - 1];
+      if (!y || y.year !== w.year) years.push(y = { year: w.year, start: i, n: 0 });
+      y.n++;
+      var m = months[months.length - 1];
+      if (!m || m.month !== w.month || m.year !== w.year) months.push(m = { year: w.year, month: w.month, start: i, n: 0 });
+      m.n++;
+    });
+    function full(from, to) { return p.kind !== 'all' && from >= p.from && to <= p.to; }
+    var yr = years.map(function (y) {
+      var from = new Date(y.year, 0, 1), to = new Date(y.year, 11, 31);
+      return '<button type="button" class="bm-band-cell' + (full(from, to) ? ' bm-band-cell--on' : '') + '" style="grid-column:' + (y.start + 2) + ' / span ' + y.n + '" data-kind="year" data-date="' + y.year + '-1-1">' + y.year + '</button>';
+    }).join('');
+    var mo = months.map(function (m) {
+      var from = new Date(m.year, m.month, 1), to = new Date(m.year, m.month + 1, 0);
+      return '<button type="button" class="bm-band-cell' + (full(from, to) ? ' bm-band-cell--on' : '') + '" style="grid-column:' + (m.start + 2) + ' / span ' + m.n + '" data-kind="month" data-date="' + m.year + '-' + (m.month + 1) + '-1" title="' + MONTHS[m.month] + ' ' + m.year + '">' + MON3[m.month] + '</button>';
+    }).join('');
+    var wk = WEEKS.map(function (w, i) {
+      return '<button type="button" class="bm-band-cell bm-band-cell--week' + (inRange(w, p) ? ' bm-band-cell--on' : '') + '" style="grid-column:' + (i + 2) + '" data-kind="week" data-date="' + w.from.getFullYear() + '-' + (w.from.getMonth() + 1) + '-' + w.from.getDate() + '" title="Uke ' + w.week + ', ' + w.year + '">' + w.week + '</button>';
+    }).join('');
+    var bands = document.getElementById('periodBands');
+    var keepScroll = bands.scrollLeft;
+    bands.innerHTML = '<div class="bm-band-grid" style="grid-template-columns: var(--space-64) repeat(' + WEEKS.length + ', var(--space-28))">'
+      + '<span class="bm-band-label" style="grid-row:1">År</span>' + yr.replace(/style="grid-column/g, 'style="grid-row:1;grid-column')
+      + '<span class="bm-band-label" style="grid-row:2">Måned</span>' + mo.replace(/style="grid-column/g, 'style="grid-row:2;grid-column')
+      + '<span class="bm-band-label" style="grid-row:3">Uke</span>' + wk.replace(/style="grid-column/g, 'style="grid-row:3;grid-column')
+      + '</div>';
+    bands.scrollLeft = keepScroll;
+    document.getElementById('periodSummary').textContent = periodLabel(p);
+    return bands;
+  }
+
+  function scrollToStaged(bands) {
+    var on = bands.querySelector('.bm-band-cell--week.bm-band-cell--on') || bands.querySelector('[data-kind="week"][title$="' + TODAY.getFullYear() + '"]');
+    if (on) bands.scrollLeft = Math.max(0, on.offsetLeft - bands.clientWidth / 2);
+  }
+
+  function openSurface() {
+    staged = state.period;
+    document.getElementById('periodShortcuts').innerHTML = SHORTCUTS.map(function (sc, i) {
+      return '<button type="button" class="btn btn-tertiary btn-small" data-shortcut="' + i + '">' + sc[0] + '</button>';
+    }).join('');
+    surface.hidden = false;
+    openBtn.setAttribute('aria-expanded', 'true');
+    scrollToStaged(renderBands());
+  }
+  function closeSurface(focusTrigger) {
+    surface.hidden = true;
+    staged = null;
+    openBtn.setAttribute('aria-expanded', 'false');
+    if (focusTrigger) openBtn.focus();
+  }
+
+  openBtn.addEventListener('click', function () { if (surface.hidden) openSurface(); else closeSurface(); });
+  document.getElementById('periodPrev').addEventListener('click', function () { commitPeriod(stepPeriod(state.period, -1)); });
+  document.getElementById('periodNext').addEventListener('click', function () { commitPeriod(stepPeriod(state.period, 1)); });
+  // Closed trigger: ← / → step the committed period
+  openBtn.addEventListener('keydown', function (e) {
+    if (!surface.hidden || state.period.kind === 'all') return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); commitPeriod(stepPeriod(state.period, -1)); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); commitPeriod(stepPeriod(state.period, 1)); }
+  });
+  surface.addEventListener('click', function (e) {
+    var sc = e.target.closest('[data-shortcut]');
+    if (sc) { commitPeriod(SHORTCUTS[+sc.dataset.shortcut][1]()); closeSurface(true); return; }
+    var c = e.target.closest('[data-kind]');
+    if (c) {
+      var d = c.dataset.date.split('-');
+      var p = periodOf(c.dataset.kind, new Date(+d[0], +d[1] - 1, +d[2]));
+      // Shift+click stretches the staged period into a custom range
+      if (e.shiftKey && staged && staged.kind !== 'all') {
+        p = { kind: 'range', from: p.from < staged.from ? p.from : staged.from, to: p.to > staged.to ? p.to : staged.to };
+      }
+      staged = p;
+      renderBands();
+      return;
+    }
+    if (e.target.id === 'periodOk') { commitPeriod(staged); closeSurface(true); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!surface.hidden && e.target.isConnected && !periodEl.contains(e.target)) closeSurface(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !surface.hidden) { e.stopImmediatePropagation(); closeSurface(true); }
+  }, true);
+  renderTrigger();
+
+  layoutFilters();
+
+  /* DESIGN: the PDF pane's width is adjustable (user request) — drag the grip on its
+   * left edge, arrow keys on it when focused, double-click to reset. Per viewer. */
+  if (KV2.design) (function () {
+    var pdf = document.getElementById('pdf'), KEY = 'konsern-v2-pdfbredde', PDF_MIN = 320;
+    var grip = document.createElement('div');
+    grip.className = 'bm-pdf-resize';
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('tabindex', '0');
+    grip.setAttribute('aria-orientation', 'vertical');
+    grip.setAttribute('aria-label', 'Endre bredden på vedlegget');
+    grip.title = 'Dra for å endre bredden på vedlegget';
+    pdf.parentNode.insertBefore(grip, pdf);
+    // Never so wide that the list + detail can't both fit (else the split falls
+    // back to detail-only and the table disappears)
+    function maxW() {
+      var slack = split.clientWidth - (LIST_MIN + DETAIL_MIN + 1);
+      return Math.max(PDF_MIN, Math.round(pdf.getBoundingClientRect().width + slack));
+    }
+    function setW(w, save) {
+      w = Math.max(PDF_MIN, Math.min(maxW(), Math.round(w)));
+      pdf.style.width = w + 'px';
+      grip.setAttribute('aria-valuenow', w);
+      if (save) try { localStorage.setItem(KEY, w); } catch (e) {}
+    }
+    try { var saved = Number(localStorage.getItem(KEY)); if (saved) requestAnimationFrame(function () { setW(saved); }); } catch (e) {}
+    grip.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      document.body.classList.add('bm-resizing');
+      var right = pdf.getBoundingClientRect().right, cap = maxW(), frame;
+      function move(ev) { cancelAnimationFrame(frame); frame = requestAnimationFrame(function () { setW(Math.min(cap, right - ev.clientX)); }); }
+      function up() {
+        document.body.classList.remove('bm-resizing');
+        grip.removeEventListener('pointermove', move);
+        grip.removeEventListener('pointerup', up);
+        setW(pdf.getBoundingClientRect().width, true);
+        applyWidth();
+      }
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up);
+    });
+    grip.addEventListener('keydown', function (e) {
+      var w = pdf.getBoundingClientRect().width;
+      if (e.key === 'ArrowLeft') setW(w + 24, true);
+      else if (e.key === 'ArrowRight') setW(w - 24, true);
+      else return;
+      e.preventDefault();
+    });
+    grip.addEventListener('dblclick', function () {
+      pdf.style.width = '';
+      try { localStorage.removeItem(KEY); } catch (e) {}
+    });
+  })();
+
+  /* DESIGN: hovering (or focusing) the comment button shows the latest comment —
+   * who wrote it, when, and what — in a popover beside the button (user request) */
+  var peek = document.createElement('div');
+  peek.className = 'bm-comment-peek';
+  peek.setAttribute('role', 'tooltip');
+  peek.id = 'commentPeek';
+  peek.hidden = true;
+  document.body.appendChild(peek);
+  function showPeek(btn) {
+    var v = KV2.byId(Number(btn.dataset.commentPeek)), list = v && KV2.comments(v);
+    if (!list || !list.length) return;
+    var c = list[list.length - 1];
+    peek.innerHTML = '<div class="bm-comment"><div class="bm-comment-avatar" aria-hidden="true">' + c.initials + '</div>'
+      + '<div class="bm-comment-main"><div class="bm-comment-head"><span class="bm-comment-author">' + escHtml(c.name) + '</span>'
+      + '<span class="bm-comment-time">' + c.time + '</span>' + (c.unread ? '<span class="bm-comment-unread" title="Ulest"></span>' : '') + '</div>'
+      + '<p class="bm-comment-body">' + escHtml(c.text) + '</p></div></div>'
+      + (list.length > 1 ? '<p class="bm-comment-peek-more">' + (list.length - 1) + (list.length === 2 ? ' kommentar' : ' kommentarer') + ' til · klikk for å se alle</p>' : '');
+    peek.hidden = false;
+    btn.setAttribute('aria-describedby', 'commentPeek');
+    // Left of the button (the column sits at the table's right edge), kept on screen
+    var r = btn.getBoundingClientRect(), w = peek.offsetWidth, h = peek.offsetHeight;
+    var left = r.left - w - 8;
+    if (left < 8) left = Math.min(r.right + 8, window.innerWidth - w - 8);
+    var top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, window.innerHeight - h - 8));
+    peek.style.left = left + 'px';
+    peek.style.top = top + 'px';
+  }
+  function hidePeek() {
+    peek.hidden = true;
+    var b = document.querySelector('[aria-describedby="commentPeek"]');
+    if (b) b.removeAttribute('aria-describedby');
+  }
+  if (KV2.design) {
+    // Like a tooltip: a short wait before the first one opens (so moving down the
+    // column doesn't flash popovers), then neighbours open right away; moving
+    // between the icon and the count inside the button doesn't close it.
+    var peekBtn = null, peekTimer = 0, peekWarmUntil = 0;
+    function enter(b) {
+      if (b === peekBtn) return;
+      clearTimeout(peekTimer);
+      peekBtn = b;
+      var wait = Date.now() < peekWarmUntil || !peek.hidden ? 0 : 350;
+      peekTimer = setTimeout(function () { if (peekBtn === b && document.contains(b)) showPeek(b); }, wait);
+    }
+    function leave() {
+      clearTimeout(peekTimer);
+      if (!peek.hidden) peekWarmUntil = Date.now() + 400;
+      peekBtn = null;
+      hidePeek();
+    }
+    document.addEventListener('mouseover', function (e) {
+      var b = e.target.closest('[data-comment-peek]');
+      if (b) enter(b);
+    });
+    document.addEventListener('mouseout', function (e) {
+      var b = e.target.closest('[data-comment-peek]');
+      if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) leave();
+    });
+    // Keyboard focus shows it too, but not the focus that returns after the modal closes
+    document.addEventListener('focusin', function (e) {
+      var b = e.target.closest('[data-comment-peek]');
+      if (b && b.matches(':focus-visible') && cModal.hidden) { peekBtn = b; showPeek(b); }
+    });
+    document.addEventListener('focusout', function (e) { if (e.target.closest('[data-comment-peek]') && peekBtn === e.target.closest('[data-comment-peek]')) leave(); });
+    document.addEventListener('scroll', leave, true);
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-comment-peek]')) leave(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !peek.hidden) leave(); });
+  }
+
+  /* DESIGN: comment modal from the table row. Same comments as the detail panel. */
+  var cModal = document.getElementById('commentModal'), cList = document.getElementById('commentList');
+  var cText = document.getElementById('commentText'), cFor = null, cReturn = null;
+  function escHtml(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function renderComments() {
+    var v = KV2.byId(cFor), list = KV2.comments(v);
+    list.forEach(function (c) { c.unread = false; });
+    document.getElementById('commentSub').textContent = (KV2.cellValue(v, 'leverandor') || 'Ukjent leverandør') + ' · ' + v.selskap;
+    cList.innerHTML = list.length ? list.map(function (c, i) {
+      return '<div class="bm-comment"><div class="bm-comment-avatar" aria-hidden="true">' + c.initials + '</div>'
+        + '<div class="bm-comment-main"><div class="bm-comment-head"><span class="bm-comment-author">' + escHtml(c.name) + '</span>'
+        + '<span class="bm-comment-time">' + c.time + '</span>'
+        + (c.mine ? '<button type="button" class="icon-btn bm-comment-delete" data-cm-delete="' + i + '" title="Slett kommentar">' + I.delete + '</button>' : '')
+        + '</div><p class="bm-comment-body">' + escHtml(c.text) + '</p></div></div>';
+    }).join('') : '<p class="bm-comment-empty">Ingen kommentarer på dette bilaget ennå.</p>';
+  }
+  function commentsChanged() {
+    renderRows();
+    // Keep the open detail in step with the modal
+    var slot = cFor === state.active && detail.querySelector('.bm-comments-slot');
+    if (slot) slot.innerHTML = KV2.commentsHtml(KV2.byId(cFor));
+  }
+  function openComments(id) {
+    cFor = id; cReturn = document.activeElement; cText.value = '';
+    renderComments();
+    cModal.hidden = false;
+    commentsChanged();
+    cText.focus();
+  }
+  function closeComments() { cModal.hidden = true; if (cReturn && document.contains(cReturn)) cReturn.focus(); }
+  cModal.addEventListener('click', function (e) {
+    if (e.target === cModal || e.target.closest('[data-cm-close]')) { closeComments(); return; }
+    var del = e.target.closest('[data-cm-delete]');
+    if (del) { KV2.comments(KV2.byId(cFor)).splice(Number(del.dataset.cmDelete), 1); renderComments(); commentsChanged(); notify('Kommentaren er slettet'); }
+  });
+  document.getElementById('commentSave').addEventListener('click', function () {
+    var t = cText.value.trim();
+    if (!t) { cText.focus(); return; }
+    KV2.addComment(KV2.byId(cFor), t);
+    cText.value = '';
+    renderComments(); commentsChanged();
+    notify('Kommentaren er lagret');
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !cModal.hidden) closeComments(); });
+
+  /* ── Init: the table alone (user request); a deep link #bilag= opens that voucher ── */
+  setWidth(DEFAULT);
+  var param = Number(new URLSearchParams(location.hash.slice(1)).get('bilag'));
+  if (param && KV2.byId(param)) open(param);
+  // DESIGN: Registreringsmodus is on from the start — the first row is selected
+  else if (KV2.design && visible()[0]) open(visible()[0].id);
+  else close();
+  // DESIGN: measure again once the PDF pane has taken its width, so the first
+  // layout matches the one after toggling Registreringsmodus (user report)
+  if (KV2.design) requestAnimationFrame(function () { requestAnimationFrame(applyWidth); });
+  // …and once more when the page has finished loading (fonts and the PDF pane
+  // settle late, and the split's own size may not change to trigger a re-check)
+  if (KV2.design) window.addEventListener('load', function () { setTimeout(applyWidth, 50); });
+})();
+</script>
+</body>
+</html>

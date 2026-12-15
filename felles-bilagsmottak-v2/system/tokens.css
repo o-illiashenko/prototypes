@@ -1,0 +1,355 @@
+/*
+ * ============================================================
+ * TRIPLETEX DESIGN TOKENS — for HTML/CSS prototyping
+ * ============================================================
+ *
+ * RULES FOR CLAUDE:
+ * - NEVER use hex colors directly. Always use tokens from this file.
+ * - NEVER use global tokens (--global-*) directly in components.
+ *   The global tokens exist only as a reference for the semantic ones.
+ * - Use semantic tokens (action-*, surface-*, text-*, border-*)
+ *   because they describe INTENT, not just color.
+ * - Use spacing values from --space-* and --size-* for padding/gap/margin.
+ * - Don't invent your own colors, sizes or border-radius values.
+ *
+ * ============================================================
+ */
+
+:root {
+
+  /* ----------------------------------------------------------
+   * GLOBAL COLORS
+   * Don't use these directly in components.
+   * The semantic tokens below point to these.
+   * ---------------------------------------------------------- */
+
+  /* Grey */
+  --global-grey-05:  #f4f5f6;
+  --global-grey-10:  #e9eaed;
+  --global-grey-20:  #d5d7db;
+  --global-grey-40:  #abafb7;
+  --global-grey-60:  #818794;
+  --global-grey-71:  #6b7280;
+  --global-grey-80:  #51596a;
+  --global-grey-100: #2e384d;
+  --global-grey-120: #0f131a;
+
+  /* Blue */
+  --global-blue-05:  #f2f5ff;
+  --global-blue-10:  #e6ebff;
+  --global-blue-20:  #ced9fe;
+  --global-blue-40:  #9db3fd;
+  --global-blue-60:  #6c8dfc;
+  --global-blue-80:  #3b67fb;
+  --global-blue-100: #0a41fa;
+  --global-blue-120: #0834c7;
+  --global-blue-130: #002992;
+
+  /* Green */
+  --global-green-05:  #f4fbf4;
+  --global-green-10:  #eaf7e9;
+  --global-green-20:  #d6eed5;
+  --global-green-40:  #addeab;
+  --global-green-60:  #84cd81;
+  --global-green-80:  #5bbc57;
+  --global-green-100: #33ac2e;
+  --global-green-120: #247820;
+
+  /* Red */
+  --global-red-05:  #fef4f5;
+  --global-red-10:  #fdeaec;
+  --global-red-20:  #fbd6da;
+  --global-red-40:  #f6aeb4;
+  --global-red-60:  #f1868f;
+  --global-red-80:  #ec5e6a;
+  --global-red-100: #e83645;
+  --global-red-120: #b52a36;
+
+  /* Yellow */
+  --global-yellow-05:  #fffcf5;
+  --global-yellow-10:  #fff9ea;
+  --global-yellow-20:  #fef3d7;
+  --global-yellow-40:  #fce6af;
+  --global-yellow-60:  #fada87;
+  --global-yellow-80:  #f8cd5f;
+  --global-yellow-100: #f7c137;
+  --global-yellow-120: #c4992c;
+
+  /* Purple */
+  --global-purple-05:  #f9f6ff;
+  --global-purple-10:  #f3eeff;
+  --global-purple-20:  #e8ddff;
+  --global-purple-40:  #d1bbff;
+  --global-purple-60:  #ba98ff;
+  --global-purple-80:  #a376ff;
+  --global-purple-100: #8c54ff;
+  --global-purple-120: #7043cc;
+
+  /* Turquoise */
+  --global-turquoise-05:  #f4fafa;
+  --global-turquoise-10:  #e8f5f5;
+  --global-turquoise-20:  #d4ebeb;
+  --global-turquoise-40:  #abd6d6;
+  --global-turquoise-60:  #80c1c2;
+  --global-turquoise-80:  #57adae;
+  --global-turquoise-100: #30999b;
+  --global-turquoise-120: #206768;
+
+  /* Misc */
+  --global-misc-white:      #ffffff;
+  --global-misc-background: #f7f8fc;
+  --global-misc-contrast:   #010a59;
+  --global-misc-avatar:     #d8d2e9;
+
+
+  /* ----------------------------------------------------------
+   * SEMANTIC COLORS — USE THESE IN COMPONENTS
+   * ---------------------------------------------------------- */
+
+  /* Buttons and actions
+   * primary   = blue filled button (primary action)
+   * secondary = light blue button (secondary action)
+   * tertiary  = transparent button (ghost/text button)
+   * neutral   = grey background, hover turns blue (table rows, list items)
+   */
+  --action-primary-rest:    var(--global-blue-100);
+  --action-primary-hover:   var(--global-blue-120);
+  --action-primary-active:  var(--global-blue-130);
+
+  --action-secondary-rest:   var(--global-blue-10);
+  --action-secondary-hover:  var(--global-blue-20);
+  --action-secondary-active: var(--global-blue-40);
+
+  --action-tertiary-rest:    transparent;
+  --action-tertiary-hover:   var(--global-blue-20);
+  --action-tertiary-active:  var(--global-blue-10);
+
+  --action-neutral-rest:    var(--global-misc-background);
+  --action-neutral-hover:   var(--global-blue-20);
+  --action-neutral-active:  var(--global-blue-40);
+
+  /* Backgrounds (surfaces)
+   * background = outer page background (#f7f8fc, light blue-grey)
+   * default    = white background, e.g. card, panel, modal
+   * nav        = sidebar background (turquoise-20)
+   * disabled   = grey background for disabled element
+   */
+  --surface-background: var(--global-misc-background);
+  --surface-default:    var(--global-misc-white);
+  --surface-nav:        var(--global-turquoise-20);
+  --surface-assistant:  var(--global-turquoise-10); /* #e8f5f5 — Assistant button in topbar */
+  --surface-avatar:     var(--global-misc-avatar);  /* #d8d2e9 — Background for avatar/initials */
+  --surface-disabled:   var(--global-grey-10);
+  --surface-footer:     var(--global-misc-contrast);
+  --surface-tooltip:    var(--global-grey-100);
+  --surface-modal:      rgba(46, 56, 77, 0.5); /* overlay behind modal */
+
+  /* Status backgrounds
+   * Use -rest as background, -highlight as a stronger background,
+   * -active as a filled badge/icon background
+   */
+  --surface-info-rest:       var(--global-blue-05);
+  --surface-info-hover:      var(--global-blue-10);
+  --surface-info-highlight:  var(--global-blue-20);
+  --surface-info-active:     var(--global-blue-100);
+
+  --surface-success-rest:      var(--global-green-05);
+  --surface-success-hover:     var(--global-green-10);
+  --surface-success-highlight: var(--global-green-20);
+  --surface-success-active:    var(--global-green-100);
+
+  --surface-warning-rest:      var(--global-yellow-05);
+  --surface-warning-hover:     var(--global-yellow-10);
+  --surface-warning-highlight: var(--global-yellow-20);
+  --surface-warning-active:    var(--global-yellow-100);
+
+  --surface-error-rest:      var(--global-red-05);
+  --surface-error-hover:     var(--global-red-10);
+  --surface-error-highlight: var(--global-red-20);
+  --surface-error-active:    var(--global-red-100);
+
+  --surface-automation-rest:      var(--global-purple-05);
+  --surface-automation-hover:     var(--global-purple-10);
+  --surface-automation-highlight: var(--global-purple-20);
+  --surface-automation-active:    var(--global-purple-120);
+
+  /* Text
+   * primary     = standard body text and headings
+   * muted       = secondary text, help text, metadata
+   * placeholder = placeholder text in inputs
+   * disabled    = text on disabled element
+   * on-action   = text ON TOP OF a colored button (always white)
+   * link        = clickable links
+   * action      = blue text indicating an action (not an underlined link)
+   * active      = blue text in active/selected state
+   * footer-*    = text in the dark footer
+   */
+  --text-primary:      var(--global-grey-100);
+  --text-muted:        var(--global-grey-71);
+  --text-placeholder:  var(--global-grey-40);
+  --text-disabled:     var(--global-grey-80);
+  --text-on-action:    var(--global-misc-white);
+  --text-link:         var(--global-blue-100);
+  --text-action:       var(--global-blue-100);
+  --text-active:       var(--global-blue-100);
+  --text-footer-primary:   var(--global-blue-05);
+  --text-footer-link:      var(--global-blue-40);
+
+  /* Borders
+   * faint     = almost invisible divider (e.g. between table rows)
+   * muted     = slightly visible border (e.g. around a card)
+   * primary   = clear border (e.g. around an input at rest)
+   * secondary = alternative clear border
+   * disabled  = border on disabled element
+   * focus     = blue border when input is focused
+   * hover     = border on hover
+   * active    = border on selected/active element
+   * highlight = blue highlight border
+   * underline = subtle blue underline (e.g. links)
+   * error/warning/success/info/automation = status borders
+   */
+  --border-faint:     var(--global-grey-10);
+  --border-muted:     var(--global-grey-20);
+  --border-primary:   var(--global-grey-60);
+  --border-secondary: var(--global-grey-40);
+  --border-disabled:  var(--global-grey-40);
+  --border-focus:     var(--global-blue-60);
+  --border-hover:     var(--global-blue-40);
+  --border-active:    var(--global-blue-100);
+  --border-highlight: var(--global-blue-40);
+  --border-underline: var(--global-blue-10);
+
+  --border-info:            var(--global-blue-60);
+  --border-info-hover:      var(--global-blue-40);
+  --border-info-focus:      var(--global-blue-120);
+
+  --border-success:         var(--global-green-80);
+  --border-success-hover:   var(--global-green-40);
+  --border-success-focus:   var(--global-green-120);
+
+  --border-warning:         var(--global-yellow-100);
+  --border-warning-hover:   var(--global-yellow-40);
+  --border-warning-focus:   var(--global-yellow-120);
+
+  --border-error:           var(--global-red-80);
+  --border-error-hover:     var(--global-red-40);
+  --border-error-focus:     var(--global-red-120);
+
+  --border-automation:       var(--global-purple-80);
+  --border-automation-hover: var(--global-purple-40);
+  --border-automation-focus: var(--global-purple-120);
+
+  /* Neutral active state (e.g. selected row without blue color) */
+  --surface-neutral-active: var(--global-grey-40);
+
+
+  /* ----------------------------------------------------------
+   * BORDER RADIUS
+   * ---------------------------------------------------------- */
+
+  --radius-default: 4px;       /* Use on almost everything: buttons, inputs, cards */
+  --radius-full:    9999px;    /* Pill shape: tags, badges, toggle */
+  --radius-none:    0px;       /* No rounding */
+  --radius-mobile:  16px;      /* Bottom sheet and cards on mobile */
+
+
+  /* ----------------------------------------------------------
+   * SPACING AND SIZES
+   * Use these for padding, gap and margin — don't write px values directly.
+   * ---------------------------------------------------------- */
+
+  /* Base spacing scale (Atlas: 0,1,2,4,8,12,16,20,24,28,32,36,40,44,48...) */
+  --space-0:  0px;
+  --space-1:  1px;
+  --space-2:  2px;
+  --space-4:  4px;
+  --space-8:  8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-32: 32px;
+  --space-36: 36px;
+  --space-40: 40px;
+  --space-44: 44px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Container padding
+   * default = standard inner padding in pages and panels
+   * table   = tighter padding in table containers
+   * modal   = roomier padding in modals
+   */
+  --container-padding-default: var(--space-24);
+  --container-padding-table:   var(--space-12);
+  --container-padding-modal:   var(--space-32);
+
+  /* Element heights (use on inputs, buttons, select etc.)
+   * tiny   = 20px  — very compact, rarely used
+   * small  = 24px  — compact, e.g. tags
+   * medium = 32px  — standard small button / input
+   * large  = 40px  — standard large button / input
+   * xl     = 48px  — prominent button or search field
+   * xxl    = 64px  — hero button or large header component
+   */
+  --size-tiny:   20px;
+  --size-small:  24px;
+  --size-medium: 32px;
+  --size-large:  40px;
+  --size-xl:     48px;
+  --size-xxl:    64px;
+
+  /* Element heights — Atlas names (aliases for --size-* below) */
+  --element-height-tiny:   20px;
+  --element-height-small:  24px;
+  --element-height-medium: 32px;
+  --element-height-large:  40px;
+
+  /* Icon sizes */
+  --icon-small:      20px;
+  --icon-medium:     24px;
+  --icon-large:      48px;
+  /* Atlas name aliases */
+  --icon-size-small:  20px;
+  --icon-size-medium: 24px;
+  --icon-size-large:  48px;
+
+
+  /* ----------------------------------------------------------
+   * TABLE SIZES
+   * Three variants: compact, standard, detailed
+   *
+   * compact  = dense table, lots of data in little space
+   * standard = standard table (use this as the default)
+   * detailed = roomy table with good readability
+   *
+   * Use by setting the class .table-compact, .table-standard
+   * or .table-detailed on the <table> element.
+   * ---------------------------------------------------------- */
+
+  --table-row-padding:    8px;   /* standard */
+  --table-inner-padding-x: 24px;
+  --table-inner-padding-y: 16px;
+}
+
+/* Compact table */
+.table-compact {
+  --table-row-padding:     0px;
+  --table-inner-padding-x: 16px;
+  --table-inner-padding-y: 16px;
+}
+
+/* Standard table (default) */
+.table-standard {
+  --table-row-padding:     8px;
+  --table-inner-padding-x: 24px;
+  --table-inner-padding-y: 16px;
+}
+
+/* Detailed / roomy table */
+.table-detailed {
+  --table-row-padding:     12px;
+  --table-inner-padding-x: 24px;
+  --table-inner-padding-y: 20px;
+}

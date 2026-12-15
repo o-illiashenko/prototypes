@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tilleggstjenester – Tripletex Konsern</title>
+  <meta name="claude:search" content="Prototype av Tilleggstjenester under Konserninnstillinger i Tripletex Konsern. Viser konsernassistenten Bokføringsassistent med aktiveringsknapp og en markedsplass med tjenestekort som kan filtreres. Ligner en app store for regnskapstjenester.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="ext.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="page">
+      <div class="page-header">
+        <div class="page-intro">
+          <nav class="x-crumbs" aria-label="Brødsmuler"><a href="#">Konserninnstillinger</a><span aria-hidden="true">/</span><span>Tilleggstjenester</span></nav>
+          <h1 class="page-title">Tilleggstjenester</h1>
+        </div>
+      </div>
+
+      <h2 class="x-h2" style="margin-top:0">Konsernassistenter</h2>
+      <div class="x-assist" id="assist"></div>
+
+      <div class="x-tabs" role="tablist">
+        <button class="x-tab" role="tab" aria-selected="false" type="button">Oversikt</button>
+        <button class="x-tab" role="tab" aria-selected="false" type="button">Tjenester</button>
+        <button class="x-tab" role="tab" aria-selected="true" type="button">Markedsplass</button>
+        <button class="x-tab" role="tab" aria-selected="false" type="button">Fakturainformasjon</button>
+      </div>
+
+      <div class="x-chips" id="chips">
+        <button class="x-chip" type="button" aria-pressed="false" data-cat="Automatisering">Automatisering</button>
+        <button class="x-chip" type="button" aria-pressed="false" data-cat="Tilleggsmodul">Tilleggsmodul</button>
+        <button class="x-chip" type="button" aria-pressed="false" data-cat="Integrasjon">Integrasjon</button>
+        <button class="x-chip" type="button" aria-pressed="false" data-cat="Konserntjeneste">Konserntjeneste</button>
+        <span class="x-spacer"></span>
+        <label class="x-check"><input type="checkbox" id="onlyRec">Vis bare tjenester med anbefalinger</label>
+      </div>
+      <div class="x-services" id="services"></div>
+      <p class="x-muted x-small" style="margin-top:16px">Eksempeldata. Priser er ikke satt ennå.</p>
+    </div>
+  </main>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script>konsernShell('tilleggstjenester');</script>
+<script src="system/spacesuit.js"></script>
+<script>try { KV2.mountWorkspace(); } catch (e) {}</script>
+<script src="ext.js"></script>
+<script>
+{
+  const I = BFA.icon, N = BFA.companies.length;
+  const assist = document.getElementById('assist');
+
+  function renderAssist() {
+    const s = BFA.load();
+    const on = s && s.active;
+    assist.innerHTML = '<article class="x-assist-card' + (on ? ' x-assist-card--active' : '') + '" id="bfaCard"' + (on ? ' tabindex="0" role="link" aria-label="Åpne Bokføringsassistent"' : '') + '>'
+      + '<div class="x-assist-head"><p class="x-assist-name" style="flex:1">Bokføringsassistent</p>'
+      + (on ? '<span class="x-status x-status--on">Aktiv</span><button class="x-icon-btn" type="button" id="bfaMore" aria-label="Flere valg" aria-haspopup="menu">' + I.more + '</button>'
+            : '<span class="x-status">Inaktiv</span><a class="btn btn-secondary btn-small" href="aktiver-bokforingsassistent.html" id="bfaActivate">Aktiver</a>')
+      + '</div>'
+      + '<p class="x-muted x-small" style="margin:-8px 0 0">Fra Tripletex</p>'
+      + '<p style="margin:0">Konterer bilag automatisk, følger selskaps- og leverandørregler, og varsler om avvik.</p>'
+      + (on ? '<div class="x-assist-meta">' + I.bolt + '<span>Aktiv for ' + s.companies.length + ' av ' + N + ' selskaper</span></div>' : '')
+      + '<div class="x-menu" id="bfaMenu" role="menu" hidden style="right:16px;top:48px;min-width:200px">'
+      + '<button type="button" role="menuitem" data-m="open">Åpne Bokføringsassistent</button>'
+      + '<button type="button" role="menuitem" data-m="rules">Endre regler og instruksjoner</button>'
+      + '<button type="button" role="menuitem" data-m="off">Deaktiver (nullstill prototypen)</button>'
+      + '</div></article>';
+    assist.querySelector('.x-assist-card').style.position = 'relative';
+  }
+  renderAssist();
+
+  assist.addEventListener('click', function (e) {
+    const s = BFA.load();
+    if (!s || !s.active) return;
+    const menu = document.getElementById('bfaMenu');
+    if (e.target.closest('#bfaMore')) { menu.hidden = !menu.hidden; e.stopPropagation(); return; }
+    const m = e.target.closest('[data-m]');
+    if (m) {
+      e.stopPropagation();
+      if (m.dataset.m === 'open') location.href = 'bokforingsassistent.html';
+      if (m.dataset.m === 'rules') location.href = 'aktiver-bokforingsassistent.html#regler';
+      if (m.dataset.m === 'off') { BFA.clear(); renderAssist(); BFA.toast('Bokføringsassistent er deaktivert', 'Prototypen er nullstilt.'); }
+      return;
+    }
+    if (e.target.closest('#bfaCard')) location.href = 'bokforingsassistent.html';
+  });
+  assist.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.id === 'bfaCard') location.href = 'bokforingsassistent.html';
+  });
+  document.addEventListener('click', function () { const m = document.getElementById('bfaMenu'); if (m) m.hidden = true; });
+
+  // Just activated: confirm (once)
+  if (location.hash === '#aktivert') {
+    const s = BFA.load();
+    if (s) BFA.toast('Bokføringsassistent er aktivert', 'Aktiv for ' + s.companies.length + ' av ' + N + ' selskaper.');
+    history.replaceState(null, '', location.pathname);
+  }
+
+  /* Markedsplass */
+  const SERVICES = [
+    { cat: 'Automatisering', name: 'Automatisk bankavstemming', desc: 'Foreslår og avstemmer treff mellom bank og hovedbok, slik at bare avvik krever oppfølging.', on: 7, price: 'Pris kommer', rec: true },
+    { cat: 'Automatisering', name: 'EHF inngående faktura', desc: 'Leverandørfakturaer kommer rett inn som bilag, uten skanning eller e-post.', on: 9, price: 'Inkludert', rec: true },
+    { cat: 'Tilleggsmodul', name: 'Lønn', desc: 'Lønnskjøring, a-melding, feriepenger og arbeidsgiveravgift.', on: 6, price: 'Pris per ansatt kommer' },
+    { cat: 'Tilleggsmodul', name: 'Reiseregning og utlegg', desc: 'Ansatte registrerer reiser og utlegg i appen, med kvittering.', on: 4, price: 'Pris kommer' },
+    { cat: 'Tilleggsmodul', name: 'Prosjekt og timer', desc: 'Timeføring, prosjektregnskap og fakturering av timer.', on: 2, price: 'Pris kommer' },
+    { cat: 'Konserntjeneste', name: 'Konsernkonsolidering', desc: 'Slår sammen regnskapene i konsernet og eliminerer interne mellomværender.', on: 1, price: 'Pris kommer', rec: true },
+    { cat: 'Integrasjon', name: 'Nettbank-integrasjon', desc: 'Betalinger og kontoutskrifter går direkte mellom banken og Tripletex.', on: 10, price: 'Inkludert' }
+  ];
+  const chips = document.getElementById('chips'), list = document.getElementById('services'), rec = document.getElementById('onlyRec');
+  function renderServices() {
+    const cats = [...chips.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.cat);
+    const rows = SERVICES.filter(s => (!cats.length || cats.includes(s.cat)) && (!rec.checked || s.rec));
+    list.innerHTML = rows.length ? rows.map(s => '<article class="x-service">'
+      + '<span class="x-service-cat">' + s.cat + '</span>'
+      + '<h3 class="x-service-name">' + s.name + '</h3>'
+      + '<p class="x-service-desc">' + s.desc + '</p>'
+      + '<div class="x-service-stat"><b>Aktiv hos ' + s.on + ' av ' + N + ' selskaper</b><span class="x-muted">' + s.price + '</span></div>'
+      + '<div class="x-bar"><span style="width:' + Math.round(s.on / N * 100) + '%"></span></div>'
+      + '<div class="x-row"><button class="btn btn-secondary btn-small" type="button" data-act="' + s.name + '">Aktiver for selskaper</button><button class="btn btn-tertiary btn-small" type="button" data-read="' + s.name + '">Les mer</button></div>'
+      + '</article>').join('') : '<div class="x-empty" style="grid-column:1/-1">Ingen tjenester passer filtrene. <button class="x-link" type="button" id="resetChips">Tilbakestill filtre</button></div>';
+  }
+  chips.addEventListener('click', function (e) {
+    const b = e.target.closest('.x-chip'); if (!b) return;
+    b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+    renderServices();
+  });
+  rec.addEventListener('change', renderServices);
+  list.addEventListener('click', function (e) {
+    if (e.target.id === 'resetChips') { chips.querySelectorAll('.x-chip').forEach(b => b.setAttribute('aria-pressed', 'false')); rec.checked = false; renderServices(); }
+    const a = e.target.closest('[data-act]'); if (a) BFA.toast(a.dataset.act, 'Aktivering for flere selskaper er ikke designet ennå.');
+    const r = e.target.closest('[data-read]'); if (r) BFA.toast(r.dataset.read, 'Produktsiden er ikke en del av prototypen.');
+  });
+  document.querySelectorAll('.x-tab').forEach(t => t.addEventListener('click', function () {
+    if (t.textContent !== 'Markedsplass') BFA.toast(t.textContent, 'Fanen er ikke en del av prototypen.');
+  }));
+  renderServices();
+}
+</script>
+</body>
+</html>

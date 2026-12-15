@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hjem – Tripletex Konsern</title>
+  <meta name="claude:search" content="Startsiden i prototypen av Tripletex Konsern med hilsenen Hei, Thale. Viser en tom innholdsboks, status for Bokføringsassistent og snarveier til Bilagsføring og Tilleggstjenester.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="status.css">
+  <link rel="stylesheet" href="ext.css">
+  <style>
+    .h-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .h-side { display: flex; flex-direction: column; gap: 16px; }
+    .h-links { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+    .h-links a { display: flex; align-items: center; justify-content: space-between; min-height: 40px; color: var(--text-link); text-decoration: none; border-bottom: 1px solid var(--border-faint); }
+    .h-links li:last-child a { border-bottom: 0; }
+    .h-links a:hover { text-decoration: underline; }
+    .h-links svg { width: 16px; height: 16px; }
+    .h-empty { min-height: 430px; }
+    @media (max-width: 1100px) { .h-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="page">
+      <div class="page-header">
+        <div class="page-intro">
+          <h1 class="page-title">Hei, Thale</h1>
+          <p class="page-description">Her er det som venter i konsernet i dag.</p>
+        </div>
+      </div>
+
+      <div class="h-grid">
+        <!-- Empty white box, content to come (user request) -->
+        <section class="card h-empty" aria-label="Innhold kommer"></section>
+
+        <div class="h-side">
+          <section class="x-card" id="bfaCard"></section>
+          <section class="x-card">
+            <h2 class="x-stat-title">Snarveier</h2>
+            <ul class="h-links" id="links"></ul>
+          </section>
+        </div>
+      </div>
+      <p class="x-muted x-small" style="margin-top:16px">Eksempeldata.</p>
+    </div>
+  </main>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script src="status.js"></script>
+<script>konsernShell('hjem');</script>
+<script src="system/spacesuit.js"></script>
+<script>try { KV2.mountWorkspace(); } catch (e) {}</script>
+<script src="ext.js"></script>
+<script>
+{
+  const ws = KV2.getWorkspace();
+  const n = { bekreft: 0, kontroll: 0 }, why = {};
+  let auto = 0;
+  KV2.vouchers.forEach(v => {
+    if (ws.indexOf(v.selskap) === -1) return;
+    const st = BSTATUS.get(v);
+    if (st.tab === 'bokfort') { if (st.label === 'Bokført automatisk') auto++; }
+    else n[st.tab]++;
+    if (st.tab === 'kontroll') why[st.label] = (why[st.label] || 0) + 1;
+  });
+  const s = BFA.load(), N = BFA.companies.length, A = window.ATLAS_ICONS;
+  document.getElementById('bfaCard').innerHTML = s && s.active
+    ? '<div class="x-row"><h2 class="x-stat-title" style="flex:1">Bokføringsassistent</h2><span class="x-status x-status--on">Aktiv</span></div>'
+      + '<p class="x-muted" style="margin:8px 0 16px">Aktiv for ' + s.companies.length + ' av ' + N + ' selskaper. ' + auto + ' bilag er bokført automatisk denne uken.</p>'
+      + '<a class="btn btn-secondary btn-small" href="bokforingsassistent.html">Se Bokføringsassistent</a>'
+    : '<div class="x-row"><h2 class="x-stat-title" style="flex:1">Bokføringsassistent</h2><span class="x-status">Inaktiv</span></div>'
+      + '<p class="x-muted" style="margin:8px 0 16px">Konterer bilag automatisk for selskapene i konsernet, og legger resten til kontroll.</p>'
+      + '<a class="btn btn-primary btn-small" href="aktiver-bokforingsassistent.html">Aktiver</a>';
+
+  document.getElementById('links').innerHTML = [
+    ['Bilagsføring', 'bilagsmottak.html'], ['Tilleggstjenester', 'tilleggstjenester.html'], ['Rapporter', '#'], ['Kvalitet', '#']
+  ].map(l => '<li><a href="' + l[1] + '"' + (l[1] === '#' ? ' data-todo' : '') + '>' + l[0] + (A.arrowForward || '') + '</a></li>').join('');
+  document.getElementById('links').addEventListener('click', e => {
+    const a = e.target.closest('[data-todo]'); if (!a) return;
+    e.preventDefault(); BFA.toast(a.textContent, 'Ikke en del av prototypen.');
+  });
+}
+</script>
+</body>
+</html>

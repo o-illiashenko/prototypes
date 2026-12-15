@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aktiver bokføringsassistent – Tripletex Konsern</title>
+  <meta name="claude:search" content="Prototype av aktiveringsflyten for Bokføringsassistent i Tripletex Konsern. En veiviser i fire steg med Atlas-komponenter: slik fungerer det, regler og instruksjoner, valg av selskaper og avtalevilkår. Ligner en onboarding-wizard med stegliste til venstre.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="ext.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="page">
+      <div class="page-header">
+        <div class="page-intro">
+          <nav class="x-crumbs" aria-label="Brødsmuler"><a href="#">Konserninnstillinger</a><span aria-hidden="true">/</span><a href="tilleggstjenester.html">Tilleggstjenester</a><span aria-hidden="true">/</span><span>Aktiver bokføringsassistent</span></nav>
+          <h1 class="page-title" id="pageTitle">Aktiver bokføringsassistent</h1>
+        </div>
+      </div>
+
+      <!-- Atlas Card: Onboardingwizard (Figma 2805:28528) -->
+      <div class="card x-wizard">
+        <aside class="x-steps" aria-label="Steg">
+          <!-- Atlas Progresstitle + Progress Stepper (Linear) -->
+          <p class="x-steps-title">Kom i gang</p>
+          <p class="x-steps-sub" id="stepCount"></p>
+          <ol class="x-stepper" id="stepList"></ol>
+        </aside>
+
+        <section class="x-panel">
+          <!-- Steg 1 -->
+          <div class="x-panel-body" data-step="0">
+            <h2 class="x-panel-title">Slik fungerer bokføringsassistent</h2>
+            <div class="x-illustration">
+              <img src="slik-fungerer.png" width="886" height="563"
+                   alt="Et nytt bilag kommer. Bokføringsassistenten sjekker hvordan lignende bilag var ført. Bilaget bokføres automatisk ved sikre prediksjoner, sikker periodisering og innenfor reglene, eller legges til kontroll ved beløp over grensen, usikre dimensjoner, nytt kontonummer, duplikat eller andre avvik. Bokføringsassistenten lærer av endringer.">
+            </div>
+          </div>
+
+          <!-- Steg 2 -->
+          <div class="x-panel-body" data-step="1" hidden>
+            <h2 class="x-panel-title">Regler og instruksjoner</h2>
+            <h3 class="x-sub">Bokføringsrutiner</h3>
+            <p>Har konsernet en rutinebeskrivelse som gjelder alle eller mange av selskapene? Last opp en fil eller beskriv den i tekst. Du kan legge til regler for enkeltselskaper senere.</p>
+            <!-- Atlas UploadDropZone + UploadFileList -->
+            <div class="bm-drop x-field" id="drop">
+              <span class="bm-drop-icon" data-i="upload"></span>
+              <p class="bm-drop-text">Dra filer hit, eller</p>
+              <button class="btn btn-secondary btn-small" type="button" id="pick">Velg filer</button>
+              <p class="bm-drop-hint">DOCX, PDF, TXT eller MD</p>
+            </div>
+            <ul class="bm-chosen-list x-files" id="files"></ul>
+            <!-- Atlas TextAreaField -->
+            <div class="form-group x-field">
+              <label class="input-label" for="instr">Instruksjoner <span class="x-req" aria-hidden="true">*</span></label>
+              <textarea class="input" id="instr" rows="4" aria-describedby="instrMsg" placeholder="Beskriv hvordan bilag skal konteres i vanlige situasjoner, for eksempel frakt, forsikringer, periodisering og mva-fordeling"></textarea>
+              <span class="input-error-msg" id="instrMsg" hidden>Last opp en fil eller skriv instruksjoner.</span>
+            </div>
+            <!-- Atlas InlineAccordion: global rules -->
+            <button class="btn btn-tertiary x-acc-btn" type="button" id="rulesToggle" aria-expanded="false" aria-controls="rules">Se globale regler<span class="x-chev" data-i="chevronDown"></span></button>
+            <div class="x-rules" id="rules" hidden>
+              <div class="x-rule">Første faktura fra ny leverandør kontrolleres alltid</div>
+              <div class="x-rule">Fakturaer over <span class="x-money"><span>NOK</span><input id="ruleOver" value="25 000,00" inputmode="decimal" aria-label="Beløpsgrense for kontroll"></span> kontrolleres alltid</div>
+              <div class="x-rule">Uvanlig beløp, duplikat, nytt bankkontonummer og andre typer avvik kontrolleres alltid</div>
+              <div class="x-rule" id="ruleUnder">Fakturaer under <span class="x-money"><span>NOK</span><input value="500,00" inputmode="decimal" aria-label="Beløpsgrense for periodisering"></span> skal ikke periodiseres selv om de gjelder flere perioder<span class="x-spacer"></span><button class="icon-btn" type="button" id="ruleDel" aria-label="Slett regel" data-i="delete"></button></div>
+            </div>
+            <div class="alert alert--error x-wiz-alert" id="instrErr" role="alert" hidden><span class="alert-icon" data-i="fail"></span><p class="alert-message">Last opp en fil eller skriv instruksjoner før du går videre.</p></div>
+          </div>
+
+          <!-- Steg 3 -->
+          <div class="x-panel-body" data-step="2" hidden>
+            <h2 class="x-panel-title">Selskaper</h2>
+            <p>Det er konsernet som betaler for automatiserte bilag. Vi anbefaler derfor å aktivere bokføringsassistenten for selskapene konsernet fører bilag for, og ikke for selskaper som har ansvar for egen bokføring.</p>
+            <p class="text-medium">Vi tror dette er fordelingen, basert på tidsbruk i Bilagsføring og på registreringssidene</p>
+            <!-- Atlas Accordion rows with Dropdown + Checkbox -->
+            <div class="x-groups" id="groups"></div>
+            <div class="alert alert--info x-wiz-alert" id="summary"><span class="alert-icon" data-i="info"></span><p class="alert-message" id="summaryText"></p></div>
+            <div class="alert alert--error x-wiz-alert" id="compErr" role="alert" hidden><span class="alert-icon" data-i="fail"></span><p class="alert-message">Velg minst ett selskap.</p></div>
+          </div>
+
+          <!-- Steg 4 -->
+          <div class="x-panel-body" data-step="3" hidden>
+            <h2 class="x-panel-title">Avtalevilkår</h2>
+            <p>Bokføringsassistenten faktureres konsernet per automatisk bokført bilag. Bilag som legges til kontroll koster ingenting.</p>
+            <div class="x-terms" tabindex="0" aria-label="Avtalevilkår">
+              <h4>1. Tjenesten</h4><p>Bokføringsassistenten foreslår og bokfører kontering av innkommende bilag på vegne av selskapene den er aktivert for.</p>
+              <h4>2. Ansvar</h4><p>Konsernet er ansvarlig for at regler og instruksjoner er riktige, og for kontroll av bilag som legges til kontroll.</p>
+              <h4>3. Pris</h4><p>Pris per automatisk bokført bilag følger gjeldende prisliste. Tjenesten kan deaktiveres når som helst.</p>
+            </div>
+            <!-- Atlas Checkbox -->
+            <label class="checkbox-label"><input type="checkbox" class="checkbox-input" id="terms"><span class="checkbox-box"></span>Jeg godtar avtalevilkårene</label>
+            <div class="alert alert--info x-wiz-alert" id="finalSummary"><span class="alert-icon" data-i="info"></span><p class="alert-message" id="finalText"></p></div>
+            <div class="alert alert--error x-wiz-alert" id="termsErr" role="alert" hidden><span class="alert-icon" data-i="fail"></span><p class="alert-message">Du må godta avtalevilkårene for å aktivere.</p></div>
+          </div>
+
+          <!-- Atlas Buttons: [Secondary Tilbake] … [Tertiary Hopp over] [Primary Neste] -->
+          <div class="x-panel-foot">
+            <button class="btn btn-secondary" type="button" id="back"></button>
+            <span class="x-spacer"></span>
+            <button class="btn btn-tertiary" type="button" id="skip">Hopp over</button>
+            <button class="btn btn-primary" type="button" id="next"></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script>konsernShell('tilleggstjenester');</script>
+<script src="system/spacesuit.js"></script>
+<script>try { KV2.mountWorkspace(); } catch (e) {}</script>
+<script src="ext.js"></script>
+<script>
+{
+  const A = window.ATLAS_ICONS, C = BFA.companies, esc = BFA.esc;
+  const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" fill="currentColor"/></svg>';
+  document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = A[el.dataset.i] || ''; });
+
+  const STEPS = ['Slik fungerer bokføringsassistent', 'Regler og instruksjoner', 'Selskaper', 'Avtalevilkår'];
+  const prev = BFA.load();
+  const editing = !!(prev && prev.active);
+  const st = {
+    step: location.hash === '#regler' ? 1 : 0,
+    reach: location.hash === '#regler' || editing ? 3 : 0,
+    files: prev ? prev.files.slice() : [],
+    picked: prev ? prev.companies.slice() : C.filter(c => BFA.groups.find(g => g.id === c.group).def === 'all').map(c => c.name),
+    open: {}
+  };
+  const $ = id => document.getElementById(id);
+  if (prev) $('instr').value = prev.instr || '';
+  if (editing) { $('pageTitle').textContent = 'Bokføringsassistent – innstillinger'; $('terms').checked = true; }
+
+  const panels = document.querySelectorAll('[data-step]');
+  const back = $('back'), next = $('next'), skip = $('skip');
+  back.innerHTML = A.arrowBack + 'Tilbake';
+
+  function renderSteps() {
+    $('stepCount').textContent = 'Steg ' + (st.step + 1) + ' av ' + STEPS.length;
+    $('stepList').innerHTML = STEPS.map((s, i) => {
+      const cls = i === st.step ? 'is-current' : i < st.step || i <= st.reach ? 'is-done' : '';
+      return '<li class="' + cls + '"><button type="button" class="x-step" data-go="' + i + '"' + (i === st.step ? ' aria-current="step"' : '') + (i > st.reach ? ' disabled' : '') + '>'
+        + '<span class="x-step-dot">' + (cls === 'is-done' ? CHECK : '') + '</span><span class="x-step-label">' + s + '</span></button></li>';
+    }).join('');
+  }
+
+  function show(i) {
+    st.step = i;
+    st.reach = Math.max(st.reach, i);
+    panels.forEach(p => p.hidden = Number(p.dataset.step) !== i);
+    back.hidden = i === 0;
+    skip.hidden = i === 0 || i === STEPS.length - 1;
+    next.innerHTML = i === STEPS.length - 1 ? (editing ? 'Lagre endringer' : 'Aktiver') : 'Neste' + A.arrowForward;
+    if (i === 2) renderGroups();
+    if (i === 3) renderFinal();
+    renderSteps();
+  }
+
+  /* Steg 2: files, instructions, global rules */
+  const SAMPLE = [['Konsern-bokforingsrutiner.docx', '84 kB'], ['kontoplan-instruks.pdf', '212 kB'], ['context.md', '6 kB']];
+  function renderFiles() {
+    $('files').innerHTML = st.files.map((f, i) => '<li>' + A.voucher + '<span class="bm-chosen-name">' + esc(f) + '</span>'
+      + '<button class="icon-btn" type="button" data-rm="' + i + '" aria-label="Fjern ' + esc(f) + '">' + A.close + '</button></li>').join('');
+  }
+  function clearInstrErr() { $('instrErr').hidden = true; $('instrMsg').hidden = true; $('instr').classList.remove('input-error'); }
+  function addFile(name) { st.files.push(name || SAMPLE[st.files.length % SAMPLE.length][0]); renderFiles(); clearInstrErr(); }
+  $('pick').addEventListener('click', () => addFile());
+  $('drop').addEventListener('dragover', e => e.preventDefault());
+  $('drop').addEventListener('drop', e => { e.preventDefault(); [...e.dataTransfer.files].forEach(f => addFile(f.name)); });
+  $('files').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { st.files.splice(Number(b.dataset.rm), 1); renderFiles(); } });
+  renderFiles();
+  $('instr').addEventListener('input', clearInstrErr);
+  $('rulesToggle').addEventListener('click', function () {
+    const r = $('rules');
+    r.hidden = !r.hidden;
+    this.setAttribute('aria-expanded', String(!r.hidden));
+  });
+  $('ruleDel').addEventListener('click', function () { $('ruleUnder').remove(); BFA.toast('Regelen er slettet'); $('rulesToggle').focus(); });
+
+  /* Steg 3: companies as a table, grouped by who does the bookkeeping (user request:
+   * no dropdown, just how many are activated in each group, from the checkboxes) */
+  const groupsEl = $('groups');
+  const inGroup = g => C.filter(c => c.group === g);
+  BFA.groups.forEach(g => { if (st.open[g.id] == null) st.open[g.id] = true; });
+  function countLabel(on, n) {
+    if (on === n) return '<span class="label label--done">Alle ' + n + ' aktiveres</span>';
+    if (on === 0) return '<span class="label x-label-none">Ingen aktiveres</span>';
+    return '<span class="label label--info">' + on + ' av ' + n + ' aktiveres</span>';
+  }
+  function renderGroups() {
+    groupsEl.innerHTML = '<table class="x-ctable"><colgroup><col style="width:48px"><col><col style="width:200px"><col style="width:140px"></colgroup>'
+      + '<thead><tr><th><span class="sr-only">Velg</span></th><th>Selskap</th><th>Ansvarlig</th><th>Pakke</th></tr></thead>'
+      + BFA.groups.map(g => {
+        const list = inGroup(g.id), on = list.filter(c => st.picked.includes(c.name)).length, open = !!st.open[g.id];
+        return '<tbody>'
+          + '<tr class="x-grp"><td><label class="checkbox-label"><input type="checkbox" class="checkbox-input" data-grp="' + g.id + '" aria-label="Velg alle: ' + g.label + '"' + (on === list.length ? ' checked' : '') + '><span class="checkbox-box"></span></label></td>'
+          + '<td colspan="3"><div class="x-grp-head"><button class="icon-btn" type="button" data-exp="' + g.id + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Skjul' : 'Vis') + ' selskaper">' + (open ? A.chevronUp : A.chevronDown) + '</button>'
+          + '<span class="x-grp-name">' + g.label + ' (' + list.length + ')</span>' + countLabel(on, list.length) + '</div></td></tr>'
+          + (open ? list.map(c => '<tr class="x-co' + (st.picked.includes(c.name) ? ' is-on' : '') + '"><td><label class="checkbox-label"><input type="checkbox" class="checkbox-input" data-co="' + esc(c.name) + '" aria-label="' + esc(c.name) + '"' + (st.picked.includes(c.name) ? ' checked' : '') + '><span class="checkbox-box"></span></label></td>'
+              + '<td>' + esc(c.name) + '</td><td>' + esc(c.ansvarlig) + '</td><td>' + esc(c.pakke) + '</td></tr>').join('') : '')
+          + '</tbody>';
+      }).join('') + '</table>';
+    groupsEl.querySelectorAll('[data-grp]').forEach(cb => {
+      const list = inGroup(cb.dataset.grp), on = list.filter(c => st.picked.includes(c.name)).length;
+      cb.indeterminate = on > 0 && on < list.length;
+    });
+    $('summaryText').innerHTML = 'Bokføringsassistenten aktiveres for <b>' + st.picked.length + ' av ' + C.length + '</b> selskaper.';
+  }
+  groupsEl.addEventListener('click', function (e) {
+    const ex = e.target.closest('[data-exp]');
+    if (ex) { st.open[ex.dataset.exp] = !st.open[ex.dataset.exp]; renderGroups(); groupsEl.querySelector('[data-exp="' + ex.dataset.exp + '"]').focus(); }
+  });
+  groupsEl.addEventListener('change', function (e) {
+    const g = e.target.closest('[data-grp]'), cb = e.target.closest('[data-co]');
+    if (g) {
+      const names = inGroup(g.dataset.grp).map(c => c.name), all = names.every(n => st.picked.includes(n));
+      st.picked = st.picked.filter(n => !names.includes(n));
+      if (!all) st.picked = st.picked.concat(names);
+    } else if (cb) {
+      const n = cb.dataset.co;
+      st.picked = cb.checked ? st.picked.concat(n) : st.picked.filter(x => x !== n);
+    } else return;
+    $('compErr').hidden = true;
+    const sel = g ? '[data-grp="' + g.dataset.grp + '"]' : '[data-co="' + CSS.escape(cb.dataset.co) + '"]';
+    renderGroups();
+    const again = groupsEl.querySelector(sel); if (again) again.focus();
+  });
+
+  function renderFinal() {
+    $('finalText').innerHTML = 'Du ' + (editing ? 'har aktivert' : 'aktiverer') + ' bokføringsassistenten for <b>' + st.picked.length + '</b> selskaper'
+      + (st.files.length ? ', med ' + st.files.length + (st.files.length === 1 ? ' fil' : ' filer') + ' med rutiner' : '') + '.';
+  }
+  $('terms').addEventListener('change', () => $('termsErr').hidden = true);
+
+  /* Navigation — submit is never disabled; errors show after the click (Atlas) */
+  function valid(i) {
+    if (i === 1 && !st.files.length && !$('instr').value.trim()) {
+      $('instrErr').hidden = false; $('instrMsg').hidden = false; $('instr').classList.add('input-error'); $('instr').focus();
+      return false;
+    }
+    if (i === 2 && !st.picked.length) { $('compErr').hidden = false; return false; }
+    return true;
+  }
+  next.addEventListener('click', function () {
+    if (!valid(st.step)) return;
+    if (st.step < STEPS.length - 1) { show(st.step + 1); return; }
+    if (!$('terms').checked) { $('termsErr').hidden = false; $('terms').focus(); return; }
+    BFA.save({ active: true, companies: st.picked, files: st.files, instr: $('instr').value.trim(), date: '2026-12-15', overLimit: $('ruleOver').value });
+    location.href = editing ? 'bokforingsassistent.html#lagret' : 'tilleggstjenester.html#aktivert';
+  });
+  back.addEventListener('click', () => show(Math.max(0, st.step - 1)));
+  skip.addEventListener('click', () => show(Math.min(STEPS.length - 1, st.step + 1)));
+  $('stepList').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-go]'); if (!b || b.disabled) return;
+    const to = Number(b.dataset.go);
+    if (to > st.step && !valid(st.step)) return;
+    show(to);
+  });
+  show(st.step);
+}
+</script>
+</body>
+</html>

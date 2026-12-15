@@ -1,0 +1,97 @@
+[hidden] { display: none !important; }
+/* Bilagsføring – tabs, status column, status filter, flagged fields */
+.bm-tabs { display: flex; gap: 32px; margin: 0 0 16px; }
+.bm-tab { display: flex; flex-direction: column; gap: 8px; background: none; border: 0; padding: 0; font: 16px/24px "Rubik", sans-serif; color: var(--text-primary); cursor: pointer; }
+.bm-tab-row { display: inline-flex; align-items: center; gap: 8px; }
+.bm-tab-count { display: inline-grid; place-items: center; min-width: 32px; height: 28px; padding: 0 8px; border-radius: 9999px; border: 1px solid var(--border-faint); background: var(--surface-background); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bm-tab::after { content: ''; display: block; height: 4px; border-radius: 9999px; background: var(--action-secondary-rest); }
+.bm-tab[aria-selected="true"]::after { background: var(--action-primary-rest); }
+.bm-tab:hover::after { background: var(--action-secondary-hover); }
+.bm-tab[aria-selected="true"]:hover::after { background: var(--action-primary-hover); }
+.bm-tab:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 4px; border-radius: 4px; }
+
+/* The old Alle/Klare/Delvis utfylt/Ikke startet switch and the period picker are gone (user request) */
+#filterRow .switcher[aria-label="Vis bilag"], #period { display: none !important; }
+
+.bm-status { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; cursor: default; border-radius: 4px; }
+.bm-status::before { content: ''; width: 8px; height: 8px; border-radius: 9999px; flex: none; background: var(--surface-info-active); }
+.bm-status--warning::before { background: var(--surface-warning-active); }
+.bm-status--success::before { background: var(--surface-success-active); }
+.bm-status:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.bm-status-tip { display: none; position: fixed; z-index: 1000; max-width: 360px; padding: 12px 16px; border-radius: 4px; background: var(--surface-tooltip, #2e384d); color: var(--text-on-action, #fff); font: 14px/1.45 "Rubik", sans-serif; pointer-events: none; }
+.bm-status-tip b { display: block; font-weight: 500; margin-bottom: 4px; }
+
+/* The field the status is about */
+.bm-flag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; padding: 2px 8px; margin: 0 -8px; border-radius: 9999px; background: var(--surface-warning-highlight, #fef3d7); }
+.col-num .bm-flag { margin: 0 -8px 0 0; }
+
+/* Status filter (same look as the Selskap filter) */
+.bm-sf .bm-cf-btn { width: 200px; }
+.bm-sf .drawer { min-width: 280px; padding: 8px; gap: 2px; max-height: 360px; overflow: auto; }
+.bm-sf-opt { display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+.bm-sf-opt:hover { background: var(--surface-info-rest); }
+.bm-sf-opt .bm-status { flex: 1; }
+.bm-sf-n { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.bm-sf-foot { display: flex; justify-content: space-between; padding: 8px 8px 0; border-top: 1px solid var(--border-faint); margin-top: 4px; }
+
+/* Visning: Tabell | Split */
+.bm-viewmode .switcher-btn { display: inline-flex; align-items: center; gap: 8px; }
+.bm-viewmode svg { width: 20px; height: 20px; flex: none; }
+.bm-next-cell { display: inline-flex; align-items: center; gap: 4px; justify-content: flex-end; }
+.bm-exp-btn svg { width: 20px; height: 20px; }
+.bm-exp-btn--open svg { transform: rotate(180deg); }
+.bm-table tr.bm-row--expanded > td { background: var(--surface-info-rest); }
+.bm-table tr.bm-row--expanded > td:first-child { box-shadow: inset 3px 0 0 var(--action-primary-rest); }
+
+/* Expanded summary per voucher */
+.bm-table tr.bm-exp-row > td { padding: 0; background: var(--surface-default); white-space: normal; height: auto; }
+.bm-exp { position: sticky; left: 0; max-width: min(1080px, calc(100vw - 320px)); padding: 16px 24px 24px 48px; display: flex; flex-direction: column; gap: 16px; box-shadow: inset 3px 0 0 var(--action-primary-rest); }
+.bm-exp-alert { margin: 0; }
+.bm-exp-alert .alert-icon { width: 20px; height: 20px; flex: none; }
+.bm-exp-alert b { font-weight: 500; }
+.bm-exp-boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); border: 1px solid var(--border-muted); border-radius: 4px; width: fit-content; max-width: 100%; }
+.bm-exp-box { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; min-width: 0; }
+.bm-exp-box + .bm-exp-box { border-left: 1px solid var(--border-muted); }
+.bm-exp-label, .bm-exp-sub { font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-exp-value { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bm-exp-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; align-items: center; font-variant-numeric: tabular-nums; }
+.bm-exp-meta-item { display: inline-flex; align-items: center; gap: 4px; }
+.bm-exp-meta-label { color: var(--text-muted); }
+.bm-exp-copy { width: 24px; height: 24px; }
+.bm-exp-copy svg { width: 16px; height: 16px; }
+.bm-exp-actions { display: flex; gap: 8px; }
+.bm-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; margin-left: 8px; border: 1px solid currentColor; border-radius: 4px; font: 500 12px/1 "Rubik", sans-serif; opacity: .8; }
+
+/* Bilagsstatus widget (replaces the tab bar) */
+.bm-sw { padding: 24px; margin-bottom: 16px; overflow: visible; }
+.bm-sw-title { font: 500 20px/1.3 "Rubik", sans-serif; margin: 0 0 24px; color: var(--text-primary); }
+.bm-sw-bar { display: flex; gap: 4px; height: 8px; margin-bottom: 16px; }
+.bm-sw-seg { border-radius: 9999px; min-width: 8px; flex-basis: 0; }
+.bm-sw-seg--ok { background: var(--surface-success-active); }
+.bm-sw-seg--info { background: var(--surface-info-active); }
+.bm-sw-seg--warn { background: var(--surface-warning-active); }
+.bm-sw-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bm-sw-card, .bm-sw-link { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 16px; border-radius: 4px; text-align: left; font: 14px/1.4 "Rubik", sans-serif; color: var(--text-primary); text-decoration: none; min-width: 0; }
+.bm-sw-card { border: 1px solid var(--border-muted); background: var(--surface-default); cursor: pointer; }
+.bm-sw-card:hover { border-color: var(--border-info); }
+.bm-sw-card[aria-selected="true"] { border-color: var(--action-primary-rest); background: var(--surface-info-rest); }
+.bm-sw-card[aria-selected="true"] .bm-sw-label { font-weight: 500; }
+/* Bokført: an info link, not a tab — no box, link text */
+.bm-sw-link { border: 1px dashed var(--border-muted); background: transparent; }
+.bm-sw-link:hover .bm-sw-more { text-decoration: underline; }
+.bm-sw-n { display: inline-flex; align-items: center; gap: 12px; font: 500 20px/1.3 "Rubik", sans-serif; font-variant-numeric: tabular-nums; }
+.bm-sw-dot { width: 16px; height: 16px; border-radius: 9999px; }
+.bm-sw-dot--info { background: var(--surface-info-active); }
+.bm-sw-dot--warn { background: var(--surface-warning-active); }
+.bm-sw-dot--ok { background: var(--surface-success-active); }
+.bm-sw-label { font-size: 16px; }
+.bm-sw-sub { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bm-sw-more { display: inline-flex; align-items: center; gap: 4px; color: var(--text-link); }
+.bm-sw-more svg { width: 16px; height: 16px; }
+.bm-sw-card:focus-visible, .bm-sw-link:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.bm-bokf-head { margin: -8px 0 16px; display: flex; flex-direction: column; gap: 8px; }
+.bm-back-link { display: inline-flex; align-items: center; gap: 4px; color: var(--text-link); text-decoration: none; font-size: 14px; width: fit-content; }
+.bm-back-link:hover { text-decoration: underline; }
+.bm-back-link svg { width: 16px; height: 16px; }
+.bm-bokf-note { margin: 0; color: var(--text-muted); font-size: 14px; }
+@media (max-width: 900px) { .bm-sw-cards { grid-template-columns: 1fr; } }

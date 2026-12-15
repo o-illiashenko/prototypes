@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bilagskø – Tripletex Konsern</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="bm-layout">
+      <div class="bm-main">
+        <div class="page">
+
+          <div class="bq-top">
+            <nav class="breadcrumb" aria-label="Brødsmuler">
+              <a href="bilagsmottak.html">Bilagsmottak</a>
+              <span class="breadcrumb-sep">/</span>
+              <span class="breadcrumb-current">Bilagskø</span>
+            </nav>
+            <div class="bq-nav" id="queueNav">
+              <button class="icon-btn" type="button" id="prev" title="Forrige bilag" data-icon="chevronLeft"></button>
+              <span class="bq-nav-count" id="count" aria-live="polite"></span>
+              <button class="icon-btn" type="button" id="next" title="Neste bilag" data-icon="chevronRight"></button>
+            </div>
+          </div>
+
+          <div class="card bq-card">
+            <div class="bm-detail" id="detail"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <aside class="bm-pdf" id="pdf" aria-label="Vedlegg"></aside>
+    </div>
+
+    <button class="btn btn-secondary bm-pdf-show" type="button" id="showPdf" hidden data-icon-after="chevronLeft">Vis vedlegg</button>
+  </main>
+
+  <!-- Delete confirmation (incoming QueueConfirmModal) -->
+  <div class="modal-backdrop" id="deleteModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
+      <div class="modal-header">
+        <p class="modal-title" id="deleteTitle">Slett bilag</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Lukk" data-close data-icon="close"></button>
+      <div class="modal-body">Er du sikker på at du vil slette dette bilaget?</div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" type="button" id="confirmDelete">Slett</button>
+        <button class="btn btn-secondary" type="button" data-close>Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script>konsernShell('bilagsmottak');</script>
+<script src="system/spacesuit.js"></script>
+<script>
+(function () {
+  KV2.mountWorkspace();
+  var I = window.ATLAS_ICONS;
+  document.querySelectorAll('[data-icon]').forEach(function (el) { el.innerHTML = I[el.dataset.icon]; });
+  document.querySelectorAll('[data-icon-after]').forEach(function (el) { el.insertAdjacentHTML('beforeend', I[el.dataset.iconAfter]); });
+
+  // State lives in the hash (survives the dev server's clean-URL redirect)
+  var params = new URLSearchParams(location.hash.slice(1));
+  var queue = (params.get('ids') || '').split(',').map(Number).filter(function (id) { return KV2.byId(id); });
+  if (!queue.length) queue = KV2.vouchers.map(function (v) { return v.id; });
+  var current = Number(params.get('bilag')) || queue[0];
+  // single=1: one invoice opened from Bilagsmottak ("Åpne bilaget i ny fane"), not a queue
+  var single = params.get('single') === '1';
+  if (single) {
+    queue = [current];
+    document.getElementById('queueNav').hidden = true;
+    document.querySelector('.breadcrumb-current').textContent = 'Bilag';
+  }
+
+  var detail = document.getElementById('detail');
+  var pdf = document.getElementById('pdf');
+  var showPdf = document.getElementById('showPdf');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var count = document.getElementById('count');
+  var modal = document.getElementById('deleteModal');
+  var queueNav = document.getElementById('queueNav');
+
+  // Vouchers that were put back or deleted leave the queue; posted ones stay
+  function sync() {
+    try { history.replaceState(null, '', '#' + (single ? 'single=1&' : '') + 'ids=' + queue.join(',') + '&bilag=' + current); } catch (e) {}
+  }
+
+  function show(id) {
+    current = id;
+    var i = queue.indexOf(id);
+    count.textContent = i === -1 ? '–' : (i + 1) + ' av ' + queue.length;
+    prev.disabled = i <= 0;
+    next.disabled = i === -1 || i >= queue.length - 1;
+    var v = KV2.byId(id);
+    showVoucherPdf(pdf, v);
+    detail.innerHTML = renderVoucherDetail(v, { mode: 'queue' });
+    document.title = v.leverandor + ' – Bilagskø – Tripletex Konsern';
+    sync();
+  }
+
+  // Move to the next unposted voucher after position i (wrapping); none left → done
+  function advanceFrom(i) {
+    var booked = KV2.getBooked();
+    var open = function (id) { return booked.indexOf(id) === -1; };
+    var after = queue.slice(i).filter(open);
+    var before = queue.slice(0, i).filter(open);
+    var target = after[0] || before[0];
+    if (!target) return complete();
+    show(target);
+  }
+
+  function complete() {
+    queueNav.hidden = true;
+    pdf.hidden = true;
+    showPdf.hidden = true;
+    detail.innerHTML =
+      '<div class="bq-done">'
+      + I.approved.replace('<svg', '<svg class="bq-done-icon"')
+      + '<h2 class="bq-done-title">' + (single ? 'Bilaget er bokført' : 'Alt er klart!') + '</h2>'
+      + '<p class="bq-done-text">' + (single ? 'Du kan lukke fanen eller gå tilbake til bilagsmottak.' : 'Du har registrert alle bilagene i køen.') + '</p>'
+      + '<a class="btn btn-primary" href="bilagsmottak.html">Tilbake til bilagsmottak</a>'
+      + '</div>';
+    try { history.replaceState(null, '', '#ferdig'); } catch (e) {}
+  }
+
+  prev.addEventListener('click', function () { show(queue[queue.indexOf(current) - 1]); });
+  next.addEventListener('click', function () { show(queue[queue.indexOf(current) + 1]); });
+
+  detail.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var a = b.dataset.action;
+    var i = queue.indexOf(current);
+    if (a === 'book') {
+      var cur = KV2.byId(current);
+      if (!checkVoucher(detail, cur)) return;
+      KV2.book(cur.id);
+      notify('Bilaget er bokført', {
+        body: cur.leverandor + ' · ' + KV2.nok(cur.belop),
+        undo: function () { KV2.unbook(cur.id); queueNav.hidden = single; pdf.hidden = false; show(cur.id); }
+      });
+      // Posted vouchers stay in the queue; auto-advance to the next unposted one
+      advanceFrom(i + 1);
+    }
+    if (a === 'put-back') {
+      var back = queue.splice(i, 1)[0];
+      notify('Bilaget er lagt tilbake i bilagsmottak', {
+        undo: function () { queue.splice(i, 0, back); queueNav.hidden = single; pdf.hidden = false; show(back); }
+      });
+      advanceFrom(i);
+    }
+    if (a === 'delete') {
+      modal.hidden = false;
+      document.getElementById('confirmDelete').focus();
+    }
+  });
+  bindVoucherDetail(detail, function () { return KV2.byId(current); });
+
+  function closeModal() { modal.hidden = true; }
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal || e.target.closest('[data-close]')) closeModal();
+  });
+  document.getElementById('confirmDelete').addEventListener('click', function () {
+    var i = queue.indexOf(current);
+    queue.splice(i, 1);
+    closeModal();
+    notify('Bilaget er slettet');
+    advanceFrom(i);
+  });
+
+  renderPdfViewer(pdf, function () { pdf.hidden = true; showPdf.hidden = false; });
+  showPdf.addEventListener('click', function () { pdf.hidden = false; showPdf.hidden = true; });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) return closeModal();
+    if (e.target.closest('input, select, textarea') || !modal.hidden) return;
+    if (e.key === 'ArrowRight' && !next.disabled) next.click();
+    if (e.key === 'ArrowLeft' && !prev.disabled) prev.click();
+  });
+
+  show(queue.indexOf(current) === -1 ? queue[0] : current);
+})();
+</script>
+</body>
+</html>
