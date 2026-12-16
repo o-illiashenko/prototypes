@@ -57,9 +57,8 @@
             <ul class="bm-chosen-list x-files" id="files"></ul>
             <!-- Atlas TextAreaField -->
             <div class="form-group x-field">
-              <label class="input-label" for="instr">Instruksjoner <span class="x-req" aria-hidden="true">*</span></label>
-              <textarea class="input" id="instr" rows="4" aria-describedby="instrMsg" placeholder="Beskriv hvordan bilag skal konteres i vanlige situasjoner, for eksempel frakt, forsikringer, periodisering og mva-fordeling"></textarea>
-              <span class="input-error-msg" id="instrMsg" hidden>Last opp en fil eller skriv instruksjoner.</span>
+              <label class="input-label" for="instr">Instruksjoner</label>
+              <textarea class="input" id="instr" rows="4" placeholder="Beskriv hvordan bilag skal konteres i vanlige situasjoner, for eksempel frakt, forsikringer, periodisering og mva-fordeling"></textarea>
             </div>
             <!-- Atlas InlineAccordion: global rules -->
             <button class="btn btn-tertiary x-acc-btn" type="button" id="rulesToggle" aria-expanded="false" aria-controls="rules">Se globale regler<span class="x-chev" data-i="chevronDown"></span></button>
@@ -69,7 +68,6 @@
               <div class="x-rule">Uvanlig beløp, duplikat, nytt bankkontonummer og andre typer avvik kontrolleres alltid</div>
               <div class="x-rule" id="ruleUnder">Fakturaer under <span class="x-money"><span>NOK</span><input value="500,00" inputmode="decimal" aria-label="Beløpsgrense for periodisering"></span> skal ikke periodiseres selv om de gjelder flere perioder<span class="x-spacer"></span><button class="icon-btn" type="button" id="ruleDel" aria-label="Slett regel" data-i="delete"></button></div>
             </div>
-            <div class="alert alert--error x-wiz-alert" id="instrErr" role="alert" hidden><span class="alert-icon" data-i="fail"></span><p class="alert-message">Last opp en fil eller skriv instruksjoner før du går videre.</p></div>
           </div>
 
           <!-- Steg 3 -->
@@ -78,6 +76,8 @@
             <p>Det er konsernet som betaler for automatiserte bilag. Vi anbefaler derfor å aktivere bokføringsassistenten for selskapene konsernet fører bilag for, og ikke for selskaper som har ansvar for egen bokføring.</p>
             <p class="text-medium">Vi tror dette er fordelingen, basert på tidsbruk i Bilagsføring og på registreringssidene</p>
             <!-- Atlas Accordion rows with Dropdown + Checkbox -->
+            <!-- Filters (user request): Ansvarlig, Pakke, Kategori -->
+            <div class="x-filters" id="coFilters"></div>
             <div class="x-groups" id="groups"></div>
             <div class="alert alert--info x-wiz-alert" id="summary"><span class="alert-icon" data-i="info"></span><p class="alert-message" id="summaryText"></p></div>
             <div class="alert alert--error x-wiz-alert" id="compErr" role="alert" hidden><span class="alert-icon" data-i="fail"></span><p class="alert-message">Velg minst ett selskap.</p></div>
@@ -167,7 +167,7 @@
     $('files').innerHTML = st.files.map((f, i) => '<li>' + A.voucher + '<span class="bm-chosen-name">' + esc(f) + '</span>'
       + '<button class="icon-btn" type="button" data-rm="' + i + '" aria-label="Fjern ' + esc(f) + '">' + A.close + '</button></li>').join('');
   }
-  function clearInstrErr() { $('instrErr').hidden = true; $('instrMsg').hidden = true; $('instr').classList.remove('input-error'); }
+  function clearInstrErr() {}
   function addFile(name) { st.files.push(name || SAMPLE[st.files.length % SAMPLE.length][0]); renderFiles(); clearInstrErr(); }
   $('pick').addEventListener('click', () => addFile());
   $('drop').addEventListener('dragover', e => e.preventDefault());
@@ -186,23 +186,52 @@
    * no dropdown, just how many are activated in each group, from the checkboxes) */
   const groupsEl = $('groups');
   const inGroup = g => C.filter(c => c.group === g);
-  BFA.groups.forEach(g => { if (st.open[g.id] == null) st.open[g.id] = true; });
+  // Collapsed by default (user request); a filter opens the groups that have matches
+  const flt = { ansvarlig: '', pakke: '', kategori: '' };
+  const FILTERS = [['ansvarlig', 'Ansvarlig', BFA.ansvarlige.slice().sort((a, b) => a.localeCompare(b, 'nb'))], ['pakke', 'Pakke', BFA.pakker], ['kategori', 'Kategori', BFA.kategorier.slice().sort((a, b) => a.localeCompare(b, 'nb'))]];
+  const filtering = () => !!(flt.ansvarlig || flt.pakke || flt.kategori);
+  const match = c => (!flt.ansvarlig || c.ansvarlig === flt.ansvarlig) && (!flt.pakke || c.pakke === flt.pakke) && (!flt.kategori || c.kategori === flt.kategori);
+  function renderFilters() {
+    $('coFilters').innerHTML = FILTERS.map(f => '<div class="x-dd drawer-anchor"><button class="x-dd-btn" type="button" data-fbtn="' + f[0] + '" aria-haspopup="listbox" aria-expanded="false">'
+      + (flt[f[0]] ? esc(flt[f[0]]) : f[1] + ': alle') + A.chevronDown + '</button>'
+      + '<div class="drawer" role="listbox" hidden data-fmenu="' + f[0] + '">'
+      + [''].concat(f[2]).map(o => '<button type="button" class="drawer-option' + (flt[f[0]] === o ? ' drawer-option--selected' : '') + '" role="option" aria-selected="' + (flt[f[0]] === o) + '" data-fset="' + f[0] + '" data-val="' + esc(o) + '">' + (o ? esc(o) : 'Alle') + '</button>').join('')
+      + '</div></div>').join('')
+      + (filtering() ? '<button class="btn btn-tertiary btn-small" type="button" id="fReset">Tilbakestill filtre</button>' : '');
+  }
+  $('coFilters').addEventListener('click', function (e) {
+    const b = e.target.closest('[data-fbtn]');
+    if (b) {
+      e.stopPropagation();
+      const m = $('coFilters').querySelector('[data-fmenu="' + b.dataset.fbtn + '"]'), was = m.hidden;
+      $('coFilters').querySelectorAll('.drawer').forEach(x => x.hidden = true);
+      m.hidden = !was; b.setAttribute('aria-expanded', String(was));
+      return;
+    }
+    const o = e.target.closest('[data-fset]');
+    if (o) { flt[o.dataset.fset] = o.dataset.val; renderFilters(); renderGroups(); $('coFilters').querySelector('[data-fbtn="' + o.dataset.fset + '"]').focus(); return; }
+    if (e.target.id === 'fReset') { flt.ansvarlig = flt.pakke = flt.kategori = ''; renderFilters(); renderGroups(); }
+  });
+  document.addEventListener('click', () => $('coFilters').querySelectorAll('.drawer').forEach(x => x.hidden = true));
+  renderFilters();
   function countLabel(on, n) {
     if (on === n) return '<span class="label label--done">Alle ' + n + ' aktiveres</span>';
     if (on === 0) return '<span class="label x-label-none">Ingen aktiveres</span>';
     return '<span class="label label--info">' + on + ' av ' + n + ' aktiveres</span>';
   }
   function renderGroups() {
-    groupsEl.innerHTML = '<table class="x-ctable"><colgroup><col style="width:48px"><col><col style="width:200px"><col style="width:140px"></colgroup>'
-      + '<thead><tr><th><span class="sr-only">Velg</span></th><th>Selskap</th><th>Ansvarlig</th><th>Pakke</th></tr></thead>'
+    groupsEl.innerHTML = '<table class="x-ctable"><colgroup><col style="width:48px"><col><col style="width:180px"><col style="width:120px"><col style="width:200px"></colgroup>'
+      + '<thead><tr><th><span class="sr-only">Velg</span></th><th>Selskap</th><th>Ansvarlig</th><th>Pakke</th><th>Kategori</th></tr></thead>'
       + BFA.groups.map(g => {
-        const list = inGroup(g.id), on = list.filter(c => st.picked.includes(c.name)).length, open = !!st.open[g.id];
+        const all = inGroup(g.id), list = all.filter(match), on = all.filter(c => st.picked.includes(c.name)).length;
+        const open = filtering() ? list.length > 0 && st.open[g.id] !== false : !!st.open[g.id];
+        if (filtering() && !list.length) return '';
         return '<tbody>'
           + '<tr class="x-grp"><td><label class="checkbox-label"><input type="checkbox" class="checkbox-input" data-grp="' + g.id + '" aria-label="Velg alle: ' + g.label + '"' + (on === list.length ? ' checked' : '') + '><span class="checkbox-box"></span></label></td>'
-          + '<td colspan="3"><div class="x-grp-head"><button class="icon-btn" type="button" data-exp="' + g.id + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Skjul' : 'Vis') + ' selskaper">' + (open ? A.chevronUp : A.chevronDown) + '</button>'
-          + '<span class="x-grp-name">' + g.label + ' (' + list.length + ')</span>' + countLabel(on, list.length) + '</div></td></tr>'
+          + '<td colspan="4"><div class="x-grp-head"><button class="icon-btn" type="button" data-exp="' + g.id + '" aria-expanded="' + open + '" aria-label="' + (open ? 'Skjul' : 'Vis') + ' selskaper">' + (open ? A.chevronUp : A.chevronDown) + '</button>'
+          + '<span class="x-grp-name">' + g.label + ' (' + (filtering() ? list.length + ' av ' + all.length : all.length) + ')</span>' + countLabel(on, all.length) + '</div></td></tr>'
           + (open ? list.map(c => '<tr class="x-co' + (st.picked.includes(c.name) ? ' is-on' : '') + '"><td><label class="checkbox-label"><input type="checkbox" class="checkbox-input" data-co="' + esc(c.name) + '" aria-label="' + esc(c.name) + '"' + (st.picked.includes(c.name) ? ' checked' : '') + '><span class="checkbox-box"></span></label></td>'
-              + '<td>' + esc(c.name) + '</td><td>' + esc(c.ansvarlig) + '</td><td>' + esc(c.pakke) + '</td></tr>').join('') : '')
+              + '<td>' + esc(c.name) + '</td><td>' + esc(c.ansvarlig) + '</td><td>' + esc(c.pakke) + '</td><td>' + esc(c.kategori) + '</td></tr>').join('') : '')
           + '</tbody>';
       }).join('') + '</table>';
     groupsEl.querySelectorAll('[data-grp]').forEach(cb => {
@@ -213,12 +242,12 @@
   }
   groupsEl.addEventListener('click', function (e) {
     const ex = e.target.closest('[data-exp]');
-    if (ex) { st.open[ex.dataset.exp] = !st.open[ex.dataset.exp]; renderGroups(); groupsEl.querySelector('[data-exp="' + ex.dataset.exp + '"]').focus(); }
+    if (ex) { st.open[ex.dataset.exp] = ex.getAttribute('aria-expanded') !== 'true'; renderGroups(); groupsEl.querySelector('[data-exp="' + ex.dataset.exp + '"]').focus(); }
   });
   groupsEl.addEventListener('change', function (e) {
     const g = e.target.closest('[data-grp]'), cb = e.target.closest('[data-co]');
     if (g) {
-      const names = inGroup(g.dataset.grp).map(c => c.name), all = names.every(n => st.picked.includes(n));
+      const names = inGroup(g.dataset.grp).filter(match).map(c => c.name), all = names.every(n => st.picked.includes(n));
       st.picked = st.picked.filter(n => !names.includes(n));
       if (!all) st.picked = st.picked.concat(names);
     } else if (cb) {
@@ -239,10 +268,6 @@
 
   /* Navigation — submit is never disabled; errors show after the click (Atlas) */
   function valid(i) {
-    if (i === 1 && !st.files.length && !$('instr').value.trim()) {
-      $('instrErr').hidden = false; $('instrMsg').hidden = false; $('instr').classList.add('input-error'); $('instr').focus();
-      return false;
-    }
     if (i === 2 && !st.picked.length) { $('compErr').hidden = false; return false; }
     return true;
   }
@@ -251,7 +276,7 @@
     if (st.step < STEPS.length - 1) { show(st.step + 1); return; }
     if (!$('terms').checked) { $('termsErr').hidden = false; $('terms').focus(); return; }
     BFA.save({ active: true, companies: st.picked, files: st.files, instr: $('instr').value.trim(), date: '2026-12-15', overLimit: $('ruleOver').value });
-    location.href = editing ? 'bokforingsassistent.html#lagret' : 'tilleggstjenester.html#aktivert';
+    location.href = editing ? 'bokforingsassistent.html#lagret' : 'bokforingsassistent.html#aktivert';
   });
   back.addEventListener('click', () => show(Math.max(0, st.step - 1)));
   skip.addEventListener('click', () => show(Math.min(STEPS.length - 1, st.step + 1)));

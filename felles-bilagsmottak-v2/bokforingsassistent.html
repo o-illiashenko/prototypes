@@ -87,7 +87,7 @@
 
 <script src="icons.js"></script>
 <script src="bilag.js"></script>
-<script>konsernShell('bokforingsassistent');</script>
+<script>konsernShell('tilleggstjenester');</script>
 <script src="system/spacesuit.js"></script>
 <script>try { KV2.mountWorkspace(); } catch (e) {}</script>
 <script src="ext.js"></script>
@@ -100,6 +100,7 @@
     document.getElementById('active').hidden = true;
   } else {
     if (location.hash === '#lagret') { BFA.toast('Endringene er lagret'); history.replaceState(null, '', location.pathname); }
+    if (location.hash === '#aktivert') { BFA.toast('Bokføringsassistent er aktivert', 'Aktiv for ' + s.companies.length + ' av ' + BFA.companies.length + ' selskaper.'); history.replaceState(null, '', location.pathname); }
 
     /* Chart */
     const months = [['August', 7.8, 'var(--global-blue-100)'], ['September', 7.4, 'var(--global-purple-60)'], ['Oktober', 5.6, 'var(--global-red-40)'], ['November', 3.3, 'var(--global-turquoise-40)']];
@@ -114,6 +115,7 @@
     /* Table data */
     const ACT = ['2026-12-15', '2026-12-15', '2026-12-15'];
     const rows = C.map((c, i) => ({
+      idx: i,
       name: c.name, ansvarlig: c.ansvarlig, pakke: c.pakke,
       hvem: c.group === 'selv' ? 'Selskapet' : 'Konsernet',
       rec: c.group !== 'selv',
@@ -178,7 +180,7 @@
         const sel = st.sel.includes(r.name);
         return '<tr class="' + (sel ? 'is-sel' : '') + '" data-n="' + esc(r.name) + '">'
           + '<td class="c-chk"><label class="x-check"><input type="checkbox" data-chk aria-label="Velg ' + esc(r.name) + '"' + (sel ? ' checked' : '') + '></label></td>'
-          + '<td><a class="x-link" href="bilagsmottak.html">' + esc(r.name) + '</a></td>'
+          + '<td><a class="x-link" href="selskap.html#selskap-' + r.idx + '">' + esc(r.name) + '</a></td>'
           + '<td><span class="x-avatar" aria-hidden="true">' + BFA.initials(r.ansvarlig) + '</span>' + esc(r.ansvarlig) + '</td>'
           + '<td><span class="x-label ' + PAKKE[r.pakke] + '">' + r.pakke + '</span></td>'
           + '<td>' + r.hvem + '</td>'

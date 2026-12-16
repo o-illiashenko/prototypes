@@ -35,16 +35,11 @@
           { id: 'tilganger', label: 'Tilganger', href: '#' }
         ] },
         { id: 'bilagsmottak', label: 'Bilagsføring', href: 'bilagsmottak.html', icon: I.voucher }
-      ].concat((function () {
-        // Bokføringsassistent shows in the menu once it is activated (ext.js, localStorage)
-        try { var s = JSON.parse(localStorage.getItem('konsern-v2-bfa')); if (s && s.active) return [{ id: 'bokforingsassistent', label: 'Bokføringsassistent', href: 'bokforingsassistent.html', icon: I.automated }]; } catch (e) {}
-        return [];
-      })()).concat([
+      ].concat([
         { id: 'rapporter', label: 'Rapporter', href: '#', icon: I.grid },
         { id: 'kvalitet', label: 'Kvalitet', href: '#', icon: I.list },
         { id: 'integrasjoner', label: 'Integrasjoner', href: '#', icon: I.puzzle },
         { id: 'konserninnstillinger', label: 'Konserninnstillinger', icon: 'settings', children: [
-          { id: 'innstillinger', label: 'Innstillinger', href: '#' },
           { id: 'brukere', label: 'Brukere og tilganger', href: '#' },
           { id: 'tilleggstjenester', label: 'Tilleggstjenester', href: 'tilleggstjenester.html' },
           { id: 'kontoplaner', label: 'Kontoplaner', href: '#' },
@@ -138,14 +133,15 @@
   // Group size (topbar switcher): 'small' (Lite), 'large' (Stort: Team → Selskap),
   // 'huge' (Kjempestort: Gren → Team → Portefølje → Selskap)
   // Group size switch removed from the topbar (user request, 2026-12-15): always the small group
-  var SIZE = 'small';
+  // Large byrå (user request 2026-12-16): about 300 clients in teams, ~1200 vouchers
+  var SIZE = 'large';
   var LARGE = SIZE !== 'small';
   if (SIZE === 'large') {
     var PRE = ['Bjørke', 'Eike', 'Furu', 'Lyng', 'Måne', 'Sol', 'Stjerne', 'Trolle', 'Fjell', 'Elve', 'Skog', 'Kløver', 'Rogne', 'Hassel', 'Lønne', 'Selje', 'Hegg', 'Blåbær', 'Tytte', 'Ekorn'];
-    var SUF = ['haugen', 'tunet', 'lia', 'gården', 'stua', 'skogen', 'bakken', 'jordet', 'dalen', 'enga'];
+    var SUF = ['haugen', 'tunet', 'lia', 'gården', 'stua', 'skogen', 'bakken', 'jordet', 'dalen', 'enga', 'vika', 'holmen', 'moen', 'berget', 'toppen'];
     var pool = [];
     for (var si = 0; si < SUF.length; si++) for (var pi = 0; pi < PRE.length; pi++) pool.push(PRE[(pi + si * 3) % PRE.length] + SUF[si]);
-    var TEAMS = [['Team A', 40], ['Team B', 12], ['Team C', 43], ['Team D', 20]];
+    var TEAMS = [['Team A', 90], ['Team B', 60], ['Team C', 100], ['Team D', 50]];
     var used = 0;
     COMPANY_TREE = TEAMS.map(function (t) {
       var names = t[0] === 'Team B'
@@ -371,8 +367,10 @@
   function autoLevel(v) {
     if (v.uploaded) return 'none';   // uploaded by hand: nothing suggested yet
     if (DESIGN && v.id === 9) return 'full';   // DESIGN: the EHF with many order lines (strøm), fully coded
-    var k = (v.id * 7) % 10;
-    return k < 5 ? 'none' : k < 8 ? 'some' : 'full';
+    // Large byrå (user request): nearly everything is read and coded by the assistant —
+    // 87 % fully, 10 % partly, only 3 % not recognised at all
+    var k = (v.id * 7) % 100;
+    return k < 3 ? 'none' : k < 13 ? 'some' : 'full';
   }
 
   // About 80 % of the vouchers "til registrering" already carry the supplier's

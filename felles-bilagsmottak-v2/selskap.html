@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selskap – Bokføringsassistent – Tripletex Konsern</title>
+  <meta name="claude:search" content="Prototype av selskapssiden for Bokføringsassistent i Tripletex. Viser innsikt for ett selskap: automatiseringsgrad, tidsbruk, bilag til kontroll og de vanligste grunnene, og selskapets egne bokføringsregler som kan slås av, endres og legges til.">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;800&display=swap">
+  <link rel="stylesheet" href="system/tokens.css">
+  <link rel="stylesheet" href="system/components.css">
+  <link rel="stylesheet" href="system/layout.css">
+  <link rel="stylesheet" href="bilag.css">
+  <link rel="stylesheet" href="status.css">
+  <link rel="stylesheet" href="ext.css">
+  <style>
+    .s-meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+    .s-meta b { font-weight: 500; color: var(--text-primary); }
+    .s-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .s-kpi .x-big { font-size: 30px; margin: 8px 0 4px; }
+    .s-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .s-bars { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+    .s-bar-row { display: grid; grid-template-columns: 180px minmax(0, 1fr) 40px; gap: 12px; align-items: center; font-size: 14px; }
+    .s-bar-row .x-bar { margin: 0; height: 8px; }
+    .s-bar-row .x-bar > span { background: var(--surface-warning-active); }
+    .s-bar-n { text-align: right; font-variant-numeric: tabular-nums; }
+    .s-months { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; height: 140px; margin-top: 16px; }
+    .s-month { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; font-size: 12px; color: var(--text-muted); }
+    .s-month span:first-child { width: 100%; max-width: 48px; background: var(--surface-success-active); border-radius: 4px 4px 0 0; }
+    .s-rules { list-style: none; margin: 16px 0 0; padding: 0; border: 1px solid var(--border-muted); border-radius: 4px; }
+    .s-rule { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-muted); }
+    .s-rule:last-child { border-bottom: 0; }
+    .s-rule-text { font-size: 14px; }
+    .s-rule-src { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .s-rule--off .s-rule-text { color: var(--text-disabled); }
+    .s-rule-acts { display: flex; gap: 4px; align-items: center; }
+    .s-add { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; max-width: 720px; }
+    .s-head-row { display: flex; align-items: center; gap: 8px; }
+    @media (max-width: 1100px) { .s-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .s-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="page">
+      <div class="page-header">
+        <div class="page-intro">
+          <nav class="x-crumbs" aria-label="Brødsmuler"><a href="#">Konserninnstillinger</a><span aria-hidden="true">/</span><a href="tilleggstjenester.html">Tilleggstjenester</a><span aria-hidden="true">/</span><a href="bokforingsassistent.html">Bokføringsassistent</a><span aria-hidden="true">/</span><span id="crumbName"></span></nav>
+          <h1 class="page-title" id="title"></h1>
+          <div class="s-meta" id="meta"></div>
+        </div>
+        <div class="page-actions">
+          <!-- Bokføringsassistent for this company: immediate effect (Atlas switch rule) -->
+          <label class="toggle-label"><input type="checkbox" class="toggle-input" id="bfaToggle"><span class="toggle-track"><span class="toggle-thumb"></span></span>Bokføringsassistent</label>
+        </div>
+      </div>
+
+      <!-- Innsikt -->
+      <div class="s-kpis" id="kpis"></div>
+
+      <div class="s-grid">
+        <section class="x-card">
+          <div class="s-head-row"><h2 class="x-stat-title" style="flex:1">Hvorfor bilag går til kontroll</h2><a class="x-link" href="bilagsmottak.html#til-kontroll">Se bilagene</a></div>
+          <p class="x-muted x-small" style="margin:4px 0 0">Siste 30 dager</p>
+          <div class="s-bars" id="reasons"></div>
+        </section>
+        <section class="x-card">
+          <h2 class="x-stat-title">Bokført automatisk per måned</h2>
+          <p class="x-muted x-small" style="margin:4px 0 0">Andel av bilagene</p>
+          <div class="s-months" id="months"></div>
+        </section>
+      </div>
+
+      <!-- Selskapsregler -->
+      <section class="x-card" style="margin-top:16px">
+        <div class="s-head-row"><h2 class="x-stat-title" style="flex:1">Selskapsregler</h2><button class="btn btn-secondary btn-small" type="button" id="addRule">Legg til regel</button></div>
+        <p class="x-muted" style="margin:4px 0 0">Reglene gjelder bare dette selskapet og kommer i tillegg til de globale reglene for byrået.</p>
+        <div class="s-add" id="addForm" hidden>
+          <label class="input-label" for="ruleText">Ny regel</label>
+          <textarea class="input" id="ruleText" rows="3" placeholder="For eksempel: Fakturaer fra Telenett AS føres på 6900 Telefon, avdeling Administrasjon"></textarea>
+          <div class="alert alert--error" id="ruleErr" role="alert" hidden><p class="alert-message">Skriv regelen før du lagrer.</p></div>
+          <div class="x-row"><button class="btn btn-primary" type="button" id="saveRule">Lagre regel</button><button class="btn btn-secondary" type="button" id="cancelRule">Avbryt</button></div>
+        </div>
+        <ul class="s-rules" id="rules"></ul>
+      </section>
+      <p class="x-muted x-small" style="margin-top:16px">Eksempeldata.</p>
+    </div>
+  </main>
+
+<script src="icons.js"></script>
+<script src="bilag.js"></script>
+<script src="status.js"></script>
+<script>konsernShell('tilleggstjenester');</script>
+<script src="system/spacesuit.js"></script>
+<script>try { KV2.mountWorkspace(); } catch (e) {}</script>
+<script src="ext.js"></script>
+<script>
+{
+  const I = BFA.icon, esc = BFA.esc, $ = id => document.getElementById(id);
+  const m = /^#selskap-(\d+)$/.exec(location.hash);
+  const idx = m ? Math.min(Number(m[1]), BFA.companies.length - 1) : 0;
+  const co = BFA.companies[idx];
+  const s = BFA.load();
+  const on = !!(s && s.active && s.companies.includes(co.name));
+
+  document.title = co.name + ' – Bokføringsassistent – Tripletex Konsern';
+  $('crumbName').textContent = co.name;
+  $('title').textContent = co.name;
+  const who = co.group === 'selv' ? 'Selskapet' : 'Konsernet';
+  $('meta').innerHTML = [['Ansvarlig', co.ansvarlig], ['Pakke', co.pakke], ['Kategori', co.kategori], ['Konterer', who], ['Prosjektmodul', BSTATUS.hasProjects(co.name) ? 'Ja' : 'Nei']]
+    .map(x => '<span>' + x[0] + ' <b>' + esc(x[1]) + '</b></span>').join('');
+
+  /* Innsikt: from this company's vouchers */
+  const vs = KV2.vouchers.filter(v => v.selskap === co.name);
+  const by = { bekreft: 0, kontroll: 0, bokfort: 0 }, why = {};
+  vs.forEach(v => { const st = BSTATUS.get(v); by[st.tab]++; if (st.tab === 'kontroll') why[st.label] = (why[st.label] || 0) + 1; });
+  const total = vs.length || 1, rate = Math.round(by.bokfort / total * 100);
+  const h = co.name.length * 7 % 40;
+  $('kpis').innerHTML = [
+    ['No-look rate', rate + ' %', 'Bokført uten at noen åpnet bilaget'],
+    ['Bilag siste 30 dager', String(vs.length), by.bokfort + ' bokført automatisk'],
+    ['Til kontroll nå', String(by.kontroll), by.bekreft + ' klar til bekreftelse'],
+    ['Tid brukt', (20 + h) + ' min', 'Snitt per måned, ned ' + (5 + h % 9) + ' min']
+  ].map(k => '<section class="x-card s-kpi"><h2 class="x-stat-title">' + k[0] + '</h2><p class="x-big">' + k[1] + '</p><p class="x-muted x-small" style="margin:0">' + k[2] + '</p></section>').join('');
+
+  const reasons = Object.keys(why).sort((a, b) => why[b] - why[a]);
+  const max = Math.max(1, ...reasons.map(r => why[r]));
+  $('reasons').innerHTML = reasons.length ? reasons.map(r => '<div class="s-bar-row"><span>' + esc(r) + '</span><div class="x-bar"><span style="width:' + Math.round(why[r] / max * 100) + '%"></span></div><span class="s-bar-n">' + why[r] + '</span></div>').join('')
+    : '<p class="x-muted" style="margin:0">Ingen bilag til kontroll. Alt er bokført eller klart til bekreftelse.</p>';
+
+  const months = [['August', Math.max(10, rate - 24)], ['September', Math.max(10, rate - 15)], ['Oktober', Math.max(10, rate - 6)], ['November', rate]];
+  $('months').innerHTML = months.map(x => '<div class="s-month" title="' + x[0] + ': ' + x[1] + ' %"><span style="height:' + x[1] + '%"></span><span>' + x[1] + ' %</span><span>' + x[0] + '</span></div>').join('');
+
+  /* Bokføringsassistent on/off for this company (saved with the activation) */
+  const tg = $('bfaToggle');
+  tg.checked = on;
+  tg.addEventListener('change', function () {
+    let st = BFA.load();
+    if (!st || !st.active) { tg.checked = false; BFA.toast('Bokføringsassistent er ikke aktivert', 'Aktiver den fra Tilleggstjenester først.'); return; }
+    st.companies = tg.checked ? st.companies.concat(co.name) : st.companies.filter(n => n !== co.name);
+    BFA.save(st);
+    BFA.toast('Bokføringsassistent er slått ' + (tg.checked ? 'på' : 'av') + ' for ' + co.name);
+  });
+
+  /* Selskapsregler (prototype: kept in memory on this page) */
+  const proj = BSTATUS.hasProjects(co.name);
+  const rules = [
+    { text: 'Avdeling er påkrevd på alle kostnader', src: 'Satt av ' + co.ansvarlig + ' · 2026-09-12', on: true },
+    { text: 'Fakturaer fra Telenett AS føres på 6900 Telefon, avdeling Administrasjon', src: 'Lært av assistenten etter 3 rettelser · 2026-11-02', on: true },
+    { text: 'Strøm og nettleie periodiseres per måned', src: 'Fra rutinebeskrivelsen Konsern-bokforingsrutiner.docx', on: true },
+    { text: proj ? 'Kostnader over 10 000,00 skal ha prosjekt' : 'Selskapet har ikke prosjektmodulen, så prosjekt settes aldri', src: proj ? 'Satt av ' + co.ansvarlig + ' · 2026-10-20' : 'Fra selskapsoppsettet', on: true, locked: !proj },
+    { text: 'Beløpsgrense for automatisk bokføring: 25 000,00', src: 'Arvet fra byråets globale regler', on: true, locked: true }
+  ];
+  function renderRules() {
+    $('rules').innerHTML = rules.map((r, i) => '<li class="s-rule' + (r.on ? '' : ' s-rule--off') + '"><div><div class="s-rule-text">' + esc(r.text) + '</div><div class="s-rule-src">' + esc(r.src) + (r.on ? '' : ' · Slått av') + '</div></div>'
+      + '<div class="s-rule-acts">' + (r.locked ? '<span class="x-label x-label--grey">Global</span>'
+        : '<label class="toggle-label" title="' + (r.on ? 'Slå av regelen' : 'Slå på regelen') + '"><input type="checkbox" class="toggle-input" data-on="' + i + '"' + (r.on ? ' checked' : '') + ' aria-label="Regelen er i bruk"><span class="toggle-track"><span class="toggle-thumb"></span></span></label>'
+          + '<button class="x-icon-btn" type="button" data-edit="' + i + '" aria-label="Endre regel">' + I.edit + '</button>'
+          + '<button class="x-icon-btn" type="button" data-del="' + i + '" aria-label="Slett regel">' + I.del + '</button>')
+      + '</div></li>').join('');
+  }
+  let editing = null;
+  function openForm(text) { $('addForm').hidden = false; $('ruleText').value = text || ''; $('ruleErr').hidden = true; $('ruleText').focus(); }
+  $('addRule').addEventListener('click', () => { editing = null; openForm(''); });
+  $('cancelRule').addEventListener('click', () => { $('addForm').hidden = true; editing = null; });
+  $('saveRule').addEventListener('click', function () {
+    const t = $('ruleText').value.trim();
+    if (!t) { $('ruleErr').hidden = false; $('ruleText').focus(); return; }
+    if (editing != null) { rules[editing].text = t; rules[editing].src = 'Endret av deg · 2026-12-16'; }
+    else rules.unshift({ text: t, src: 'Lagt til av deg · 2026-12-16', on: true });
+    $('addForm').hidden = true;
+    BFA.toast(editing != null ? 'Regelen er endret' : 'Regelen er lagt til');
+    editing = null; renderRules();
+  });
+  $('rules').addEventListener('change', e => { const c = e.target.closest('[data-on]'); if (!c) return; rules[c.dataset.on].on = c.checked; renderRules(); });
+  $('rules').addEventListener('click', e => {
+    const ed = e.target.closest('[data-edit]'); if (ed) { editing = Number(ed.dataset.edit); openForm(rules[editing].text); return; }
+    const d = e.target.closest('[data-del]'); if (d) { const r = rules.splice(Number(d.dataset.del), 1)[0]; renderRules(); BFA.toast('Regelen er slettet', r.text); }
+  });
+  renderRules();
+}
+</script>
+</body>
+</html>

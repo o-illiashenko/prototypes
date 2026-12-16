@@ -347,6 +347,7 @@
     failed: [],      // ids "Bokfør alle" could not post; shown yellow with the reason
     viewMode: (function () { try { return localStorage.getItem('konsern-v2-visning-modus') || 'table'; } catch (e) { return 'table'; } })(),
     expanded: [],    // Tabell: rows opened downwards
+    setFields: {},   // fields set in the summary box: { id: { avdeling: 'Drift' } }
     tab: location.hash === '#bokforte' ? 'bokfort' : location.hash === '#til-kontroll' ? 'kontroll' : 'bekreft',  // Til bekreftelse | Til kontroll | Bokførte (user request)
     statuses: [],    // status filter: labels; empty = all
     filter: 'all', // was 'ready' — the switch is gone (user request); default "Klare" (user request); 'all' | 'ready' (can be posted as is) | 'partial' (some fields filled) | 'manual' ("Ikke startet": nothing suggested)
@@ -385,8 +386,24 @@
   function box(label, value, sub) {
     return '<div class="bm-exp-box"><span class="bm-exp-label">' + label + '</span><span class="bm-exp-value" title="' + escHtml(value) + '">' + escHtml(value) + '</span>' + (sub ? '<span class="bm-exp-sub" title="' + escHtml(sub) + '">' + escHtml(sub) + '</span>' : '') + '</div>';
   }
+  // The field a status is about can be set right in the summary box (user request)
+  var FIX = {
+    'Mangler avdeling': { key: 'avdeling', label: 'Avdeling', options: ['Administrasjon', 'Drift', 'IT', 'Lager', 'Marked', 'Salg', 'Økonomi'] },
+    'Mangler prosjekt': { key: 'prosjekt', label: 'Prosjekt', options: ['Ingen prosjekt', 'P-102 Salg vest', 'P-104 Nytt ERP', 'P-110 Kickoff', 'P-115 Kampanje', 'P-120 Strategi'] },
+    'Mangler kostnadskonto': { key: 'kostnadskonto', label: 'Kostnadskonto', options: ['4300 Innkjøp av varer', '6340 Lys, varme', '6540 Inventar', '6800 Kontorrekvisita', '6790 Annen fremmed tjeneste', '7320 Reklamekostnad'] },
+    'Konto rettet': { key: 'kostnadskonto', label: 'Kostnadskonto', options: ['4300 Innkjøp av varer', '6340 Lys, varme', '6540 Inventar', '6800 Kontorrekvisita', '6790 Annen fremmed tjeneste', '7320 Reklamekostnad'], suggest: true },
+    'Avvikende mva-kode': { key: 'mva', label: 'Mva-kode', options: ['25 %', '15 %', '12 %', '0 %'], suggest: true }
+  };
+  function fixBox(v, fx) {
+    var cur = (state.setFields[v.id] || {})[fx.key] || (fx.suggest ? (fx.key === 'mva' ? KV2.vatCodes(v)[0] : KV2.accounts(v)[0]) : KV2.cellValue(v, fx.key)) || '';
+    var opts = fx.options.slice(); if (cur && opts.indexOf(cur) === -1) opts.unshift(cur);
+    return '<div class="bm-exp-box bm-exp-box--fix"><label class="bm-exp-label" for="fix-' + v.id + '">' + fx.label + '</label>'
+      + '<select class="input bm-exp-select" id="fix-' + v.id + '" data-fix="' + fx.key + '">' + (cur ? '' : '<option value="">Velg ' + fx.label.toLowerCase() + '</option>')
+      + opts.map(function (o) { return '<option' + (o === cur ? ' selected' : '') + '>' + escHtml(o) + '</option>'; }).join('') + '</select>'
+      + '<span class="bm-exp-sub">' + ((state.setFields[v.id] || {})[fx.key] ? 'Satt av deg' : fx.suggest ? 'Forslag fra assistenten' : 'Mangler') + '</span></div>';
+  }
   function expandedRow(v, span) {
-    var st = BSTATUS.get(v);
+    var st = BSTATUS.get(v), fx = state.tab === 'kontroll' ? FIX[st.label] : null, fixed = fx && (state.setFields[v.id] || {})[fx.key];
     var lev = KV2.cellValue(v, 'leverandor') || v.leverandor || 'Ukjent leverandør';
     var forfall = KV2.cellValue(v, 'forfall') || v.forfall;
     var fdato = KV2.cellValue(v, 'fakturadato') || v.fakturadato;
@@ -397,15 +414,15 @@
     if (st.label === 'Purring') first = box('Kobles til', 'Faktura ' + ((v.fakturanummer || '241').replace(/^P-/, '').split('-')[0]) + ' fra ' + lev, 'Bokført ' + dmy(addDaysIso(fdato, -30)) + ' · ikke betalt') + box('Purregebyr', '70,00', '8150 Rentekostnad');
     else if (st.label === 'Kreditnota') first = box('Kobles til', 'Faktura ' + (v.fakturanummer || '').replace(/1$/, '4') + ' fra ' + lev, 'Bokført ' + dmy(fdato)) + box('Kontering', konto || '–', mva ? 'Mva ' + mva : '');
     else if (st.label === 'Delt og periodisert') first = box('Periodisering', '12 måneder', 'Oktober 2026 – september 2027') + box('Kontering', konto || '–', '1700 Forskuddsbetalt kostnad');
+    else if (fx) first = box('Leverandør', lev, v.fakturanummer ? 'Faktura ' + v.fakturanummer : '') + fixBox(v, fx);
     else first = box('Leverandør', lev, v.fakturanummer ? 'Faktura ' + v.fakturanummer : '') + box('Kontering', konto || 'Ikke kontert', mva ? 'Mva ' + mva : '');
+    if (fixed) st = { label: fx.label + ' er satt', text: 'Bilaget er klart. Bekreft bokføringen, eller endre bilaget først.', tone: 'success' };
     var tone = st.tone === 'warning' ? 'alert--warning' : st.tone === 'success' ? 'alert--success' : 'alert--info';
     var icon = st.tone === 'warning' ? I.warning : st.tone === 'success' ? I.approved : I.info;
-    var primary = state.tab === 'bekreft'
-      ? '<button type="button" class="btn btn-primary" data-exp-act="confirm">Bekreft bokføring <kbd class="bm-kbd">B</kbd></button>'
-      : state.tab === 'kontroll'
-        ? '<button type="button" class="btn btn-primary" data-exp-act="open">Kontroller bilaget <kbd class="bm-kbd">E</kbd></button>'
-        : '';
-    var secondary = state.tab === 'kontroll' ? '' : '<button type="button" class="btn btn-secondary" data-exp-act="open">Åpne faktura <kbd class="bm-kbd">E</kbd></button>';
+    // Buttons (user request): [Bekreft bokføring B] [Se vedlegg V] [Endre faktura E]
+    var buttons = (state.tab === 'bekreft' || fixed ? '<button type="button" class="btn btn-primary" data-exp-act="confirm">Bekreft bokføring <kbd class="bm-kbd">B</kbd></button>' : '')
+      + '<button type="button" class="btn btn-secondary" data-exp-act="attachment">Se vedlegg <kbd class="bm-kbd">V</kbd></button>'
+      + (state.tab === 'bokfort' ? '' : '<button type="button" class="btn ' + (state.tab === 'kontroll' && !fixed ? 'btn-primary' : 'btn-secondary') + '" data-exp-act="open">' + (state.tab === 'kontroll' ? 'Endre bilag' : 'Endre faktura') + ' <kbd class="bm-kbd">E</kbd></button>');
     var meta = [
       ['Fakturadato', dmy(fdato)], ['Forfall', dmy(forfall)],
       ['KID', kid(v), true], ['Kontonummer', bankAcc(v), true],
@@ -418,7 +435,7 @@
       + '<div class="alert ' + tone + ' bm-exp-alert">' + icon.replace('<svg', '<svg class="alert-icon"') + '<p class="alert-message"><b>' + escHtml(st.label) + '.</b> ' + escHtml(st.text) + '</p></div>'
       + '<div class="bm-exp-boxes">' + first + pay + '</div>'
       + '<div class="bm-exp-meta">' + meta + '</div>'
-      + (primary || secondary ? '<div class="bm-exp-actions">' + primary + secondary + '</div>' : '')
+      + '<div class="bm-exp-actions">' + buttons + '</div>'
       + '</div></td></tr>';
   }
   rowsEl.addEventListener('click', function (e) {
@@ -434,9 +451,22 @@
     if (!a) return;
     expAct(Number(a.closest('[data-exp-id]').dataset.expId), a.dataset.expAct);
   });
+  rowsEl.addEventListener('change', function (e) {
+    var sel = e.target.closest('[data-fix]'); if (!sel || !sel.value) return;
+    var id = Number(sel.closest('[data-exp-id]').dataset.expId);
+    (state.setFields[id] = state.setFields[id] || {})[sel.dataset.fix] = sel.value;
+    state.lastExpanded = id;
+    renderRows();
+    var b = rowsEl.querySelector('[data-exp-id="' + id + '"] [data-exp-act="confirm"]'); if (b) b.focus();
+  });
   function expAct(id, what) {
     if (what === 'confirm') { state.expanded = state.expanded.filter(function (x) { return x !== id; }); nextStep(id, 'confirm'); return; }
     if (what === 'open') { open(id); if (state.tab === 'kontroll') checkVoucher(detail, KV2.byId(id)); }
+    if (what === 'attachment') {
+      // The attachment viewer beside the table, without opening the registration panel
+      showVoucherPdf(pdf, KV2.byId(id));
+      state.pdfHidden = false; pdf.hidden = false; showPdf.hidden = true;
+    }
   }
   // B / E on the last opened summary (shown on the buttons)
   document.addEventListener('keydown', function (e) {
@@ -444,8 +474,9 @@
     var id = state.lastExpanded;
     if (id == null || state.expanded.indexOf(id) === -1 || !rowsEl.querySelector('[data-exp-id="' + id + '"]')) return;
     var k = e.key.toLowerCase();
-    if (k === 'b' && state.tab === 'bekreft') { e.preventDefault(); expAct(id, 'confirm'); }
-    if (k === 'e') { e.preventDefault(); expAct(id, 'open'); }
+    if (k === 'b' && (state.tab === 'bekreft' || rowsEl.querySelector('[data-exp-id="' + id + '"] [data-exp-act="confirm"]'))) { e.preventDefault(); expAct(id, 'confirm'); }
+    if (k === 'e' && state.tab !== 'bokfort') { e.preventDefault(); expAct(id, 'open'); }
+    if (k === 'v') { e.preventDefault(); expAct(id, 'attachment'); }
   });
   var viewModeEl = document.getElementById('viewMode');
   function syncViewMode() {
@@ -686,7 +717,16 @@
   var TODAY_ISO = '2026-10-19';   // the prototype's "today" (same as the PeriodSelector)
   // The field the status is about is marked yellow (user request)
   function cell(v, c) {
-    var html = cellRaw(v, c), st = BSTATUS.get(v);
+    var ov = (state.setFields[v.id] || {})[c.key];
+    if (ov) return '<td title="' + escHtml(ov) + '">' + escHtml(ov) + '</td>';   // set in the summary box
+    var st = BSTATUS.get(v);
+    // Prosjekt (user request): tell apart missing, «Ingen prosjekt» (a valid value) and no project module
+    if (c.key === 'prosjekt') {
+      if (!BSTATUS.hasProjects(v.selskap)) return '<td><span class="bm-na" title="' + escHtml(v.selskap) + ' har ikke prosjektmodulen">Ikke i bruk</span></td>';
+      if (st.field === 'prosjekt') return '<td><span class="bm-flag bm-flag--missing" title="Prosjekt mangler">' + I.warning + 'Mangler</span></td>';
+      if (!KV2.cellValue(v, 'prosjekt')) return '<td><span class="bm-none" title="Ingen prosjekt er valgt, og det er gyldig for bilaget">Ingen prosjekt</span></td>';
+    }
+    var html = cellRaw(v, c);
     if (st.field !== c.key) return html;
     var a = html.indexOf('>') + 1, b = html.lastIndexOf('</td>');
     return html.slice(0, a) + '<span class="bm-flag">' + html.slice(a, b) + '</span>' + html.slice(b);
@@ -981,6 +1021,7 @@
   function nextStepBtn(v) {
     // Tabs: Bekreft in Til bekreftelse, nothing to do in Bokførte
     if (state.tab === 'bokfort') return '';
+    if (state.tab === 'kontroll') return '<button type="button" class="btn btn-tertiary btn-small" data-next="continue" aria-label="Endre bilag: ' + escHtml(KV2.cellValue(v, 'leverandor') || v.selskap) + '">Endre</button>';
     if (state.tab === 'bekreft') return '<button type="button" class="btn btn-secondary btn-small" data-next="confirm" aria-label="Bekreft: ' + escHtml(KV2.cellValue(v, 'leverandor') || v.selskap) + '">Bekreft</button>';
     // DESIGN: one "Åpne" for every row (user request; was Bokfør / Registrer) —
     // opens the voucher in the detail panel

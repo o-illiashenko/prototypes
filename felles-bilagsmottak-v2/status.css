@@ -18,7 +18,7 @@
 .bm-status--warning::before { background: var(--surface-warning-active); }
 .bm-status--success::before { background: var(--surface-success-active); }
 .bm-status:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
-.bm-status-tip { display: none; position: fixed; z-index: 1000; max-width: 360px; padding: 12px 16px; border-radius: 4px; background: var(--surface-tooltip, #2e384d); color: var(--text-on-action, #fff); font: 14px/1.45 "Rubik", sans-serif; pointer-events: none; }
+.bm-status-tip { display: none; position: fixed; z-index: 1000; max-width: 360px; padding: 12px 16px; border-radius: 4px; background: var(--surface-default); color: var(--text-primary); border: 1px solid var(--border-muted); font: 14px/1.45 "Rubik", sans-serif; pointer-events: none; }
 .bm-status-tip b { display: block; font-weight: 500; margin-bottom: 4px; }
 
 /* The field the status is about */
@@ -95,3 +95,12 @@
 .bm-back-link svg { width: 16px; height: 16px; }
 .bm-bokf-note { margin: 0; color: var(--text-muted); font-size: 14px; }
 @media (max-width: 900px) { .bm-sw-cards { grid-template-columns: 1fr; } }
+.bm-exp-box--fix { min-width: 220px; }
+.bm-exp-select { height: 32px; min-height: 32px; padding: 0 8px; font-size: 14px; width: 100%; }
+.bm-na { color: var(--text-disabled); font-size: 12px; padding: 2px 8px; border-radius: 9999px; background: var(--surface-disabled, #e9eaed); }
+.bm-none { color: var(--text-muted); }
+.bm-flag--missing { display: inline-flex; align-items: center; gap: 4px; }
+.bm-flag--missing svg { width: 14px; height: 14px; color: var(--surface-warning-active); flex: none; }
+/* Expanded row: white; only the voucher row on top is blue (user request) */
+.bm-table tr.bm-exp-row > td, .bm-table tr.bm-exp-row:hover > td { background: var(--surface-default) !important; }
+.bm-table tr.bm-exp-row > td { overflow: visible; text-overflow: clip; max-width: none; }

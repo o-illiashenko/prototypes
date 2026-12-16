@@ -175,3 +175,10 @@ a.x-link:hover, button.x-link:hover { text-decoration: underline; }
 .x-files li { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px; }
 .x-files svg { width: 16px; height: 16px; flex: none; }
 .x-assist-head { align-items: center; }
+.x-org { margin-bottom: 8px; }
+.x-org-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px 24px; margin: 16px 0 0; }
+.x-org-list dt { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.x-org-list dd { margin: 0; font-size: 14px; font-weight: 500; }
+.x-icon-btn { width: 32px; height: 32px; border: 0; background: none; border-radius: 4px; display: grid; place-items: center; cursor: pointer; color: var(--text-muted); flex: none; }
+.x-icon-btn:hover { background: var(--action-tertiary-hover, #ced9fe); color: var(--text-action); }
+.x-icon-btn svg { width: 16px; height: 16px; }

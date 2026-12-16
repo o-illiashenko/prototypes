@@ -5,19 +5,26 @@
  * ============================================================ */
 (function () {
   var KEY = 'konsern-v2-bfa';
-  var COMPANIES = [
-    { name: 'Arktis Gruppen AS',        group: 'konsern', ansvarlig: 'Magnus Berg',    pakke: 'Komplett' },
-    { name: 'Arktis Drift AS',          group: 'konsern', ansvarlig: 'Ingrid Solberg', pakke: 'Smart' },
-    { name: 'Arktis Service AS',        group: 'konsern', ansvarlig: 'Ingrid Solberg', pakke: 'Smart' },
-    { name: 'Arktis Renhold AS',        group: 'konsern', ansvarlig: 'Erik Bakke',     pakke: 'Start' },
-    { name: 'Arktis Handel AS',         group: 'konsern', ansvarlig: 'Sindre Haugen',  pakke: 'Smart' },
-    { name: 'Arktis Digital AS',        group: 'konsern', ansvarlig: 'Nora Vik',       pakke: 'Pro' },
-    { name: 'Arktis Eiendom AS',        group: 'konsern', ansvarlig: 'Anders Strand',  pakke: 'Komplett' },
-    { name: 'Arktis Eiendom Bergen AS', group: 'begge',   ansvarlig: 'Lars Hovland',   pakke: 'Smart' },
-    { name: 'Arktis Eiendom Oslo AS',   group: 'begge',   ansvarlig: 'Lars Hovland',   pakke: 'Smart' },
-    { name: 'Arktis Butikk AS',         group: 'begge',   ansvarlig: 'Frida Aas',      pakke: 'Start' },
-    { name: 'Arktis Energi AS',         group: 'selv',    ansvarlig: 'Hedda Johansen', pakke: 'Pro' }
-  ];
+  // Reload of the prototype starts the onboarding over (user request); page-to-page navigation keeps it
+  try { var nav = performance.getEntriesByType('navigation')[0]; if (nav && nav.type === 'reload') localStorage.removeItem(KEY); } catch (e) {}
+
+  /* Companies: every client in the workspace (about 300 in a large byrå), with
+   * ansvarlig, pakke, kategori and who does the bookkeeping. Prototype data. */
+  var ANSV = ['Magnus Berg', 'Ingrid Solberg', 'Erik Bakke', 'Sindre Haugen', 'Nora Vik', 'Anders Strand', 'Lars Hovland', 'Frida Aas', 'Hedda Johansen', 'Thale Nygård', 'Jonas Lie', 'Maria Dahl'];
+  var PAKKER = ['Smart', 'Komplett', 'Start', 'Pro', 'Smart', 'Komplett'];
+  var KATEGORIER = ['Bygg og anlegg', 'Handel', 'Eiendom', 'Tjenester', 'Restaurant og servering', 'Helse', 'Transport', 'Holding'];
+  var units = (window.KV2 && KV2.units && KV2.units.length) ? KV2.units : ['Arktis Gruppen AS', 'Arktis Drift AS', 'Arktis Handel AS'];
+  var COMPANIES = units.map(function (name, i) {
+    var h = 0; for (var k = 0; k < name.length; k++) h = (h * 31 + name.charCodeAt(k)) % 9973;
+    var g = (i * 7) % 10;
+    return {
+      name: name,
+      group: g < 6 ? 'konsern' : g < 9 ? 'begge' : 'selv',
+      ansvarlig: ANSV[(i * 5 + (h % 3)) % ANSV.length],
+      pakke: PAKKER[h % PAKKER.length],
+      kategori: KATEGORIER[(h >> 2) % KATEGORIER.length]
+    };
+  });
   var GROUPS = [
     { id: 'konsern', label: 'Konsernet bokfører for disse selskapene', def: 'all' },
     { id: 'begge',   label: 'Konsernet og selskapene er involvert i like stor grad', def: 'all' },
@@ -64,5 +71,5 @@
     return name.split(' ').filter(function (w) { return w !== 'AS'; }).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
   }
 
-  window.BFA = { load: load, save: save, clear: clear, companies: COMPANIES, groups: GROUPS, icon: ICON, esc: esc, toast: toast, initials: initials };
+  window.BFA = { load: load, save: save, clear: clear, companies: COMPANIES, groups: GROUPS, ansvarlige: ANSV, pakker: ['Start', 'Smart', 'Komplett', 'Pro'], kategorier: KATEGORIER, icon: ICON, esc: esc, toast: toast, initials: initials };
 })();

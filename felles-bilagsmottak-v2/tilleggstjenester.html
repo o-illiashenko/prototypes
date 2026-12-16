@@ -23,7 +23,20 @@
         </div>
       </div>
 
-      <h2 class="x-h2" style="margin-top:0">Konsernassistenter</h2>
+      <!-- Byrå (user request): who we are, which package, how many clients -->
+      <section class="x-card x-org" aria-labelledby="orgTitle">
+        <h2 class="x-stat-title" id="orgTitle">Byrå</h2>
+        <dl class="x-org-list">
+          <div><dt>Navn</dt><dd>Toppenhet Regnskap AS</dd></div>
+          <div><dt>Pakke</dt><dd><span class="x-label x-label--auto">Byrå Pluss</span></dd></div>
+          <div><dt>Antall klienter</dt><dd><a class="x-link" href="bokforingsassistent.html" id="orgClients"></a></dd></div>
+          <div><dt>Organisasjonsnummer</dt><dd>923 456 781</dd></div>
+          <div><dt>Kunde siden</dt><dd>2019</dd></div>
+          <div><dt>Brukere</dt><dd>42 regnskapsførere</dd></div>
+        </dl>
+      </section>
+
+      <h2 class="x-h2">Konsernassistenter</h2>
       <div class="x-assist" id="assist"></div>
 
       <div class="x-tabs" role="tablist">
@@ -55,6 +68,7 @@
 <script>
 {
   const I = BFA.icon, N = BFA.companies.length;
+  document.getElementById('orgClients').textContent = N + ' klienter';
   const assist = document.getElementById('assist');
 
   function renderAssist() {
@@ -106,13 +120,13 @@
 
   /* Markedsplass */
   const SERVICES = [
-    { cat: 'Automatisering', name: 'Automatisk bankavstemming', desc: 'Foreslår og avstemmer treff mellom bank og hovedbok, slik at bare avvik krever oppfølging.', on: 7, price: 'Pris kommer', rec: true },
-    { cat: 'Automatisering', name: 'EHF inngående faktura', desc: 'Leverandørfakturaer kommer rett inn som bilag, uten skanning eller e-post.', on: 9, price: 'Inkludert', rec: true },
-    { cat: 'Tilleggsmodul', name: 'Lønn', desc: 'Lønnskjøring, a-melding, feriepenger og arbeidsgiveravgift.', on: 6, price: 'Pris per ansatt kommer' },
-    { cat: 'Tilleggsmodul', name: 'Reiseregning og utlegg', desc: 'Ansatte registrerer reiser og utlegg i appen, med kvittering.', on: 4, price: 'Pris kommer' },
-    { cat: 'Tilleggsmodul', name: 'Prosjekt og timer', desc: 'Timeføring, prosjektregnskap og fakturering av timer.', on: 2, price: 'Pris kommer' },
-    { cat: 'Konserntjeneste', name: 'Konsernkonsolidering', desc: 'Slår sammen regnskapene i konsernet og eliminerer interne mellomværender.', on: 1, price: 'Pris kommer', rec: true },
-    { cat: 'Integrasjon', name: 'Nettbank-integrasjon', desc: 'Betalinger og kontoutskrifter går direkte mellom banken og Tripletex.', on: 10, price: 'Inkludert' }
+    { cat: 'Automatisering', name: 'Automatisk bankavstemming', desc: 'Foreslår og avstemmer treff mellom bank og hovedbok, slik at bare avvik krever oppfølging.', on: Math.round(N * .62), price: 'Pris kommer', rec: true },
+    { cat: 'Automatisering', name: 'EHF inngående faktura', desc: 'Leverandørfakturaer kommer rett inn som bilag, uten skanning eller e-post.', on: Math.round(N * .81), price: 'Inkludert', rec: true },
+    { cat: 'Tilleggsmodul', name: 'Lønn', desc: 'Lønnskjøring, a-melding, feriepenger og arbeidsgiveravgift.', on: Math.round(N * .55), price: 'Pris per ansatt kommer' },
+    { cat: 'Tilleggsmodul', name: 'Reiseregning og utlegg', desc: 'Ansatte registrerer reiser og utlegg i appen, med kvittering.', on: Math.round(N * .34), price: 'Pris kommer' },
+    { cat: 'Tilleggsmodul', name: 'Prosjekt og timer', desc: 'Timeføring, prosjektregnskap og fakturering av timer.', on: Math.round(N * .18), price: 'Pris kommer' },
+    { cat: 'Konserntjeneste', name: 'Konsernkonsolidering', desc: 'Slår sammen regnskapene i konsernet og eliminerer interne mellomværender.', on: Math.round(N * .06), price: 'Pris kommer', rec: true },
+    { cat: 'Integrasjon', name: 'Nettbank-integrasjon', desc: 'Betalinger og kontoutskrifter går direkte mellom banken og Tripletex.', on: Math.round(N * .9), price: 'Inkludert' }
   ];
   const chips = document.getElementById('chips'), list = document.getElementById('services'), rec = document.getElementById('onlyRec');
   function renderServices() {
