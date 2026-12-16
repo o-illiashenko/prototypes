@@ -954,6 +954,38 @@ dialog.atl-modal:not([open]) { display: none; }
     .c-waiting { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     body.is-v2 .c-facts { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
     body.is-v2 .c-facts .c-fact__v { white-space: nowrap; }
+    /* v2: vannrett attesteringsflyt */
+    .c-hflow { margin-bottom: 24px; }
+    .c-hflow.is-all { overflow-x: auto; padding-bottom: 8px; }
+    .c-hsteps { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(152px, 1fr); }
+    .c-hflow:not(.is-all) .c-hsteps { grid-auto-columns: minmax(120px, 216px); }
+    .c-hs { min-width: 0; padding-right: 16px; }
+    .c-hs__ind { display: flex; align-items: center; height: 32px; margin-bottom: 8px; }
+    .c-hs__ico { width: 24px; height: 24px; border-radius: var(--radius-full); display: grid; place-content: center; flex-shrink: 0; }
+    .c-hs__ico svg { width: 16px; height: 16px; }
+    .c-hs__ico--done { border: 2px solid var(--action-primary-rest); background: var(--surface-default); }
+    .c-hs__ico--done svg { fill: var(--action-primary-rest); }
+    .c-hs__ico--cur { background: var(--action-primary-rest); }
+    .c-hs__ico--cur svg { fill: var(--text-on-action); width: 20px; height: 20px; }
+    .c-hs__ico--pend { border: 2px solid var(--border-muted); background: var(--surface-default); }
+    .c-hs__now { margin-left: 8px; font-weight: 500; color: var(--text-action); }
+    .c-hs__line { flex: 1; height: 2px; margin: 0 -16px 0 8px; background: var(--border-muted); }
+    .c-hs--done .c-hs__line, .c-hs--gapdone .c-hs__line { background: var(--action-primary-rest); }
+    .c-hs:last-child .c-hs__line { display: none; }
+    .c-hs__t { font-weight: 500; }
+    .c-hs--pending .c-hs__t { color: var(--text-muted); }
+    .c-hs__p { color: var(--text-primary); margin-top: 4px; line-height: 20px; }
+    .c-hs--done .c-hs__p, .c-hs--pending .c-hs__p { color: var(--text-muted); }
+    .c-hs__p .is-me { font-weight: 500; color: var(--text-primary); }
+    .c-hs__d { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+    .c-hs__more { width: 24px; height: 24px; padding: 0; border-radius: var(--radius-full); border: 1px solid var(--border-muted); background: var(--surface-default); display: grid; place-content: center; flex-shrink: 0; cursor: pointer; color: var(--text-muted); }
+    .c-hs__more svg { width: 16px; height: 16px; fill: currentColor; }
+    .c-hs__more:hover { background: var(--action-tertiary-hover); color: var(--text-action); border-color: var(--action-tertiary-hover); }
+    .c-hs--gapdone .c-hs__more { border-color: var(--action-primary-rest); color: var(--text-action); }
+    .c-hs__gaptext { padding: 0; border: none; background: transparent; font: 14px var(--font); color: var(--text-muted); cursor: pointer; }
+    .c-hs__gaptext:hover { color: var(--text-action); text-decoration: underline; }
+    .c-flowtoggle--h { margin: -16px 0 16px -8px; }
+    .c-detail__actions .c-btn--tertiary svg { width: 20px; height: 20px; fill: currentColor; margin-left: 4px; }
   </style>
 </head>
 <body>
@@ -1641,6 +1673,7 @@ dialog.atl-modal:not([open]) { display: none; }
   function isMine(d) { return d.state === 'open' && current(d).indexOf(ME) > -1; }
   function projects(d) { var u = []; d.lines.forEach(function (l) { if (l.prj !== '–' && u.indexOf(l.prj) < 0) u.push(l.prj); }); return u; }
   var IC = {
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>',
     chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>',
     note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2zM5 19V5h14v9h-5v5H5zm2-12h10v2H7V7zm0 4h6v2H7v-2z"/></svg>',
     kebab: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
@@ -1717,6 +1750,33 @@ dialog.atl-modal:not([open]) { display: none; }
       '<div class="c-split"><button class="c-btn c-btn--icon" type="button" aria-label="Flere valg for ' + esc(d.sup) + '" data-menu="kmenu-' + d.id + '">' + IC.kebab + '</button>' +
       '<div class="c-menu" id="kmenu-' + d.id + '" role="menu">' + items + '</div></div></div>';
   }
+  // v2: vannrett flyt. Viser forrige, nåværende og neste steg; resten samles i «…»-knapper.
+  function hflow(d) {
+    var n = d.flow.length, open = d.state === 'open', curI = open ? d.step : n - 1, all = S.flowAll[d.id] || n <= 5;
+    var lo = Math.max(0, curI - 1), hi = Math.min(n - 1, curI + 1);   // forrige, nåværende og neste vises alltid
+    function col(s, i) {
+      var st = s.done ? 'done' : (i === curI && open ? 'current' : 'pending');
+      var ico = st === 'done' ? '<span class="c-hs__ico c-hs__ico--done">' + IC.check + '</span>' : st === 'current' ? '<span class="c-hs__ico c-hs__ico--cur">' + IC.clock + '</span><span class="c-hs__now">Nå</span>' : '<span class="c-hs__ico c-hs__ico--pend"></span>';
+      var ppl = s.p.map(function (x) { return x === ME ? '<span class="is-me">Deg</span>' : esc(x); }).join('<br>');
+      return '<li class="c-hs c-hs--' + st + '"' + (st === 'current' ? ' data-cur="1"' : '') + '><div class="c-hs__ind">' + ico + '<span class="c-hs__line"></span></div>' +
+        '<div class="c-hs__t">' + esc(s.t) + '</div><div class="c-hs__p">' + ppl + '</div>' + (s.done ? '<div class="c-hs__d">Attestert ' + s.done + '</div>' : '') + '</li>';
+    }
+    function gap(count, done) {
+      var label = done ? 'Vis ' + count + ' tidligere steg (attestert)' : 'Vis ' + count + ' steg til';
+      return '<li class="c-hs c-hs--gap' + (done ? ' c-hs--gapdone' : '') + '"><div class="c-hs__ind"><button class="c-hs__more" type="button" data-flow="' + d.id + '" aria-label="' + label + '" title="' + label + '">' + IC.more + '</button><span class="c-hs__line"></span></div>' +
+        '<button class="c-hs__gaptext" type="button" data-flow="' + d.id + '" tabindex="-1">' + count + ' steg</button></li>';
+    }
+    var items = '';
+    if (all) items = d.flow.map(col).join('');
+    else {
+      if (lo > 0) items += gap(lo, true);
+      for (var i = lo; i <= hi; i++) items += col(d.flow[i], i);
+      if (hi < n - 1) items += gap(n - 1 - hi, false);
+    }
+    return '<div class="c-h3">Attesteringsflyt' + (n > 5 ? ' <span class="c-muted c-h3__sub">' + (open ? 'steg ' + (curI + 1) + ' av ' + n : n + ' steg, ferdig') + '</span>' : '') + '</div>' +
+      '<div class="c-hflow' + (all && n > 5 ? ' is-all' : '') + '"><ol class="c-hsteps">' + items + '</ol></div>' +
+      (n > 5 && all ? '<button class="c-btn c-btn--tertiary c-btn--sm c-flowtoggle c-flowtoggle--h" type="button" data-flow="' + d.id + '">Vis færre steg</button>' : '');
+  }
   // read-only, dropdown or text field. Editable ones show their field on hover/focus with the same 32px footprint.
   var OPTS = {
     acc: ['4000 Varekjøp', '4300 Innkjøp materialer', '6340 Lys og varme', '6540 Inventar', '6800 Kontorrekvisita', '6900 Telefon', '7000 Drivstoff'],
@@ -1775,20 +1835,21 @@ dialog.atl-modal:not([open]) { display: none; }
       for (var i = lo; i <= hi; i++) items += stepLi(d.flow[i], i);
       if (hi < n - 1) items += gapLi(n - 1 - hi, false);
     }
+    if (S.v2) { h += hflow(d); } else
     h += '<div class="c-h3">Attesteringsflyt <span class="c-muted c-h3__sub">' + (d.state === 'open' ? 'steg ' + (d.step + 1) + ' av ' + n : n + ' steg, ferdig') + '</span></div><ol class="c-steps">' + items + '</ol>' +
       (n > 5 && showAll ? '<button class="c-btn c-btn--tertiary c-btn--sm c-flowtoggle" type="button" data-flow="' + d.id + '">Vis færre steg</button>' : '');
     if (d.state === 'open' && S.v2) {
-      var mine2 = isMine(d);
+      var mine2 = isMine(d), who = esc(current(d).map(short).join(', '));
+      var flowMenu = '<div class="c-split"><button class="c-btn c-btn--tertiary" type="button" data-menu="fmenu-' + d.id + '">Endre flyt' + IC.chev + '</button>' +
+        '<div class="c-menu" id="fmenu-' + d.id + '" role="menu">' +
+        (mine2 ? '<button class="c-menu__item" type="button" data-act="forward" data-id="' + d.id + '">Send videre (erstatt meg)<span class="c-kbdhint">S</span></button>' : '') +
+        '<button class="c-menu__item" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button></div></div>';
       h += '<div class="c-detail__actions">' + (mine2 ?
-        '<div class="c-split c-split--primary"><button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '">Attester</button>' +
-        '<button class="c-btn c-btn--primary" type="button" aria-label="Flere måter å attestere på" data-menu="dmenu-' + d.id + '">' + IC.chev + '</button>' +
-        '<div class="c-menu" id="dmenu-' + d.id + '" role="menu"><button class="c-menu__item" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar<span class="c-kbdhint">C</span></button></div></div>' +
-        '<button class="c-btn c-btn--secondary" type="button" data-act="forward" data-id="' + d.id + '">Send videre</button>' +
-        '<button class="c-btn c-btn--secondary" type="button" data-act="reject" data-id="' + d.id + '">Avvis</button>' +
-        '<button class="c-btn c-btn--tertiary" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>'
-        : '<span class="c-muted">Venter på ' + esc(current(d).map(short).join(', ')) + '</span>' +
-        '<button class="c-btn c-btn--secondary" type="button" data-toast="Påminnelse sendt til ' + esc(current(d).map(short).join(', ')) + '.">Send påminnelse</button>' +
-        '<button class="c-btn c-btn--tertiary" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>') + '</div>';
+        '<button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '">Attester</button>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar</button>' +
+        '<button class="c-btn c-btn--tertiary" type="button" data-act="reject" data-id="' + d.id + '">Avvis</button>' + flowMenu
+        : '<span class="c-muted">Venter på ' + who + '</span>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-toast="Påminnelse sendt til ' + who + '.">Send påminnelse</button>' + flowMenu) + '</div>';
     } else if (d.state === 'open') {
       var mine = isMine(d), dis = mine ? '' : ' disabled';
       h += '<div class="c-detail__actions"><div class="c-split c-split--primary"><button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '"' + dis + '>Attester</button>' +
@@ -1813,7 +1874,14 @@ dialog.atl-modal:not([open]) { display: none; }
     document.querySelectorAll('[data-ver]').forEach(function (b) { b.classList.toggle('c-seg__btn--active', (b.dataset.ver === '2') === S.v2); b.setAttribute('aria-pressed', (b.dataset.ver === '2') === S.v2); });
     document.getElementById('ver-note').textContent = S.v2 ? 'Etter designkritikk 2026-12-16: én meny per rad, ingen doble handlinger, beløp kuttes ikke' : 'Første versjon, 2026-12-15';
   }
+  function keepCurrentInView() {
+    document.querySelectorAll('.c-hflow.is-all').forEach(function (w) {
+      var c = w.querySelector('[data-cur]'); if (!c) return;
+      w.scrollLeft = Math.max(0, c.offsetLeft - (w.clientWidth - c.offsetWidth) / 2);
+    });
+  }
   function render() {
+    setTimeout(keepCurrentInView, 0);
     setupCols();
     var rows = visible(), tb = document.getElementById('tbody'), html = '';
     if (S.focus == null || !rows.some(function (r) { return r.id === S.focus; })) S.focus = rows.length ? rows[0].id : null;
