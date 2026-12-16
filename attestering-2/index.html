@@ -986,6 +986,13 @@ dialog.atl-modal:not([open]) { display: none; }
     .c-hs__gaptext:hover { color: var(--text-action); text-decoration: underline; }
     .c-flowtoggle--h { margin: -16px 0 16px -8px; }
     .c-detail__actions .c-btn--tertiary svg { width: 20px; height: 20px; fill: currentColor; margin-left: 4px; }
+    /* v2: lite blyant-ikon bak felter som kan endres; feltene kan også nås med Tab */
+    .c-ed__val { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-ed__pen { display: inline-grid; place-content: center; flex-shrink: 0; width: 16px; height: 16px; }
+    .c-ed__pen svg { width: 14px; height: 14px; fill: var(--text-muted); }
+    body.is-v2 .c-ed__input { display: flex; position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; }
+    body.is-v2 .c-ed:hover .c-ed__input, body.is-v2 .c-ed:focus-within .c-ed__input { position: static; opacity: 1; pointer-events: auto; }
+    body.is-v2 .c-ed--text .c-ed__input { display: block; }
   </style>
 </head>
 <body>
@@ -1673,6 +1680,7 @@ dialog.atl-modal:not([open]) { display: none; }
   function isMine(d) { return d.state === 'open' && current(d).indexOf(ME) > -1; }
   function projects(d) { var u = []; d.lines.forEach(function (l) { if (l.prj !== '–' && u.indexOf(l.prj) < 0) u.push(l.prj); }); return u; }
   var IC = {
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM5.92 19H5v-.92l9.06-9.06.92.92L5.92 19zM20.71 5.63l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83a1 1 0 0 0 0-1.41z"/></svg>',
     clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>',
     chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>',
     note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2zM5 19V5h14v9h-5v5H5zm2-12h10v2H7V7zm0 4h6v2H7v-2z"/></svg>',
@@ -1789,9 +1797,10 @@ dialog.atl-modal:not([open]) { display: none; }
     var empty = val == null || val === '' || val === '–';
     var view = viewHtml || (empty ? '<span class="c-dash">–</span>' : esc(val));
     if (!type) return '<div class="c-fact__v num">' + view + '</div>';
-    if (type === 'text') return '<div class="c-ed c-ed--text"><span class="c-ed__view">' + (empty ? '<span class="c-placeholder">Legg til beskrivelse</span>' : esc(val)) + '</span><input class="c-ed__input" type="text" value="' + esc(empty ? '' : val) + '" placeholder="Legg til beskrivelse" aria-label="' + esc(label) + '" data-edit="' + d.id + '|' + key + '"></div>';
+    var pen = S.v2 ? '<span class="c-ed__pen" title="Kan endres">' + IC.edit + '</span>' : '';
+    if (type === 'text') return '<div class="c-ed c-ed--text"><span class="c-ed__view"><span class="c-ed__val">' + (empty ? '<span class="c-placeholder">Legg til beskrivelse</span>' : esc(val)) + '</span>' + pen + '</span><input class="c-ed__input" type="text" value="' + esc(empty ? '' : val) + '" placeholder="Legg til beskrivelse" aria-label="' + esc(label) + '" data-edit="' + d.id + '|' + key + '"></div>';
     var opt = OPTS[key.replace(/^l\d+\./, '')], mid = 'opt-' + d.id + '-' + key.replace('.', '_');
-    return '<div class="c-ed"><span class="c-ed__view num">' + view + '</span>' +
+    return '<div class="c-ed"><span class="c-ed__view num"><span class="c-ed__val">' + view + '</span>' + pen + '</span>' +
       '<button class="c-ed__input c-ed__sel" type="button" aria-haspopup="true" aria-label="' + esc(label) + ': ' + esc(val) + '" data-menu="' + mid + '"><span>' + (empty ? '–' : esc(val)) + '</span>' + IC.chev + '</button>' +
       '<div class="c-menu c-menu--scroll" id="' + mid + '" role="menu">' + opt.map(function (o) { return '<button class="c-menu__item' + (o === val ? ' is-current' : '') + '" type="button" data-pick="' + d.id + '|' + key + '|' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
   }
@@ -1809,7 +1818,7 @@ dialog.atl-modal:not([open]) { display: none; }
     if (d.cur !== 'NOK') facts.push(['Beløp i NOK', 'nok', fmt(d.nok)]);
     var h = '<div class="c-facts" style="--n:' + facts.length + ';--half:' + Math.ceil(facts.length / 2) + '">' + facts.map(function (f) { return '<div><div class="c-fact__l">' + f[0] + '</div>' + field(d, f[1], f[2], f[3], f[0], f[4]) + '</div>'; }).join('') + '</div>';
     {
-      h += '<div class="c-h3">Kostnader</div><table class="c-lines"><colgroup><col style="width:24%"><col style="width:24%"><col style="width:17%"><col style="width:9%"><col></colgroup><thead><tr><th>Konto</th><th>Prosjekt</th><th>Avdeling</th><th>MVA</th><th class="is-num">Beløp</th></tr></thead><tbody>' +
+      h += '<div class="c-h3">Kostnader</div><table class="c-lines"><colgroup>' + (S.v2 ? '<col style="width:23%"><col style="width:24%"><col style="width:19%"><col style="width:11%"><col>' : '<col style="width:24%"><col style="width:24%"><col style="width:17%"><col style="width:9%"><col>') + '</colgroup><thead><tr><th>Konto</th><th>Prosjekt</th><th>Avdeling</th><th>MVA</th><th class="is-num">Beløp</th></tr></thead><tbody>' +
         d.lines.map(function (l, i) { return '<tr><td>' + field(d, 'l' + i + '.acc', l.acc, null, 'Konto', 'sel') + '</td><td>' + field(d, 'l' + i + '.prj', l.prj, null, 'Prosjekt', 'sel') + '</td><td>' + field(d, 'l' + i + '.dept', l.dept, null, 'Avdeling', 'sel') + '</td><td>' + field(d, 'l' + i + '.vat', l.vat, null, 'MVA', 'sel') + '</td><td class="is-num num">' + (l.accr ? '<span class="c-accr" tabindex="0" data-tip="Periodiseres over ' + l.accr.m + ' mnd, ' + l.accr.from + ' – ' + l.accr.to + ' (via ' + l.accr.acc + ')" aria-label="Periodisert over ' + l.accr.m + ' måneder">' + IC.cal + l.accr.m + ' mnd</span>' : '') + (S.v2 && d.cur === 'NOK' ? fmt(l.amt) : money(d, l.amt)) + '</td></tr>'; }).join('') + '</tbody></table>';
     }
     h += '<div class="c-desc"><div class="c-fact__l">Beskrivelse</div>' + field(d, 'desc', d.desc, null, 'Beskrivelse', 'text') + '</div>';
