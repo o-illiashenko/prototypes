@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tripletex – Attestering 2.0 (prototype)</title>
+  <title>Tripletex – Attestering 2.0 – v1 og v2 (prototype)</title>
 
   <!-- Tripletex CDN: Rubik font (falls back to system sans-serif where the CDN is blocked). Icons are inline SVG — no icon font, so they render in Claude's browser and artifact previews. -->
   <link rel="stylesheet" href="https://cdn.tripletex.no/google-fonts/rubik-400-500-800.css">
@@ -928,7 +928,7 @@ dialog.atl-modal:not([open]) { display: none; }
 
     /* responsive */
     @media (max-width: 1439px) {
-      .c-detail td { padding-left: 56px; }
+      .c-detail > td { padding-left: 56px; }
       .c-main { padding: 16px; }
     }
     @media (max-width: 1279px) {
@@ -938,6 +938,22 @@ dialog.atl-modal:not([open]) { display: none; }
       .c-wrap.is-pv-hidden .c-pv { width: 32px; background: transparent; border-left: none; }
       .c-legend { display: none; }
     }
+
+    /* ---------- versjonsbryter v1/v2 ---------- */
+    .c-ver { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .c-ver__l { color: var(--text-muted); }
+    .c-ver .c-seg__btn { height: 32px; min-width: 48px; }
+    .c-ver__note { color: var(--text-muted); font-size: 12px; }
+    body:not(.is-v2) .c-v2only, body.is-v2 .c-v1only { display: none; }
+    body.is-v2 .c-table { min-width: 760px; }
+    .c-sup { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .c-sup__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .c-label { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--radius-full); font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+    .c-label--err { background: var(--surface-error-highlight); color: var(--text-primary); }
+    .c-menu__sep { height: 1px; margin: 4px 0; background: var(--border-muted); }
+    .c-waiting { color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.is-v2 .c-facts { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+    body.is-v2 .c-facts .c-fact__v { white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -1340,6 +1356,14 @@ dialog.atl-modal:not([open]) { display: none; }
            Radmeldinger (kommentar/flagg/sendt tilbake) er bevisst utelatt – ikke støttet i prod. -->
       <div class="c-wrap" id="wrap">
         <div class="c-main">
+          <div class="c-ver" role="group" aria-label="Versjon av prototypen">
+            <span class="c-ver__l">Prototype</span>
+            <div class="c-seg">
+              <button class="c-seg__btn" type="button" data-ver="1">v1</button>
+              <button class="c-seg__btn" type="button" data-ver="2">v2</button>
+            </div>
+            <span class="c-ver__note" id="ver-note"></span>
+          </div>
           <div class="c-ph">
             <div class="c-ph__title">Bilagsmottak</div>
             <div class="c-ph__actions">
@@ -1383,6 +1407,7 @@ dialog.atl-modal:not([open]) { display: none; }
             <div class="c-bulk" id="bulk">
               <span class="c-bulk__count" id="bulk-count">0 valgt</span>
               <span class="c-toolbar__spacer"></span>
+              <button class="c-btn c-btn--secondary c-v2only" type="button" data-bulk="reject">Avvis</button>
               <button class="c-btn c-btn--secondary" type="button" data-bulk="forward">Send videre</button>
               <button class="c-btn c-btn--secondary" type="button" data-bulk="add">Legg til attestant</button>
               <div class="c-split c-split--primary" id="bulk-split">
@@ -1390,21 +1415,21 @@ dialog.atl-modal:not([open]) { display: none; }
                 <button class="c-btn c-btn--primary" type="button" aria-label="Flere attesteringsvalg" data-menu="bulk-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
                 <div class="c-menu" id="bulk-menu" role="menu">
                   <button class="c-menu__item" type="button" data-bulk="comment">Attester med kommentar</button>
-                  <button class="c-menu__item" type="button" data-bulk="forward">Send videre (erstatt meg)</button>
-                  <button class="c-menu__item" type="button" data-bulk="reject">Avvis</button>
+                  <button class="c-menu__item c-v1only" type="button" data-bulk="forward">Send videre (erstatt meg)</button>
+                  <button class="c-menu__item c-v1only" type="button" data-bulk="reject">Avvis</button>
                 </div>
               </div>
             </div>
 
             <div class="c-tablewrap">
             <table class="c-table" id="table">
-              <colgroup><col style="width:44px"><col style="width:40px"><col><col style="width:136px"><col style="width:104px"><col style="width:124px"><col style="width:148px"><col style="width:216px"></colgroup>
+              <colgroup id="cols"></colgroup>
               <thead><tr>
                 <th class="c-cb"><input type="checkbox" class="c-cbx" id="cb-all" aria-label="Velg alle"></th>
                 <th class="c-exp"></th>
                 <th aria-sort="none" data-col="sup"><button class="c-sort" type="button" data-sort="sup">Leverandør <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></button></th>
                 <th>Bilagsnummer</th>
-                <th>Prosjekt</th>
+                <th id="th-prj">Prosjekt</th>
                 <th>Attestant nå</th>
                 <th class="is-num" aria-sort="none" data-col="amt"><button class="c-sort" type="button" data-sort="amt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg> Beløp</button></th>
                 <th></th>
@@ -1576,22 +1601,22 @@ dialog.atl-modal:not([open]) { display: none; }
   function L(acc, prj, dept, vat, amt, accr) { return { acc: acc, prj: prj, dept: dept, vat: vat, amt: amt, accr: accr || null }; }
   var DATA = [
     { id: 1, desc: 'Kontorinventar og varer til prosjekter, oktober', sup: 'VTEST Bravo Handel AS', bil: 'Ikke bokført-357', inv: '11333221', invDate: '2026-09-24', due: '2026-10-24', cur: 'DKK', amt: 31925, nok: 46198.67,
-      bank: '3669 69 25431', kid: '–', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Avdeling', comments: 2,
-      lines: [L('4000 Varekjøp', '6 Hildes project', 'Avdeling', '25 %', 3725), L('4000 Varekjøp', '1 Anders sitt prosjekt', 'Avdeling', '25 %', 10750), L('6540 Inventar', '2 Oles prosjekt', 'Avdeling', '25 %', 17450)],
+      bank: '3669 69 25431', kid: '–', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Innkjøp', comments: 2,
+      lines: [L('4000 Varekjøp', '6 Hildes project', 'Innkjøp', '25 %', 3725), L('4000 Varekjøp', '1 Anders sitt prosjekt', 'Innkjøp', '25 %', 10750), L('6540 Inventar', '2 Oles prosjekt', 'Administrasjon', '25 %', 17450)],
       flow: [{ t: 'Prosjektleder', p: ['Maja Milic'], done: '2026-12-12' }, { t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen', 'Mr. Bingo'] }, { t: 'Avdelingsleder', p: ['Mr. Bingo'] }], step: 1 },
     { id: 2, desc: 'Strøm hytte, november', sup: 'Fjordkraft AS', bil: 'Ikke bokført-198', inv: '1091', invDate: '2026-12-04', due: '2026-12-18', cur: 'NOK', amt: 15625, bank: '1503 22 18822', kid: '2201893300417', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Drift', comments: 1,
       lines: [L('6340 Lys og varme', 'Hytte', 'Drift', '25 %', 15625)], flow: [{ t: 'Selskapsattestant', p: [ME] }], step: 0 },
     { id: 3, desc: 'Mobilabonnement, desember', sup: 'Telenor Norge AS', bil: 'Ikke bokført-401', inv: '88412093', invDate: '2026-12-06', due: '2026-12-20', cur: 'NOK', amt: 4312.5, bank: '8200 01 93112', kid: '2049912345', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Administrasjon', comments: 0,
       lines: [L('6900 Telefon', '–', 'Administrasjon', '25 %', 4312.5)], flow: [{ t: 'Selskapsattestant', p: [ME] }], step: 0 },
-    { id: 4, desc: 'Materialer Bolig Nord og Bolig Sør', sup: 'Byggmakker Oslo AS', bil: '1008-2026', inv: '556201', invDate: '2026-11-26', due: '2026-12-10', cur: 'NOK', amt: 48210, bank: '1607 45 99812', kid: '0099812771', accr: 'Ja, 12 mnd', pay: 'Manuell', vat: '25 %', dept: 'Prosjekt', comments: 0,
-      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Prosjekt', '25 %', 30110, { m: 12, from: '2026-12', to: '2027-11', acc: '1700 Forskuddsbetalt kostnad' }), L('4300 Innkjøp materialer', 'Bolig Sør', 'Prosjekt', '25 %', 18100)],
+    { id: 4, desc: 'Materialer Bolig Nord og Bolig Sør', sup: 'Byggmakker Oslo AS', bil: '1008-2026', inv: '556201', invDate: '2026-11-26', due: '2026-12-10', cur: 'NOK', amt: 48210, bank: '1607 45 99812', kid: '0099812771', accr: 'Ja, 12 mnd', pay: 'Manuell', vat: '25 %', dept: 'Bygg', comments: 0,
+      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Bygg', '25 %', 30110, { m: 12, from: '2026-12', to: '2027-11', acc: '1700 Forskuddsbetalt kostnad' }), L('4300 Innkjøp materialer', 'Bolig Sør', 'Bygg', '25 %', 18100)],
       flow: [{ t: 'Leverandørattestant', p: ['Hanne Tveit'] }, { t: 'Selskapsattestant', p: [ME] }], step: 0 },
     { id: 5, desc: 'Kontorrekvisita, desember', sup: 'Staples Norge AS', bil: 'Ikke bokført-412', inv: '7720011', invDate: '2026-12-14', due: '2026-12-28', cur: 'NOK', amt: 2149, bank: '6011 05 44120', kid: '–', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Administrasjon', comments: 0,
       lines: [L('6800 Kontorrekvisita', '–', 'Administrasjon', '25 %', 2149)], flow: [{ t: 'Avdelingsleder', p: ['Ola Nordmann'] }, { t: 'Selskapsattestant', p: [ME] }], step: 0 },
     { id: 6, desc: 'Drivstoff firmabiler, november', sup: 'Circle K Business', bil: '1012-2026', inv: '30098812', invDate: '2026-12-01', due: '2026-12-31', cur: 'NOK', amt: 6870.4, bank: '7058 05 21331', kid: '3009881200128', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Transport', comments: 0,
       lines: [L('7000 Drivstoff', 'Transport', 'Transport', '25 %', 6870.4)], flow: [{ t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen'] }], step: 0 },
-    { id: 8, desc: 'Grunnarbeid og betong, Bolig Nord og Bolig Sør – november', sup: 'Veidekke Entreprenør AS', bil: 'Ikke bokført-433', inv: '2026-118842', invDate: '2026-12-01', due: '2027-01-15', cur: 'NOK', amt: 1248600, bank: '8601 11 22333', kid: '1188420001125', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Prosjekt', comments: 3,
-      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Prosjekt', '25 %', 612400), L('4300 Innkjøp materialer', 'Bolig Sør', 'Prosjekt', '25 %', 498200), L('4500 Fremmedytelser', 'Bolig Nord', 'Prosjekt', '25 %', 138000)],
+    { id: 8, desc: 'Grunnarbeid og betong, Bolig Nord og Bolig Sør – november', sup: 'Veidekke Entreprenør AS', bil: 'Ikke bokført-433', inv: '2026-118842', invDate: '2026-12-01', due: '2027-01-15', cur: 'NOK', amt: 1248600, bank: '8601 11 22333', kid: '1188420001125', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Bygg', comments: 3,
+      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Bygg', '25 %', 612400), L('4300 Innkjøp materialer', 'Bolig Sør', 'Bygg', '25 %', 498200), L('4500 Fremmedytelser', 'Bolig Nord', 'Bygg', '25 %', 138000)],
       flow: [{ t: 'Innkjøper', p: ['Per Hansen'], done: '2026-12-02' }, { t: 'Prosjektleder – Bolig Nord', p: ['Maja Milic'], done: '2026-12-03' }, { t: 'Prosjektleder – Bolig Sør', p: ['Anders Fjeld'], done: '2026-12-04' },
         { t: 'Anleggsleder', p: ['Ole Nordmann'], done: '2026-12-08' }, { t: 'Økonomi – kontroll', p: ['Hanne Tveit'], done: '2026-12-11' }, { t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen'] },
         { t: 'Avdelingsleder Prosjekt', p: ['Mr. Bingo'] }, { t: 'Økonomisjef', p: ['Lise Berg'] }, { t: 'Daglig leder', p: ['Tor Aasen'] }, { t: 'Styreleder (beløp over 1 MNOK)', p: ['Ingrid Moe'] }], step: 5 },
@@ -1601,12 +1626,14 @@ dialog.atl-modal:not([open]) { display: none; }
   DATA.forEach(function (d) { d.state = 'open'; });
 
   // ---------- state ----------
-  var S = { flowAll: {}, status: 'open', who: 'all', q: '', sort: null, dir: 1, sel: {}, exp: {}, focus: null, pvHidden: false };
+  var S = { v2: location.hash !== '#v1', narrow: false, flowAll: {}, status: 'open', who: 'all', q: '', sort: null, dir: 1, sel: {}, exp: {}, focus: null, pvHidden: false };
   var lastUndo = null;
 
   // ---------- helpers ----------
   function fmt(n) { var s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1]; }
   function money(d, n) { return d.cur + ' ' + fmt(n == null ? d.amt : n); }
+  function rowMoney(d) { return S.v2 && d.cur === 'NOK' ? fmt(d.amt) : money(d); }
+  function isOverdue(d) { return d.state === 'open' && d.due < TODAY; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function short(name) { if (name === ME) return ME; var p = name.split(' '); return p.length > 1 && p[1].length > 1 ? p[0] + ' ' + p[1][0] + '.' : name; }
   function initials(name) { return name.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase(); }
@@ -1655,6 +1682,7 @@ dialog.atl-modal:not([open]) { display: none; }
     return '<span class="c-trunc" title="' + esc(p.join(', ')) + '"><span class="c-trunc__t">' + esc(p[0]) + '</span>' + (p.length > 1 ? '<span class="c-plus">+' + (p.length - 1) + '</span>' : '') + '</span>';
   }
   function actionCell(d) {
+    if (S.v2) return actionCellV2(d);
     var mine = isMine(d), dis = mine ? '' : ' disabled';
     var tip = mine ? '' : ' title="Ikke din tur – ligger hos ' + esc(current(d).map(short).join(', ')) + '"';
     var split = d.state === 'done' ? '<span class="c-muted">' + esc(d.doneText || 'Attestert i dag') + '</span>' :
@@ -1669,11 +1697,31 @@ dialog.atl-modal:not([open]) { display: none; }
       '<div class="c-menu" id="kmenu-' + d.id + '" role="menu"><button class="c-menu__item" type="button" data-toast="Åpner bilaget i full visning.">Åpne bilag</button>' +
       '<button class="c-menu__item" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button></div></div></div>';
   }
+  function commentBtn(d) {
+    return '<button class="c-btn c-btn--icon c-commentbtn" type="button" aria-label="Kommentarer (' + d.comments + ')" data-toast="Kommentarer er ikke en del av prototypen.">' + IC.note + (d.comments ? '<span class="c-badge">' + d.comments + '</span>' : '') + '</button>';
+  }
+  // v2: vanlig «Attester»-knapp + én ⋮-meny for alt annet. Åpen rad: handlingene ligger bare nederst i detaljene.
+  function actionCellV2(d) {
+    if (d.state === 'done') return '<div class="c-actions__wrap"><span class="c-muted">' + esc(d.doneText || 'Attestert i dag') + '</span>' + commentBtn(d) + '</div>';
+    if (S.exp[d.id]) return '<div class="c-actions__wrap">' + commentBtn(d) + '</div>';
+    var mine = isMine(d), items = '';
+    if (mine) items += '<button class="c-menu__item" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar<span class="c-kbdhint">C</span></button>' +
+      '<button class="c-menu__item" type="button" data-act="forward" data-id="' + d.id + '">Send videre (erstatt meg)<span class="c-kbdhint">S</span></button>';
+    else items += '<button class="c-menu__item" type="button" data-toast="Påminnelse sendt til ' + esc(current(d).map(short).join(', ')) + '.">Send påminnelse til ' + esc(current(d).map(short).join(', ')) + '</button>';
+    items += '<button class="c-menu__item" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>' +
+      '<button class="c-menu__item" type="button" data-toast="Åpner bilaget i full visning.">Åpne bilag</button>';
+    if (mine) items += '<div class="c-menu__sep" role="separator"></div><button class="c-menu__item" type="button" data-act="reject" data-id="' + d.id + '">Avvis</button>';
+    return '<div class="c-actions__wrap">' +
+      (mine ? '<button class="c-btn c-btn--secondary" type="button" data-act="approve" data-id="' + d.id + '">Attester</button>' : '') +
+      commentBtn(d) +
+      '<div class="c-split"><button class="c-btn c-btn--icon" type="button" aria-label="Flere valg for ' + esc(d.sup) + '" data-menu="kmenu-' + d.id + '">' + IC.kebab + '</button>' +
+      '<div class="c-menu" id="kmenu-' + d.id + '" role="menu">' + items + '</div></div></div>';
+  }
   // read-only, dropdown or text field. Editable ones show their field on hover/focus with the same 32px footprint.
   var OPTS = {
     acc: ['4000 Varekjøp', '4300 Innkjøp materialer', '6340 Lys og varme', '6540 Inventar', '6800 Kontorrekvisita', '6900 Telefon', '7000 Drivstoff'],
     vat: ['25 %', '15 %', '12 %', '0 % – fritatt'],
-    dept: ['Administrasjon', 'Avdeling', 'Drift', 'Lager', 'Prosjekt', 'Transport'],
+    dept: ['Administrasjon', 'Bygg', 'Drift', 'Innkjøp', 'Lager', 'Transport'],
     prj: ['–', '1 Anders sitt prosjekt', '2 Oles prosjekt', '6 Hildes project', 'Bolig Nord', 'Bolig Sør', 'Butikk', 'Hytte', 'Lager', 'Transport'],
     pay: ['AutoPay', 'Manuell', 'Betal senere']
   };
@@ -1695,14 +1743,14 @@ dialog.atl-modal:not([open]) { display: none; }
   function detail(d) {
     var overdue = d.due < TODAY;
     // f = [label, key, value, viewHtml, editType]  editType: 'sel' | 'text' | null (read-only)
-    var facts = [['Forfallsdato', 'due', d.due, overdue ? '<span class="c-chip-due" title="Forfalt">' + d.due + '</span>' : null],
+    var facts = [['Forfallsdato', 'due', d.due, overdue ? (S.v2 ? esc(d.due) + ' <span class="c-label c-label--err">Forfalt</span>' : '<span class="c-chip-due" title="Forfalt">' + d.due + '</span>') : null],
       ['Bankkontonummer', 'bank', d.bank, esc(d.bank) + ' <button class="c-copy" type="button" aria-label="Kopier bankkontonummer" data-copy="' + d.bank + '">' + IC.copy + '</button>'], ['KID', 'kid', d.kid],
       ['Betaling', 'pay', d.pay, null, 'sel']];
     if (d.cur !== 'NOK') facts.push(['Beløp i NOK', 'nok', fmt(d.nok)]);
     var h = '<div class="c-facts" style="--n:' + facts.length + ';--half:' + Math.ceil(facts.length / 2) + '">' + facts.map(function (f) { return '<div><div class="c-fact__l">' + f[0] + '</div>' + field(d, f[1], f[2], f[3], f[0], f[4]) + '</div>'; }).join('') + '</div>';
     {
       h += '<div class="c-h3">Kostnader</div><table class="c-lines"><colgroup><col style="width:24%"><col style="width:24%"><col style="width:17%"><col style="width:9%"><col></colgroup><thead><tr><th>Konto</th><th>Prosjekt</th><th>Avdeling</th><th>MVA</th><th class="is-num">Beløp</th></tr></thead><tbody>' +
-        d.lines.map(function (l, i) { return '<tr><td>' + field(d, 'l' + i + '.acc', l.acc, null, 'Konto', 'sel') + '</td><td>' + field(d, 'l' + i + '.prj', l.prj, null, 'Prosjekt', 'sel') + '</td><td>' + field(d, 'l' + i + '.dept', l.dept, null, 'Avdeling', 'sel') + '</td><td>' + field(d, 'l' + i + '.vat', l.vat, null, 'MVA', 'sel') + '</td><td class="is-num num">' + (l.accr ? '<span class="c-accr" tabindex="0" data-tip="Periodiseres over ' + l.accr.m + ' mnd, ' + l.accr.from + ' – ' + l.accr.to + ' (via ' + l.accr.acc + ')" aria-label="Periodisert over ' + l.accr.m + ' måneder">' + IC.cal + l.accr.m + ' mnd</span>' : '') + money(d, l.amt) + '</td></tr>'; }).join('') + '</tbody></table>';
+        d.lines.map(function (l, i) { return '<tr><td>' + field(d, 'l' + i + '.acc', l.acc, null, 'Konto', 'sel') + '</td><td>' + field(d, 'l' + i + '.prj', l.prj, null, 'Prosjekt', 'sel') + '</td><td>' + field(d, 'l' + i + '.dept', l.dept, null, 'Avdeling', 'sel') + '</td><td>' + field(d, 'l' + i + '.vat', l.vat, null, 'MVA', 'sel') + '</td><td class="is-num num">' + (l.accr ? '<span class="c-accr" tabindex="0" data-tip="Periodiseres over ' + l.accr.m + ' mnd, ' + l.accr.from + ' – ' + l.accr.to + ' (via ' + l.accr.acc + ')" aria-label="Periodisert over ' + l.accr.m + ' måneder">' + IC.cal + l.accr.m + ' mnd</span>' : '') + (S.v2 && d.cur === 'NOK' ? fmt(l.amt) : money(d, l.amt)) + '</td></tr>'; }).join('') + '</tbody></table>';
     }
     h += '<div class="c-desc"><div class="c-fact__l">Beskrivelse</div>' + field(d, 'desc', d.desc, null, 'Beskrivelse', 'text') + '</div>';
     // long flows: show previous, current and next step; collapse the rest into expandable gaps
@@ -1729,7 +1777,19 @@ dialog.atl-modal:not([open]) { display: none; }
     }
     h += '<div class="c-h3">Attesteringsflyt <span class="c-muted c-h3__sub">' + (d.state === 'open' ? 'steg ' + (d.step + 1) + ' av ' + n : n + ' steg, ferdig') + '</span></div><ol class="c-steps">' + items + '</ol>' +
       (n > 5 && showAll ? '<button class="c-btn c-btn--tertiary c-btn--sm c-flowtoggle" type="button" data-flow="' + d.id + '">Vis færre steg</button>' : '');
-    if (d.state === 'open') {
+    if (d.state === 'open' && S.v2) {
+      var mine2 = isMine(d);
+      h += '<div class="c-detail__actions">' + (mine2 ?
+        '<div class="c-split c-split--primary"><button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '">Attester</button>' +
+        '<button class="c-btn c-btn--primary" type="button" aria-label="Flere måter å attestere på" data-menu="dmenu-' + d.id + '">' + IC.chev + '</button>' +
+        '<div class="c-menu" id="dmenu-' + d.id + '" role="menu"><button class="c-menu__item" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar<span class="c-kbdhint">C</span></button></div></div>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-act="forward" data-id="' + d.id + '">Send videre</button>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-act="reject" data-id="' + d.id + '">Avvis</button>' +
+        '<button class="c-btn c-btn--tertiary" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>'
+        : '<span class="c-muted">Venter på ' + esc(current(d).map(short).join(', ')) + '</span>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-toast="Påminnelse sendt til ' + esc(current(d).map(short).join(', ')) + '.">Send påminnelse</button>' +
+        '<button class="c-btn c-btn--tertiary" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>') + '</div>';
+    } else if (d.state === 'open') {
       var mine = isMine(d), dis = mine ? '' : ' disabled';
       h += '<div class="c-detail__actions"><div class="c-split c-split--primary"><button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '"' + dis + '>Attester</button>' +
         '<button class="c-btn c-btn--primary" type="button" aria-label="Flere attesteringsvalg" data-menu="dmenu-' + d.id + '"' + dis + '>' + IC.chev + '</button>' +
@@ -1741,7 +1801,20 @@ dialog.atl-modal:not([open]) { display: none; }
     }
     return h;
   }
+  var COLS1 = [44, 40, 0, 136, 104, 124, 148, 216], COLS2 = [44, 40, 0, 148, 120, 116, 132, 172];
+  function setupCols() {
+    document.body.classList.toggle('is-v2', S.v2);
+    var tw = document.querySelector('.c-tablewrap');
+    // v2: Prosjekt-kolonnen skjules når tabellen er for smal til at Leverandør får minst 180 px
+    S.narrow = S.v2 && tw.clientWidth < COLS2.reduce(function (a, b) { return a + b; }, 0) + 180;
+    var cols = (S.v2 ? COLS2 : COLS1).filter(function (w, i) { return !(S.narrow && i === 4); });
+    document.getElementById('cols').innerHTML = cols.map(function (w) { return w ? '<col style="width:' + w + 'px">' : '<col>'; }).join('');
+    document.getElementById('th-prj').style.display = S.narrow ? 'none' : '';
+    document.querySelectorAll('[data-ver]').forEach(function (b) { b.classList.toggle('c-seg__btn--active', (b.dataset.ver === '2') === S.v2); b.setAttribute('aria-pressed', (b.dataset.ver === '2') === S.v2); });
+    document.getElementById('ver-note').textContent = S.v2 ? 'Etter designkritikk 2026-12-16: én meny per rad, ingen doble handlinger, beløp kuttes ikke' : 'Første versjon, 2026-12-15';
+  }
   function render() {
+    setupCols();
     var rows = visible(), tb = document.getElementById('tbody'), html = '';
     if (S.focus == null || !rows.some(function (r) { return r.id === S.focus; })) S.focus = rows.length ? rows[0].id : null;
     rows.forEach(function (d) {
@@ -1749,11 +1822,12 @@ dialog.atl-modal:not([open]) { display: none; }
       html += '<tr class="' + cls.join(' ') + '" data-row="' + d.id + '" tabindex="-1">' +
         '<td class="c-cb"><input type="checkbox" class="c-cbx" aria-label="Velg ' + esc(d.sup) + '" data-sel="' + d.id + '"' + (S.sel[d.id] ? ' checked' : '') + '></td>' +
         '<td class="c-exp"><button class="c-expbtn" type="button" aria-label="Vis detaljer" aria-expanded="' + !!S.exp[d.id] + '" data-exp="' + d.id + '">' + IC.chev + '</button></td>' +
-        '<td title="' + esc(d.sup) + '">' + esc(d.sup) + '</td>' +
+        (S.v2 ? '<td title="' + esc(d.sup) + '"><span class="c-sup"><span class="c-sup__t">' + esc(d.sup) + '</span>' + (isOverdue(d) ? '<span class="c-label c-label--err">Forfalt</span>' : '') + '</span></td>'
+          : '<td title="' + esc(d.sup) + '">' + esc(d.sup) + '</td>') +
         '<td><a href="#" class="c-link" data-toast="Åpner bilaget i full visning.">' + esc(d.bil) + '</a></td>' +
-        '<td>' + prjCell(d) + '</td><td>' + whoCell(d) + '</td>' +
-        '<td class="is-num num">' + money(d) + '</td><td class="c-actions">' + actionCell(d) + '</td></tr>';
-      if (S.exp[d.id]) html += '<tr class="c-detail"><td colspan="8">' + detail(d) + '</td></tr>';
+        (S.narrow ? '' : '<td>' + prjCell(d) + '</td>') + '<td>' + whoCell(d) + '</td>' +
+        '<td class="is-num num">' + rowMoney(d) + '</td><td class="c-actions">' + actionCell(d) + '</td></tr>';
+      if (S.exp[d.id]) html += '<tr class="c-detail"><td colspan="' + (S.narrow ? 7 : 8) + '">' + detail(d) + '</td></tr>';
     });
     tb.innerHTML = html;
     var empty = document.getElementById('empty');
@@ -1852,6 +1926,7 @@ dialog.atl-modal:not([open]) { display: none; }
     var menuBtn = t.closest('[data-menu]');
     if (menuBtn) { e.stopPropagation(); var m = document.getElementById(menuBtn.dataset.menu); var open = !m.classList.contains('is-open'); closeMenus(); if (open) { placeMenu(m, menuBtn); if (e.detail === 0) { var f = m.querySelector('.c-menu__item'); if (f) f.focus({ preventScroll: true }); } } return; }
     if (!t.closest('.c-menu')) closeMenus();
+    var ver = t.closest('[data-ver]'); if (ver) { S.v2 = ver.dataset.ver === '2'; try { history.replaceState(null, '', S.v2 ? '#v2' : '#v1'); } catch (x) {} closeMenus(); render(); return; }
     var tst = t.closest('[data-toast]'); if (tst) { e.preventDefault(); toast(tst.dataset.toast); closeMenus(); return; }
     var cp = t.closest('[data-copy]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.copy); } catch (x) {} toast('Bankkontonummer kopiert.'); return; }
     var sel = t.closest('[data-sel]'); if (sel) { S.sel[sel.dataset.sel] = sel.checked; if (!sel.checked) delete S.sel[sel.dataset.sel]; render(); return; }
@@ -1938,11 +2013,11 @@ dialog.atl-modal:not([open]) { display: none; }
   var tw = document.querySelector('.c-tablewrap');
   function overflowCheck() { tw.classList.toggle('is-overflow', tw.scrollWidth - tw.clientWidth - tw.scrollLeft > 1); }
   tw.addEventListener('scroll', overflowCheck);
-  window.addEventListener('resize', function () { overflowCheck(); closeMenus(); });
+  window.addEventListener('resize', function () { render(); closeMenus(); });
   window.addEventListener('wheel', function (e) { if (!e.target.closest('.c-menu')) closeMenus(); }, { passive: true });
   var _render = render; render = function () { _render(); overflowCheck(); };
-  document.getElementById('pv-hide').addEventListener('click', function () { setTimeout(overflowCheck, 0); });
-  document.getElementById('pv-show').addEventListener('click', function () { setTimeout(overflowCheck, 0); });
+  document.getElementById('pv-hide').addEventListener('click', function () { setTimeout(render, 0); });
+  document.getElementById('pv-show').addEventListener('click', function () { setTimeout(render, 0); });
   render();
 })();
 </script>
