@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tripletex – Attestering 2.0 (prototype)</title>
+
+  <!-- Tripletex CDN: Rubik font (falls back to system sans-serif where the CDN is blocked). Icons are inline SVG — no icon font, so they render in Claude's browser and artifact previews. -->
+  <link rel="stylesheet" href="https://cdn.tripletex.no/google-fonts/rubik-400-500-800.css">
+
+  <!--
+    Atlas CSS — inlined so it works in computer:// protocol (Cowork desktop app).
+    External link tags do NOT load when opening files via computer:// — CSS must be inline.
+    Source: extracted from https://storybook-atlas.tripletex.dev runtime-injected stylesheets.
+  -->
+  <style>
+/* ====================================================
+   ATLAS INLINE CSS — extracted from storybook DOM
+   Covers: variables, button, icon, page-header, table,
+           status, tabs, alert, input, form, modal, util
+   ==================================================== */
+
+/* ---- CSS VARIABLES ---- */
+:root, .atl-root {
+  --atl-color-transparent: transparent;
+  --atl-color-current: currentcolor;
+  --atl-color-white: #ffffff;
+  --atl-color-bg: #f7f8fc;
+  --atl-color-blue-5: #f2f5ff;
+  --atl-color-blue-10: #e6ebff;
+  --atl-color-blue-20: #ced9fe;
+  --atl-color-blue-40: #9db3fd;
+  --atl-color-blue-60: #6c8dfc;
+  --atl-color-blue-80: #3b67fb;
+  --atl-color-blue-100: #0a41fa;
+  --atl-color-blue-120: #0834c7;
+  --atl-color-green-5: #f4fbf4;
+  --atl-color-green-10: #eaf7e9;
+  --atl-color-green-20: #d6eed5;
+  --atl-color-green-40: #addeab;
+  --atl-color-green-60: #84cd81;
+  --atl-color-green-80: #5bbc57;
+  --atl-color-green-100: #33ac2e;
+  --atl-color-green-120: #247820;
+  --atl-color-grey-5: #f4f5f6;
+  --atl-color-grey-10: #e9eaed;
+  --atl-color-grey-20: #d5d7db;
+  --atl-color-grey-40: #abafb7;
+  --atl-color-grey-60: #818794;
+  --atl-color-grey-80: #51596a;
+  --atl-color-grey-100: #2e384d;
+  --atl-color-grey-120: #0f131a;
+  --atl-color-purple-5: #f9f6ff;
+  --atl-color-purple-10: #f3edff;
+  --atl-color-purple-20: #e8ddff;
+  --atl-color-purple-40: #d1baff;
+  --atl-color-purple-60: #ba97ff;
+  --atl-color-purple-80: #a374ff;
+  --atl-color-purple-100: #8c51ff;
+  --atl-color-purple-120: #6e40cc;
+  --atl-color-red-5: #fff4f5;
+  --atl-color-red-10: #ffe9eb;
+  --atl-color-red-20: #ffd3d7;
+  --atl-color-red-40: #ffa7af;
+  --atl-color-red-60: #f1868f;
+  --atl-color-red-80: #ec5e6a;
+  --atl-color-red-100: #e83645;
+  --atl-color-red-120: #b52a36;
+  --atl-color-turquoise-5: #f4fafa;
+  --atl-color-turquoise-10: #e9f5f5;
+  --atl-color-turquoise-20: #d4ebeb;
+  --atl-color-turquoise-100: #2b9a9c;
+  --atl-color-yellow-5: #fffcf5;
+  --atl-color-yellow-10: #fff9ea;
+  --atl-color-yellow-20: #fef3d7;
+  --atl-color-yellow-40: #fce6af;
+  --atl-color-yellow-60: #fada87;
+  --atl-color-yellow-80: #f8cd5f;
+  --atl-color-yellow-100: #f7c137;
+  --atl-color-yellow-120: #c4992c;
+  --atl-border-radius: 4px;
+  --atl-border-radius-full: 9999px;
+  --atl-text-decorative: 12px/20px "Rubik", sans-serif;
+  --atl-text-sm: 14px/20px "Rubik", sans-serif;
+  --atl-text-base: 14px/20px "Rubik", sans-serif;
+  --atl-text-lg: 16px/1.3 "Rubik", sans-serif;
+  --atl-text-xl: 20px/1.3 "Rubik", sans-serif;
+  --atl-text-2xl: 30px/1.3 "Rubik", sans-serif;
+  --atl-font-normal: 400;
+  --atl-font-medium: 500;
+  --atl-font-bold: 500;
+  --atl-color-text: var(--atl-color-grey-100);
+  --atl-color-text-secondary: var(--atl-color-grey-60);
+  --atl-table-border: 1px solid var(--atl-color-grey-20);
+  --cell-height: 40px;
+  --cell-padding-inline: 12px;
+  --padding-block: 8px;
+  --row-padding-block: 0px;
+  --row-background-color: var(--atl-color-white);
+}
+
+*, ::before, ::after { border-color: var(--atl-color-grey-40); }
+a { color: var(--atl-color-blue-100); text-decoration: none; }
+
+/* ---- BUTTON ---- */
+.atl-button {
+  display: inline-flex; align-items: center; box-sizing: border-box;
+  border: none; border-radius: var(--atl-border-radius); cursor: pointer;
+  font-weight: var(--atl-font-normal); font-family: "Rubik", sans-serif;
+  font-size: 14px; line-height: 20px;
+  position: relative; outline: none; gap: 8px; user-select: none;
+  padding: 0px 12px; height: 40px; text-decoration: none;
+}
+.atl-button--small { height: 32px; padding: 0px 8px; }
+.atl-button--medium { height: 40px; }
+.atl-button:disabled { cursor: default; opacity: 0.5; }
+.atl-button__content { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; pointer-events: none; }
+.atl-animate-visible { opacity: 1; transition: opacity 0.2s ease-in-out; }
+.atl-animate-hidden { opacity: 0; }
+.atl-button--primary { background-color: var(--atl-color-blue-100); color: var(--atl-color-white); }
+.atl-button--primary:hover { background-color: var(--atl-color-blue-120); }
+.atl-button--secondary { background-color: var(--atl-color-blue-10); color: var(--atl-color-blue-100); }
+.atl-button--secondary:hover { background-color: var(--atl-color-blue-20); }
+.atl-button--tertiary { background-color: transparent; color: var(--atl-color-blue-100); }
+.atl-button--tertiary:hover { background-color: var(--atl-color-blue-20); }
+.atl-button--icon { background-color: transparent; color: var(--atl-color-text); padding: 0px; justify-content: center; min-width: 0px; }
+.atl-button--icon.atl-button--small { width: 32px; flex: 0 0 32px; }
+.atl-button--icon.atl-button--medium { width: 40px; flex: 0 0 40px; }
+.atl-button--icon:hover { background-color: var(--atl-color-blue-20); }
+
+/* ---- ICON ---- */
+.atl-icon { user-select: none; fill: currentcolor; display: inline-block; }
+.atl-icon--small { width: 20px; height: 20px; }
+.atl-icon--medium { width: 24px; height: 24px; }
+.atl-icon--large { width: 48px; height: 48px; }
+
+/* ---- PAGE HEADER ---- */
+.atl-page-header {
+  background-color: var(--atl-color-white); display: grid; align-items: center; padding: 24px;
+  grid-template-areas: "breadcrumb breadcrumb breadcrumb" "title save-status actions" "subtitle subtitle subtitle" "extra extra extra" "alert alert alert";
+  grid-template-columns: minmax(100px, max-content) max-content minmax(40px, 1fr);
+}
+.atl-page-header__title { grid-area: title; font: var(--atl-text-2xl); font-weight: var(--atl-font-bold); color: var(--atl-color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atl-page-header__actions { grid-area: actions; display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 0px; }
+.atl-page-header__breadcrumbs { grid-area: breadcrumb; display: flex; align-items: center; gap: 8px; overflow: hidden; padding-bottom: 24px; max-height: 20px; white-space: nowrap; box-sizing: content-box; font: var(--atl-text-sm); color: var(--atl-color-text-secondary); }
+.atl-page-header__save-status { display: flex; align-items: center; justify-content: flex-start; grid-area: save-status; }
+
+/* ---- INTERNAL TABLE ---- */
+.atl-internal-table { display: grid; width: 100%; box-sizing: border-box; border: var(--atl-table-border); border-radius: var(--atl-border-radius); background-color: var(--atl-color-white); font: var(--atl-text-sm); color: var(--atl-color-text); overflow: hidden; }
+.atl-internal-table-header { display: contents; }
+.atl-internal-table-body { display: contents; }
+.atl-desktop-table .atl-internal-table-header { display: grid; grid-template-columns: subgrid; font-weight: var(--atl-font-medium); grid-column: 1 / -1; position: sticky; top: 0px; z-index: 1; --row-background-color: var(--atl-color-blue-5); }
+.atl-desktop-table .atl-internal-table-row { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; border-bottom: var(--atl-table-border); background-color: var(--row-background-color); }
+.atl-desktop-table .atl-internal-table-row:last-child { border-bottom: none; }
+.atl-desktop-table .atl-internal-table-column { min-height: var(--cell-height); display: flex; align-items: center; padding-block: var(--padding-block); padding-inline: var(--cell-padding-inline); user-select: none; color: var(--atl-color-text); position: relative; }
+.atl-desktop-table .atl-internal-table-cell { min-height: var(--cell-height); display: flex; align-items: center; padding-block: var(--padding-block); padding-inline: var(--cell-padding-inline); overflow: hidden; text-overflow: ellipsis; }
+.atl-desktop-table .atl-internal-table-column--align-right, .atl-desktop-table .atl-internal-table-cell--align-right { justify-content: flex-end; text-align: right; }
+.atl-desktop-table .atl-internal-table-actions-cell { justify-content: flex-end; padding-inline: 4px; }
+.atl-desktop-table .atl-internal-table-row--clickable { cursor: pointer; }
+.atl-desktop-table .atl-internal-table-row--clickable:hover { background-color: var(--atl-color-blue-5); }
+.atl-desktop-table .atl-internal-table-row--selected { --row-background-color: var(--atl-color-blue-5); }
+.atl-desktop-table .atl-internal-table-row--warning { --row-background-color: var(--atl-color-yellow-5); }
+.atl-desktop-table .atl-internal-table-row--error { --row-background-color: var(--atl-color-red-5); }
+.atl-desktop-table .atl-internal-table-row--success { --row-background-color: var(--atl-color-green-5); }
+
+/* ---- STATUS BADGE ---- */
+.atl-status { display: inline-flex; align-items: center; max-width: 100%; gap: 6px; }
+.atl-status-text { font: var(--atl-text-sm); color: var(--atl-color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atl-status-dot { border-radius: var(--atl-border-radius-full); width: 10px; height: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--atl-color-white); }
+.atl-status-dot--success { background-color: var(--atl-color-green-100); }
+.atl-status-dot--warning { background-color: var(--atl-color-yellow-100); }
+.atl-status-dot--error { background-color: var(--atl-color-red-100); }
+.atl-status-dot--neutral { background-color: var(--atl-color-grey-40); }
+
+/* ---- TABS ---- */
+.atl-tabs { display: flex; flex-direction: column; }
+.atl-tabs--buttons { display: flex; flex-wrap: nowrap; overflow-x: auto; border-bottom: 2px solid var(--atl-color-grey-20); gap: 0px; }
+.atl-tabs__tab, .atl-tabs__more-button { position: relative; z-index: 0; font-weight: var(--atl-font-normal); color: var(--atl-color-grey-100); text-decoration: none; border: 2px solid transparent; outline: none; margin: 0px; display: flex; gap: 8px; place-items: center; text-align: left; min-height: 40px; background-color: transparent; padding: 2px 8px; box-sizing: border-box; user-select: none; cursor: pointer; white-space: nowrap; font-family: "Rubik", sans-serif; font-size: 14px; line-height: 20px; margin-bottom: -2px; }
+.atl-tabs__tab:hover { background-color: var(--atl-color-blue-10); }
+.atl-tabs__tab--active, .atl-tabs__tab[data-active="true"] { font-weight: var(--atl-font-medium); color: var(--atl-color-blue-100); border-bottom-color: var(--atl-color-blue-100); }
+
+/* ---- ALERT ---- */
+.atl-alert { display: grid; gap: 8px; padding: 12px; background-color: var(--atl-alert-background-color); border: 1px solid var(--atl-alert-border-color); border-radius: var(--atl-border-radius); grid-template-areas: "alertIcon alertContent" "alertIcon alertClose"; grid-template-columns: auto 1fr; }
+.atl-alert--info, .atl-alert--help, .atl-alert--news { --atl-alert-border-color: var(--atl-color-blue-80); --atl-alert-background-color: var(--atl-color-blue-5); --atl-alert-icon-color: var(--atl-color-grey-120); }
+.atl-alert--success { --atl-alert-border-color: var(--atl-color-green-80); --atl-alert-background-color: var(--atl-color-green-5); }
+.atl-alert--warning { --atl-alert-border-color: var(--atl-color-yellow-100); --atl-alert-background-color: var(--atl-color-yellow-5); }
+.atl-alert--error { --atl-alert-border-color: var(--atl-color-red-100); --atl-alert-background-color: var(--atl-color-red-5); }
+.atl-alert__iconContainer { grid-area: alertIcon; display: flex; align-items: flex-start; padding-right: 8px; }
+.atl-alert__content { grid-area: alertContent; display: flex; flex-direction: column; gap: 4px; }
+.atl-alert__title { font-weight: var(--atl-font-medium); font: var(--atl-text-sm); }
+
+/* ---- CHECKBOX ---- */
+.atl-input--checkbox { position: relative; margin: 1px; border: 1px solid var(--atl-color-grey-60); background-color: var(--atl-color-bg); flex: 0 0 auto; appearance: none; width: 18px; height: 18px; border-radius: 2px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.atl-input--checkbox:hover { border-color: var(--atl-color-blue-40); }
+.atl-input--checkbox:checked { background-color: var(--atl-color-blue-100); border-color: var(--atl-color-blue-100); }
+.atl-input--checkbox:checked::after { content: ""; display: block; width: 10px; height: 6px; border-left: 2px solid white; border-bottom: 2px solid white; transform: rotate(-45deg) translateY(-2px); }
+.atl-input--checkbox:indeterminate { background-color: var(--atl-color-blue-100); border-color: var(--atl-color-blue-100); }
+.atl-input--checkbox:disabled { background-color: var(--atl-color-grey-10); cursor: default; }
+
+/* ---- FORM FIELD ---- */
+.atl-form-field { width: 200px; }
+.atl-form-field__label { color: var(--atl-color-text); font: var(--atl-text-sm); display: block; margin-bottom: 8px; }
+.atl-wrapped-input { position: relative; display: inline-flex; gap: 4px; background-color: var(--atl-color-bg); border-radius: var(--atl-border-radius); border: 1px solid var(--atl-color-grey-60); box-sizing: border-box; align-items: center; width: 100%; }
+.atl-wrapped-input:hover { border-color: var(--atl-color-blue-40); }
+.atl-wrapped-input:focus-within { border-color: var(--atl-color-blue-100); }
+.atl-wrapped-input__input { border: none; outline: none; background: transparent; padding: 8px 12px; font: var(--atl-text-base); color: var(--atl-color-text); width: 100%; min-width: 0px; box-sizing: border-box; }
+
+/* ---- POPUP MENU ---- */
+.atl-popupmenu__drawer { box-sizing: border-box; padding: 4px; color: var(--atl-color-text); border: 1px solid var(--atl-color-grey-60); background-color: var(--atl-color-bg); border-radius: var(--atl-border-radius); width: fit-content; }
+.atl-popupmenu__menuItem { box-sizing: border-box; height: 40px; display: flex; align-items: center; gap: 8px; padding: 0px 12px; border: 1px solid transparent; border-radius: var(--atl-border-radius); color: var(--atl-color-text); background-color: transparent; font: var(--atl-text-base); cursor: pointer; text-decoration: none; outline: none; white-space: nowrap; }
+.atl-popupmenu__menuItem:hover { background-color: var(--atl-color-blue-10); }
+
+/* ---- MODAL ---- */
+.atl-modal__backdrop { position: fixed; inset: 0px; background-color: rgba(46, 56, 77, 0.4); overflow-y: auto; display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.atl-modal { background-color: var(--atl-color-white); border-radius: var(--atl-border-radius); box-shadow: 0 4px 24px rgba(0,0,0,0.15); min-width: 400px; max-width: 600px; width: 100%; display: flex; flex-direction: column; border: none; padding: 0px; }
+.atl-modal__header { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--atl-color-grey-20); }
+.atl-modal__title { font: var(--atl-text-xl); font-weight: var(--atl-font-medium); margin: 0px; }
+.atl-modal__content { padding: 24px; flex: 1; }
+.atl-modal__footer { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--atl-color-grey-20); }
+dialog.atl-modal:not([open]) { display: none; }
+
+/* ---- EMPTY STATE ---- */
+.atl-empty-state__container { display: flex; padding: 64px; justify-content: center; align-items: center; flex-direction: column; gap: 16px; text-align: center; }
+.atl-empty-state__title { font: var(--atl-text-xl); font-weight: var(--atl-font-medium); color: var(--atl-color-text); }
+.atl-empty-state__description { font: var(--atl-text-base); color: var(--atl-color-text-secondary); }
+
+/* ---- UTILITY CLASSES ---- */
+.atl-flex { display: flex; }
+.atl-inline-flex { display: inline-flex; }
+.atl-flex-col { flex-direction: column; }
+.atl-flex-wrap { flex-wrap: wrap; }
+.atl-items-center { align-items: center; }
+.atl-items-start { align-items: flex-start; }
+.atl-justify-end { justify-content: flex-end; }
+.atl-justify-between { justify-content: space-between; }
+.atl-justify-center { justify-content: center; }
+.atl-gap-4 { gap: 4px; } .atl-gap-8 { gap: 8px; } .atl-gap-12 { gap: 12px; } .atl-gap-16 { gap: 16px; } .atl-gap-24 { gap: 24px; }
+.atl-w-full { width: 100%; } .atl-min-w-0 { min-width: 0px; }
+.atl-overflow-hidden { overflow: hidden; }
+.atl-whitespace-nowrap { white-space: nowrap; }
+.atl-text-right { text-align: right; }
+.atl-mt-4 { margin-top: 4px; } .atl-mt-8 { margin-top: 8px; } .atl-mt-16 { margin-top: 16px; } .atl-mt-24 { margin-top: 24px; }
+.atl-mb-8 { margin-bottom: 8px; } .atl-mb-16 { margin-bottom: 16px; } .atl-mb-24 { margin-bottom: 24px; }
+.atl-px-16 { padding-inline: 16px; } .atl-px-24 { padding-inline: 24px; }
+.atl-py-8 { padding-block: 8px; } .atl-py-16 { padding-block: 16px; }
+.atl-grow { flex-grow: 1; } .atl-shrink-0 { flex-shrink: 0; }
+.atl-hidden { display: none; }
+  </style>
+
+  <style>
+    /* ================================================================
+       SPACESUITE SHELL — DO NOT MODIFY THIS BLOCK
+       SpaceSuite is a <spacesuit-layout> web component in production.
+       This CSS simulates its visual appearance for prototyping purposes.
+       Sidebar (240px) + Topbar (50px) stay identical across all
+       prototypes. Only <main class="ss-content"> changes per screen.
+
+       Colors verified against:
+         - apps/spacesuit/public/spacesuit-fallback.css (topbar: #d4ebeb, bg: #f7f8fc)
+         - Figma file U8oLZnRsQ6Syge8sfINcjI (dimensions: sidebar 240px, topbar 50px)
+       ================================================================ */
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ss-sidebar-width: 240px;
+      --ss-topbar-height: 50px;
+
+      /* Topbar: exact value from spacesuit-fallback.css (var(--color-turquoise-20)) */
+      --ss-topbar-bg:       #d4ebeb;
+      --ss-topbar-border:   #c0dede;
+
+      /* Sidebar */
+      --ss-sidebar-bg:      var(--ss-content-bg);
+      --ss-sidebar-border:  #e8eaed;
+
+      /* Content area — exact value from spacesuit-fallback.css (atl-color-bg) */
+      --ss-content-bg:      #f7f8fc;
+
+      /* Text */
+      --ss-text-primary:    #2E384D;
+      --ss-text-secondary:  #818794;
+      --ss-text-muted:      #ABAFB7;
+
+      /* Active/accent */
+      --ss-accent:          #2966FF;
+      --ss-accent-bg:       #EEF3FF;
+
+      --ss-font: 'Rubik', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      font-family: var(--ss-font);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ss-text-primary);
+      background: var(--ss-content-bg);
+      min-height: 100vh;
+    }
+
+    /* ----- Layout ----- */
+    .ss-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ----- Topbar ----- */
+    .ss-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--ss-topbar-height);
+      background: var(--ss-topbar-bg);
+      border-bottom: 1px solid var(--ss-topbar-border);
+      display: flex;
+      align-items: center;
+      z-index: 200;
+      padding: 0;
+    }
+
+    .ss-topbar__left {
+      width: var(--ss-sidebar-width);
+      display: flex;
+      align-items: center;
+      padding: 0 16px 0 14px;  /* 14px left keeps burger centre at 32px */
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .ss-topbar__logo {
+      display: flex;
+      align-items: center;
+      line-height: 0;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ss-topbar__center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+    }
+
+    .ss-topbar__company {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border-radius: 20px;
+      padding: 4px 12px 4px 6px;
+      cursor: pointer;
+      transition: background 0.1s;
+      max-width: 420px;
+    }
+
+    .ss-topbar__company:hover {
+      background: rgba(255,255,255,0.7);
+    }
+
+    .ss-topbar__company-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #00897B;
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .ss-topbar__company-name {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ss-text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ss-topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 16px;
+      flex-shrink: 0;
+    }
+
+    .ss-topbar__search {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 20px;
+      padding: 5px 14px;
+      width: 200px;
+      margin-right: 8px;
+      cursor: text;
+    }
+
+    .ss-topbar__search .ss-icon {
+      fill: var(--ss-text-secondary);
+    }
+
+    .ss-topbar__search-text {
+      font-size: 13px;
+      color: var(--ss-text-muted);
+    }
+
+    .ss-topbar__assistant {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #e9f5f5;
+      border: none;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: var(--ss-font);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ss-text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.1s;
+      margin-right: 4px;
+      height: 34px;
+    }
+
+    .ss-topbar__assistant:hover {
+      background: #d4ebeb;
+    }
+
+    .ss-topbar__icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #2e384d;
+      transition: background 0.1s;
+      flex-shrink: 0;
+    }
+
+    .ss-topbar__icon-btn:hover {
+      background: rgba(255,255,255,0.6);
+    }
+
+    .ss-icon { display: block; flex-shrink: 0; }
+
+    .ss-topbar__user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 4px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ss-topbar__user-avatar img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* ----- Sidebar ----- */
+    .ss-sidebar {
+      width: var(--ss-sidebar-width);
+      flex-shrink: 0;
+      background: var(--ss-sidebar-bg);
+      border-right: 1px solid var(--ss-sidebar-border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: var(--ss-topbar-height);
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    /* Hide scrollbar but keep scrollable */
+    .ss-sidebar::-webkit-scrollbar { width: 4px; }
+    .ss-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .ss-sidebar::-webkit-scrollbar-thumb { background: var(--ss-sidebar-border); border-radius: 2px; }
+
+    .ss-nav {
+      padding: 8px 0 16px;
+      flex: 1;
+    }
+
+    .ss-nav__item {
+      list-style: none;
+    }
+
+    .ss-nav__link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 44px;
+      padding: 4px 8px 4px 10px;  /* 10px left keeps icon centre at 32px (margin 4 + pad 10 + half-icon 18) */
+      margin: 0 4px;
+      width: calc(100% - 8px);
+      text-decoration: none;
+      color: var(--ss-text-primary);
+      font-size: 14px;
+      font-weight: 400;
+      font-family: var(--ss-font);
+      cursor: pointer;
+      transition: background 0.1s;
+      border-radius: 6px;
+      border: none;
+      background: none;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .ss-nav__link:hover {
+      background: #F4F5F7;
+    }
+
+    .ss-nav__link--active {
+      background: #EEF3FF;
+    }
+
+    .ss-nav__link--active .ss-nav__icon-wrap {
+      background: #0a41fa;
+      border-radius: 4px;
+    }
+
+    .ss-nav__link--active .ss-nav__icon-wrap .ss-icon {
+      fill: #fff !important;
+    }
+
+    .ss-nav__icon-wrap {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 4px;
+      transition: background 0.1s;
+    }
+
+    /* Module icons — Material Icons Outlined, colours from live app */
+    .ss-nav__icon-wrap .ss-icon {
+      width: 24px;
+      height: 24px;
+    }
+
+    .ss-nav__sub {
+      list-style: none;
+      padding: 2px 4px 4px 4px;
+      display: none;
+    }
+
+    .ss-nav__sub.is-open {
+      display: block;
+    }
+
+    .ss-nav__sub-link {
+      display: block;
+      padding: 6px 8px 5px 50px;
+      font-size: 14px;
+      color: var(--ss-text-primary);
+      text-decoration: none;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.1s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ss-nav__sub-link:hover {
+      background: #F4F5F7;
+    }
+
+    .ss-nav__sub-link--active {
+      color: #0a41fa;
+      font-weight: 500;
+    }
+
+    /* ----- Main content area ----- */
+    .ss-main {
+      flex: 1;
+      margin-left: var(--ss-sidebar-width);
+      margin-top: var(--ss-topbar-height);
+      min-height: calc(100vh - var(--ss-topbar-height));
+      background: var(--ss-content-bg);
+    }
+
+    .ss-content {
+      padding: 24px;
+    }
+
+    /* ----- Sidebar transitions ----- */
+    .ss-sidebar,
+    .ss-main,
+    .ss-topbar__left {
+      transition: width 0.2s ease, margin-left 0.2s ease;
+    }
+    .ss-topbar__logo {
+      transition: opacity 0.15s ease, width 0.2s ease;
+    }
+
+    /* ----- Minimised sidebar (64px) ----- */
+    .ss-layout--sidebar-mini .ss-sidebar {
+      width: 64px;
+    }
+    .ss-layout--sidebar-mini .ss-main {
+      margin-left: 64px;
+    }
+    .ss-layout--sidebar-mini .ss-topbar__left {
+      width: 64px;
+      /* padding-left stays 14px — burger stays at centre=32px, no jump */
+    }
+    .ss-layout--sidebar-mini .ss-topbar__logo {
+      display: none;
+    }
+    .ss-layout--sidebar-mini .ss-nav__link {
+      width: calc(64px - 8px);
+      /* padding-left stays 10px — icon stays at centre=32px, no jump */
+    }
+    /* Hide text labels in mini mode */
+    .ss-layout--sidebar-mini .ss-nav__link > span:last-child {
+      display: none;
+    }
+    /* Hide submenus in mini mode */
+    .ss-layout--sidebar-mini .ss-nav__sub {
+      display: none !important;
+    }
+
+    /* ================================================================
+       END SPACESUITE SHELL
+       ================================================================ */
+  </style>
+  <style>
+    /* ================================================================
+       CONTENT — Attestering 2.0 (prototype)
+       Atlas tokens (DESIGN.md digest). Only var(--…) below this block.
+       ================================================================ */
+    :root {
+      --text-primary:#2e384d; --text-muted:#6b7280; --text-disabled:#51596a; --text-placeholder:#abafb7;
+      --text-link:#0a41fa; --text-action:#0a41fa; --text-on-action:#ffffff;
+      --surface-background:#f7f8fc; --surface-default:#ffffff; --surface-disabled:#e9eaed;
+      --surface-tooltip:#2e384d; --surface-modal:#2e384d4d;
+      --surface-info-rest:#f2f5ff; --surface-info-hover:#e6ebff; --surface-info-highlight:#ced9fe; --surface-info-active:#0a41fa;
+      --surface-error-rest:#fef4f5; --surface-error-highlight:#fbd6da; --surface-error-active:#e83645;
+      --surface-success-rest:#f4fbf4; --surface-success-active:#33ac2e;
+      --border-primary:#818794; --border-muted:#d5d7db; --border-faint:#e9eaed; --border-focus:#6c8dfc; --border-error:#ec5e6a;
+      --action-primary-rest:#0a41fa; --action-primary-hover:#0834c7; --action-primary-active:#002992;
+      --action-secondary-rest:#e6ebff; --action-secondary-hover:#ced9fe; --action-tertiary-hover:#ced9fe;
+      --pdf-bg:#51596a; --pdf-bar:#2e384d;
+      --radius-default:4px; --radius-full:9999px; --radius-checkbox:2px;
+      --font:'Rubik', -apple-system, sans-serif;
+      --pv-w: clamp(360px, 28vw, 560px);
+      --overflow-shadow: 0 0 10px 0 rgba(14,25,180,.15);
+    }
+    .ss-content { padding: 0; }
+    :focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+    button { font-family: var(--font); }
+
+    /* layout: list + preview */
+    .c-wrap { display: grid; grid-template-columns: minmax(0,1fr) var(--pv-w); min-height: calc(100vh - 50px); }
+    .c-wrap.is-pv-hidden { grid-template-columns: minmax(0,1fr) 32px; }
+    .c-main { padding: 24px; min-width: 0; }
+
+    /* page header */
+    .c-ph { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .c-ph__title { font-size: 30px; font-weight: 500; line-height: 1.3; color: var(--text-primary); }
+    .c-ph__actions { display: flex; gap: 8px; align-items: center; }
+    .c-sub { color: var(--text-primary); margin-bottom: 16px; }
+
+    /* tabs */
+    .c-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .c-tab { height: 40px; padding: 0 8px; border: none; background: transparent; color: var(--text-primary); font-size: 14px; cursor: pointer; border-bottom: 2px solid var(--border-muted); }
+    .c-tab--active { color: var(--text-action); font-weight: 500; border-bottom-color: var(--action-primary-rest); }
+
+    /* buttons */
+    .c-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: none; border-radius: var(--radius-default); font-size: 14px; font-weight: 400; cursor: pointer; white-space: nowrap; background: transparent; color: var(--text-action); }
+    .c-btn--sm { height: 32px; padding: 0 8px; }
+    .c-btn--primary { background: var(--action-primary-rest); color: var(--text-on-action); }
+    .c-btn--primary:hover { background: var(--action-primary-hover); }
+    .c-btn--secondary { background: var(--action-secondary-rest); color: var(--text-action); }
+    .c-btn--secondary:hover { background: var(--action-secondary-hover); }
+    .c-btn--tertiary:hover { background: var(--action-tertiary-hover); }
+    .c-btn:disabled { cursor: default; background: var(--surface-disabled); color: var(--text-placeholder); }
+    .c-btn:disabled:hover { background: var(--surface-disabled); }
+    .c-btn--icon { width: 40px; padding: 0; justify-content: center; color: var(--text-primary); }
+    .c-btn--icon:hover { background: var(--action-tertiary-hover); }
+    .c-btn svg { width: 20px; height: 20px; fill: currentColor; flex-shrink: 0; }
+    .c-btn--icon svg { width: 24px; height: 24px; }
+
+    /* split button */
+    .c-split { display: inline-flex; gap: 1px; position: relative; }
+    .c-split > .c-btn:first-child { border-radius: var(--radius-default) 0 0 var(--radius-default); }
+    .c-split > .c-btn:last-child { border-radius: 0 var(--radius-default) var(--radius-default) 0; width: 40px; padding: 0; justify-content: center; }
+    .c-split--primary > .c-btn:last-child { border-left: 1px solid var(--action-primary-hover); }
+    .c-split--secondary > .c-btn:last-child { border-left: 1px solid var(--action-secondary-hover); }
+    .c-split > .c-btn:disabled:last-child { border-left-color: var(--border-faint); }
+
+    /* menu (flat) */
+    .c-menu { position: fixed; z-index: 500; min-width: 240px; padding: 4px; background: var(--surface-default); border: 1px solid var(--border-primary); border-radius: var(--radius-default); display: none; }
+    .c-menu.is-open { display: block; }
+    .is-menu-host { z-index: 600 !important; position: relative; }
+    .c-table td.c-actions.is-menu-host { position: sticky; }
+    .c-tablewrap.is-overflow .c-table td.c-actions.is-menu-host { clip-path: none; }
+    .c-menu__item { display: flex; align-items: center; width: 100%; height: 40px; padding: 0 12px; border: none; background: transparent; border-radius: var(--radius-default); font-size: 14px; color: var(--text-primary); cursor: pointer; text-align: left; white-space: nowrap; }
+    .c-menu__item:hover, .c-menu__item:focus-visible { background: var(--surface-info-hover); }
+    .c-menu__item .c-kbdhint { margin-left: auto; color: var(--text-muted); font-size: 12px; }
+
+    /* card + toolbar */
+    .c-card { background: var(--surface-default); border: 1px solid var(--border-muted); border-radius: var(--radius-default); }
+    .c-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border-muted); }
+    .c-toolbar__spacer { flex: 1; }
+    .c-search { display: inline-flex; align-items: center; height: 40px; width: 200px; padding: 0 8px 0 12px; background: var(--surface-background); border: 1px solid var(--border-primary); border-radius: var(--radius-default); }
+    .c-search:focus-within { border-color: var(--action-primary-rest); }
+    .c-search input { border: none; background: transparent; font: 14px var(--font); color: var(--text-primary); width: 100%; outline: none; }
+    .c-search input::placeholder { color: var(--text-placeholder); }
+    .c-search svg { width: 20px; height: 20px; fill: var(--text-primary); }
+    .c-select { position: relative; }
+    .c-select__btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; width: 200px; padding: 0 8px 0 12px; background: var(--surface-background); border: 1px solid var(--border-primary); border-radius: var(--radius-default); font-size: 14px; color: var(--text-primary); cursor: pointer; }
+    .c-select__btn svg { width: 20px; height: 20px; fill: currentColor; }
+    .c-select .c-menu { min-width: 200px; }
+    .c-seg { display: inline-flex; }
+    .c-seg__btn { height: 40px; padding: 0 12px; border: 1px solid var(--border-primary); background: var(--surface-default); color: var(--text-primary); font-size: 14px; cursor: pointer; }
+    .c-seg__btn:first-child { border-radius: var(--radius-default) 0 0 var(--radius-default); }
+    .c-seg__btn:last-child { border-radius: 0 var(--radius-default) var(--radius-default) 0; border-left: none; }
+    .c-seg__btn--active { border-color: var(--action-primary-rest); color: var(--text-action); font-weight: 500; background: var(--surface-default); }
+    .c-seg__btn--active + .c-seg__btn { border-left: none; }
+
+    /* bulk bar */
+    .c-bulk { display: none; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 16px; background: var(--surface-info-rest); border-bottom: 1px solid var(--border-muted); }
+    .c-bulk.is-visible { display: flex; }
+    .c-bulk__count { font-weight: 500; }
+
+    /* table */
+    .c-tablewrap { overflow-x: auto; }
+    .c-table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+    .c-table th { height: 40px; padding: 0 12px; text-align: left; font-weight: 500; background: var(--surface-info-rest); border-bottom: 1px solid var(--border-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-table th.is-num, .c-table td.is-num { text-align: right; }
+    .c-table th .c-sort { border: none; background: transparent; font: 500 14px var(--font); color: var(--text-primary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
+    .c-table th .c-sort svg { width: 16px; height: 16px; fill: currentColor; }
+    .c-table td { height: 56px; padding: 0 12px; border-bottom: 1px solid var(--border-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+    .c-table td.c-cb, .c-table th.c-cb { width: 40px; padding: 0 4px 0 16px; text-overflow: clip; }
+    .c-table td.c-exp, .c-table th.c-exp { padding: 0 4px; text-overflow: clip; }
+    .c-table td.c-actions { padding: 0 4px 0 8px; overflow: visible; }
+    .c-row { cursor: pointer; }
+    .c-table th:last-child, .c-table td.c-actions { position: sticky; right: 0; z-index: 1; }
+    .c-table td.c-actions { background: var(--surface-default); }
+    .c-tablewrap.is-overflow .c-table th:last-child, .c-tablewrap.is-overflow .c-table td.c-actions { box-shadow: var(--overflow-shadow); clip-path: inset(0 0 0 -12px); }
+    .c-row:hover td { background: var(--surface-info-rest); }
+    .c-row.is-selected td { background: var(--surface-info-rest); }
+    .c-row > td:first-child, .c-detail > td { position: relative; }
+    .c-row.is-focus > td:first-child::before, .c-row.is-focus + .c-detail > td::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--action-primary-rest); }
+    .c-row.is-expanded td { background: var(--surface-info-rest); }
+    .c-row.is-leaving td { opacity: .3; }
+    .num { font-variant-numeric: tabular-nums; }
+    .c-link { color: var(--text-link); }
+    .c-plus { color: var(--text-muted); margin-left: 4px; flex-shrink: 0; }
+    .c-muted { color: var(--text-muted); }
+    .c-dash { color: var(--text-disabled); }
+    .c-actions__wrap { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+
+    .c-cbx { appearance: none; width: 18px; height: 18px; margin: 0; border: 1px solid var(--border-primary); border-radius: var(--radius-checkbox); background: var(--surface-background); cursor: pointer; display: inline-grid; place-content: center; vertical-align: middle; }
+    .c-cbx:checked, .c-cbx:indeterminate { background: var(--action-primary-rest); border-color: var(--action-primary-rest); }
+    .c-cbx:checked::after { content: ""; width: 10px; height: 5px; border-left: 2px solid var(--text-on-action); border-bottom: 2px solid var(--text-on-action); transform: rotate(-45deg) translate(1px,-1px); }
+    .c-cbx:indeterminate::after { content: ""; width: 10px; height: 2px; background: var(--text-on-action); }
+    .c-expbtn { width: 32px; height: 32px; border: none; background: transparent; border-radius: var(--radius-default); cursor: pointer; display: inline-grid; place-content: center; }
+    .c-expbtn:hover { background: var(--action-tertiary-hover); }
+    .c-expbtn svg { width: 20px; height: 20px; fill: var(--text-primary); transition: transform .1s; }
+    .is-expanded .c-expbtn svg { transform: rotate(180deg); }
+
+    .c-who, .c-trunc { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+    .c-trunc { gap: 0; }
+    .c-trunc__t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .c-who .c-trunc__t { max-width: 96px; }
+    .c-av { width: 24px; height: 24px; border-radius: var(--radius-full); display: inline-grid; place-content: center; font-size: 11px; font-weight: 500; flex-shrink: 0; background: var(--surface-info-highlight); color: var(--text-primary); }
+    .c-av--me { background: var(--surface-info-highlight); color: var(--text-primary); }
+    .c-who__name--me { font-weight: 500; }
+
+    .c-commentbtn { position: relative; }
+    .c-badge { position: absolute; top: 4px; right: 4px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-full); background: var(--action-primary-rest); color: var(--text-on-action); font-size: 11px; line-height: 16px; text-align: center; }
+
+    /* expanded detail */
+    .c-detail > td { height: auto; white-space: normal; background: var(--surface-default); padding: 16px 24px 24px 92px; overflow: visible; }
+    .c-detail > td.c-actions { position: static; }
+    .c-detail > td { container-type: inline-size; }
+    /* all invoice-level fields on one row; when that doesn't fit, two equal rows */
+    .c-facts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 200px)); gap: 12px 24px; margin-bottom: 24px; }
+    @container (max-width: 860px) { .c-facts { grid-template-columns: repeat(var(--half), minmax(0, 200px)); } }
+    .c-facts .c-fact__l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* hover-to-edit: same 32px footprint as view */
+    .c-ed { position: relative; height: 32px; display: flex; align-items: center; max-width: 480px; }
+    .c-ed__view { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-ed__input { display: none; width: 100%; height: 32px; margin-left: -9px; padding: 0 8px; background: var(--surface-background); border: 1px solid var(--border-primary); border-radius: var(--radius-default); font: 14px var(--font); color: var(--text-primary); }
+    .c-ed__input:focus { outline: none; border-color: var(--action-primary-rest); }
+    .c-ed:hover .c-ed__view, .c-ed:focus-within .c-ed__view { display: none; }
+    .c-ed:hover .c-ed__input, .c-ed:focus-within .c-ed__input { display: block; }
+    .c-lines td .c-ed__input { margin-left: -9px; width: calc(100% - 8px); }
+    .c-ed__sel { align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; }
+    .c-ed:hover .c-ed__sel, .c-ed:focus-within .c-ed__sel { display: flex; }
+    .c-ed__sel span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-ed__sel svg { width: 20px; height: 20px; fill: var(--text-primary); flex-shrink: 0; }
+    .c-ed--text { max-width: 480px; }
+    .c-placeholder { color: var(--text-placeholder); }
+    .c-desc { margin: -8px 0 24px; }
+    .c-accr { position: relative; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; margin-right: 8px; border-radius: var(--radius-full); background: var(--surface-info-highlight); color: var(--text-primary); font-size: 12px; vertical-align: middle; cursor: default; }
+    .c-accr svg { width: 14px; height: 14px; fill: currentColor; }
+    .c-accr:hover::after, .c-accr:focus-visible::after { content: attr(data-tip); position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20; width: max-content; max-width: 280px; padding: 8px 12px; border-radius: var(--radius-default); background: var(--surface-tooltip); color: var(--text-on-action); font-size: 12px; line-height: 16px; text-align: left; white-space: normal; }
+    .c-menu--scroll { max-height: 280px; overflow-y: auto; }
+    .c-menu__item.is-current { font-weight: 500; color: var(--text-action); }
+    .c-fact__l { color: var(--text-muted); margin-bottom: 4px; }
+    .c-fact__v { display: flex; align-items: center; gap: 4px; height: 32px; }
+    .c-copy { width: 24px; height: 24px; border: none; background: transparent; border-radius: var(--radius-default); cursor: pointer; display: inline-grid; place-content: center; }
+    .c-copy:hover { background: var(--action-tertiary-hover); }
+    .c-copy svg { width: 16px; height: 16px; fill: var(--text-primary); }
+    .c-chip-due { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border: 1px solid var(--border-error); border-radius: var(--radius-full); background: var(--surface-default); }
+    .c-h3 { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+    .c-lines { width: 100%; border-collapse: collapse; margin-bottom: 24px; table-layout: fixed; }
+    .c-lines th { text-align: left; font-weight: 400; color: var(--text-muted); height: 32px; padding: 0 12px 0 0; border-bottom: 1px solid var(--border-muted); background: transparent; position: static; }
+    .c-lines td { height: 40px; padding: 0 12px 0 0; overflow: visible; border-bottom: 1px solid var(--border-muted); background: transparent; }
+    .c-lines .is-num { text-align: right; padding-right: 0; white-space: nowrap; }
+
+    .c-steps { list-style: none; margin-bottom: 24px; }
+    .c-step { display: grid; grid-template-columns: 24px 1fr; column-gap: 16px; }
+    .c-step__ind { display: flex; flex-direction: column; align-items: center; }
+    .c-step__dot { width: 24px; height: 24px; border-radius: var(--radius-full); border: 2px solid var(--border-muted); background: var(--surface-default); display: grid; place-content: center; flex-shrink: 0; }
+    .c-step__dot svg { width: 16px; height: 16px; fill: var(--action-primary-rest); }
+    .c-step--done .c-step__dot { border-color: var(--action-primary-rest); }
+    .c-step--current .c-step__dot { border-color: var(--action-primary-rest); background: var(--action-primary-rest); }
+    .c-step__line { width: 2px; flex: 1; min-height: 16px; background: var(--border-muted); }
+    .c-step--done .c-step__line { background: var(--action-primary-rest); }
+    .c-step:last-child .c-step__line { display: none; }
+    .c-step__body { padding: 2px 0 16px; }
+    .c-step__title { line-height: 20px; }
+    .c-step--current .c-step__title { font-weight: 500; }
+    .c-step__people { color: var(--text-muted); }
+    .c-step__people .is-me { color: var(--text-primary); font-weight: 500; }
+    .c-h3__sub { font-weight: 400; margin-left: 4px; }
+    .c-step--gap .c-step__body { padding: 0 0 8px; }
+    .c-step__more { width: 24px; height: 24px; padding: 0; border-radius: var(--radius-full); border: 1px solid var(--border-muted); background: var(--surface-default); display: grid; place-content: center; flex-shrink: 0; cursor: pointer; color: var(--text-muted); }
+    .c-step__more svg { width: 16px; height: 16px; fill: currentColor; }
+    .c-step__more:hover { background: var(--action-tertiary-hover); color: var(--text-action); border-color: var(--action-tertiary-hover); }
+    .c-step--gapdone .c-step__more { border-color: var(--action-primary-rest); color: var(--text-action); }
+    .c-step--gapdone .c-step__line { background: var(--action-primary-rest); }
+    .c-step--gap .c-step__line { min-height: 8px; }
+    .c-step__gaptext { height: 24px; padding: 0; border: none; background: transparent; font: 12px var(--font); color: var(--text-muted); cursor: pointer; }
+    .c-step__gaptext:hover { color: var(--text-action); text-decoration: underline; }
+    .c-flowtoggle { margin: -8px 0 16px -8px; }
+    .c-detail__actions { display: flex; gap: 8px; align-items: center; }
+
+    /* legend */
+    .c-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; color: var(--text-muted); font-size: 12px; }
+    .c-legend kbd { display: inline-block; min-width: 20px; height: 20px; padding: 0 4px; margin-right: 4px; border: 1px solid var(--border-muted); border-radius: var(--radius-default); background: var(--surface-background); font: 12px/18px var(--font); color: var(--text-primary); text-align: center; }
+
+    /* empty */
+    .c-empty { padding: 64px 24px; text-align: center; display: none; }
+    .c-empty.is-visible { display: block; }
+    .c-empty__title { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+    .c-empty__desc { color: var(--text-muted); margin-bottom: 16px; }
+
+    /* preview */
+    .c-pv { position: sticky; top: 50px; height: calc(100vh - 50px); background: var(--pdf-bg); display: flex; flex-direction: column; border-left: 1px solid var(--border-muted); }
+    .c-pv__bar { height: 48px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: var(--pdf-bar); color: var(--text-on-action); font-size: 14px; }
+    .c-pv__bar .c-btn--icon { color: var(--text-on-action); width: 32px; height: 32px; }
+    .c-pv__bar .c-btn--icon:hover { background: var(--text-disabled); }
+    .c-pv__name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .c-pv__scroll { flex: 1; overflow: auto; padding: 24px; }
+    .c-doc { background: var(--surface-default); color: var(--text-primary); padding: 32px; font-size: 12px; line-height: 1.5; min-height: 640px; }
+    .c-doc__top { display: flex; justify-content: space-between; margin-bottom: 24px; }
+    .c-doc__h { font-size: 20px; font-weight: 500; }
+    .c-doc table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .c-doc th, .c-doc td { padding: 4px 0; border-bottom: 1px solid var(--border-faint); text-align: left; }
+    .c-doc .is-num { text-align: right; }
+    .c-doc__total { display: flex; justify-content: flex-end; gap: 24px; font-weight: 500; font-size: 14px; }
+    .c-doc__giro { margin-top: 32px; padding-top: 16px; border-top: 1px dashed var(--border-primary); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .c-pv__toggle { display: none; }
+    .is-pv-hidden .c-pv > *:not(.c-pv__toggle) { display: none; }
+    .is-pv-hidden .c-pv { background: var(--surface-default); }
+    .is-pv-hidden .c-pv__toggle { display: flex; writing-mode: vertical-rl; align-items: center; gap: 8px; height: auto; padding: 16px 4px; margin-top: 24px; border: none; background: var(--action-secondary-rest); color: var(--text-action); font-size: 14px; cursor: pointer; border-radius: var(--radius-default); }
+
+    /* modal */
+    .c-scrim { position: fixed; inset: 0; background: var(--surface-modal); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .c-scrim.is-open { display: flex; }
+    .c-modal { width: 480px; background: var(--surface-default); border-radius: var(--radius-default); border: 1px solid var(--border-muted); }
+    .c-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border-muted); }
+    .c-modal__title { font-size: 20px; font-weight: 500; }
+    .c-modal__body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    .c-modal__foot { display: flex; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border-muted); }
+    .c-field__label { display: block; margin-bottom: 8px; }
+    .c-textarea { width: 100%; min-height: 96px; padding: 8px 12px; background: var(--surface-background); border: 1px solid var(--border-primary); border-radius: var(--radius-default); font: 14px/20px var(--font); color: var(--text-primary); resize: vertical; }
+    .c-textarea.is-error, .c-select__btn.is-error { border-color: var(--border-error); }
+    .c-err { color: var(--surface-error-active); font-size: 12px; margin-top: 4px; display: none; }
+    .c-err.is-visible { display: block; }
+    .c-alert-err { display: none; padding: 12px; border: 1px solid var(--border-error); background: var(--surface-error-rest); border-radius: var(--radius-default); }
+    .c-alert-err.is-visible { display: block; }
+    .c-check { display: flex; gap: 8px; align-items: center; }
+    .c-modal__ctx { color: var(--text-muted); }
+
+    /* toast */
+    .c-toast { position: fixed; right: 24px; bottom: 24px; z-index: 1100; display: none; align-items: center; gap: 16px; padding: 12px 16px; background: var(--surface-tooltip); color: var(--text-on-action); border-radius: var(--radius-default); }
+    .c-toast.is-visible { display: flex; }
+    .c-toast button { border: none; background: transparent; color: var(--text-on-action); text-decoration: underline; cursor: pointer; font-size: 14px; }
+
+    /* responsive */
+    @media (max-width: 1439px) {
+      .c-detail td { padding-left: 56px; }
+      .c-main { padding: 16px; }
+    }
+    @media (max-width: 1279px) {
+      .c-wrap { grid-template-columns: minmax(0,1fr); }
+      .c-wrap .c-pv { position: fixed; top: 50px; right: 0; bottom: 0; width: min(480px, 90vw); height: auto; z-index: 300; border-left: 1px solid var(--border-primary); }
+      .c-wrap.is-pv-hidden { grid-template-columns: minmax(0,1fr); }
+      .c-wrap.is-pv-hidden .c-pv { width: 32px; background: transparent; border-left: none; }
+      .c-legend { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="ss-layout">
+
+  <!-- ============================================================
+       SPACESUITE TOPBAR — DO NOT MODIFY
+       ============================================================ -->
+  <header class="ss-topbar">
+
+    <!-- Left: hamburger + logo (aligned with sidebar) -->
+    <div class="ss-topbar__left">
+      <button class="ss-topbar__icon-btn" title="Meny" style="width:36px;height:36px;">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+      </button>
+      <a class="ss-topbar__logo" href="#">
+        <svg xmlns="http://www.w3.org/2000/svg" width="90.2" height="22" viewBox="0 0 90.2 22" aria-label="Tripletex"><path d="M55.875,10.476a6.813,6.813,0,0,0-3.337-4.984,6.482,6.482,0,0,0-5-.536A6.6,6.6,0,1,0,51.26,17.627h0a6.227,6.227,0,0,0,3.107-2.014A7.049,7.049,0,0,0,55.926,11.9l-2.953.854a3.282,3.282,0,0,1-2.416,2.447,3.44,3.44,0,0,1-4.322-1.963Zm-10.241.573a3.63,3.63,0,0,1,6.79-1.95Z" fill="#2e384d"/><path d="M77.406,10.476a6.813,6.813,0,0,0-3.337-4.984,6.482,6.482,0,0,0-5-.536A6.6,6.6,0,1,0,72.8,17.627a6.227,6.227,0,0,0,3.107-2.014A7.041,7.041,0,0,0,77.47,11.9l-2.953.854A3.281,3.281,0,0,1,72.1,15.205a3.44,3.44,0,0,1-4.322-1.963Zm-10.241.573A3.63,3.63,0,0,1,73.954,9.1Z" fill="#2e384d"/><path d="M77.33,17.647h3.605l2.826-4.27,2.8,4.27H90.2L85.546,11.1l4.181-5.877H86.185L83.759,9.043,81.332,5.219H77.74L81.93,11.1Z" fill="#2e384d"/><path d="M35.648,11.33a6.474,6.474,0,0,1-6.367,6.58c-.1,0-.2,0-.307,0A6.782,6.782,0,0,1,25.3,16.9V22H22.312V11.892c-.013-.192-.026-.383-.026-.574v-.026a6.681,6.681,0,0,1,13.362.039m-2.992-.025a3.69,3.69,0,0,0-7.376-.235l0,.069h.014v.624a3.691,3.691,0,0,0,7.364-.458" fill="#2e384d"/><path d="M40.437.762H37.68V17.524h2.992V14.872h0V.762Z" fill="#2e384d"/><path d="M16.549,5.1h2.977V17.52H16.549Zm1.433-1.8a1.649,1.649,0,1,0-1.654-1.649h0A1.652,1.652,0,0,0,17.982,3.3" fill="#2e384d"/><path d="M9.807,11.225h0a3.726,3.726,0,0,1,3.734-3.7,4.4,4.4,0,0,1,.716.064V4.776a6.757,6.757,0,0,0-7.443,5.985q-.033.309-.037.619v.026c0,.191.013.382.025.574v5.583H9.819Z" fill="#2e384d"/><path d="M6.073,4.611H2.978V.774H0V17.511H2.978V7.591h3.1Z" fill="#2e384d"/><path d="M63.905,4.611h-3.1V.774H57.832V17.511h2.977V7.591h3.1Z" fill="#2e384d"/></svg>
+      </a>
+    </div>
+
+    <!-- Center: company context selector -->
+    <div class="ss-topbar__center">
+      <div class="ss-topbar__company" title="Bytt selskap">
+        <div class="ss-topbar__company-avatar">EB</div>
+        <span class="ss-topbar__company-name">Eksempel Bedrift AS</span>
+      </div>
+    </div>
+
+    <!-- Right: search + actions + user -->
+    <div class="ss-topbar__right">
+      <div class="ss-topbar__search">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span class="ss-topbar__search-text">Søk</span>
+      </div>
+
+      <button class="ss-topbar__assistant" title="AI-assistent">
+        Assistent
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="#2e384d">
+          <path d="m16 7 .938-2.063L19 4l-2.063-.938L16 1l-.938 2.063L13 4l2.063.938L16 7Z"/>
+          <path d="m7.5 3 2.031 4.469L14 9.5l-4.469 2.031L7.5 16l-2.031-4.469L1 9.5l4.469-2.031L7.5 3Zm0 9.5.937-2.063L10.5 9.5l-2.063-.937L7.5 6.5l-.937 2.063L4.5 9.5l2.063.937L7.5 12.5Z"/>
+        </svg>
+      </button>
+
+      <button class="ss-topbar__icon-btn" title="Legg til som favoritt">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z"/></svg>
+      </button>
+      <button class="ss-topbar__icon-btn" title="Varslinger">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z"/></svg>
+      </button>
+      <button class="ss-topbar__icon-btn" title="Handlingslogg">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>
+      </button>
+      <button class="ss-topbar__icon-btn" title="Feilmeldinger">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 5.99 19.53 19H4.47L12 5.99M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
+      </button>
+      <button class="ss-topbar__icon-btn" title="Åpne i ny fane">
+        <svg class="ss-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+      </button>
+      <button class="ss-topbar__icon-btn" title="Chat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#2e384d">
+          <path d="M6 13H14V11H6V13ZM6 9H18V7H6V9ZM2 22V4C2 3.45 2.19583 2.97917 2.5875 2.5875C2.97917 2.19583 3.45 2 4 2H20C20.55 2 21.0208 2.19583 21.4125 2.5875C21.8042 2.97917 22 3.45 22 4V16C22 16.55 21.8042 17.0208 21.4125 17.4125C21.0208 17.8042 20.55 18 20 18H6L2 22ZM5.15 16H20V4H4V17.125L5.15 16Z"/>
+        </svg>
+      </button>
+      <button class="ss-topbar__user-avatar" title="Min profil">
+        <div style="width:28px;height:28px;border-radius:50%;background:#d8d2ea;color:#2e384d;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;letter-spacing:0.02em;">OI</div>
+      </button>
+    </div>
+
+  </header>
+  <!-- END TOPBAR -->
+
+
+  <!-- ============================================================
+       SPACESUITE SIDEBAR — DO NOT MODIFY
+       Only update ss-nav__link--active to match the current module,
+       and show/hide the sub-menu items accordingly.
+       ============================================================ -->
+  <aside class="ss-sidebar">
+    <nav class="ss-nav">
+      <ul style="list-style:none; padding:0; margin:0;">
+
+        <!-- Favoritter — no submenu -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#fab300" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+            <span>Favoritter</span>
+          </button>
+        </li>
+
+        <!-- Hjem — no submenu -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#728496" aria-hidden="true"><path d="M12 5.69l5 4.5V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg></span>
+            <span>Hjem</span>
+          </button>
+        </li>
+
+        <!-- Klient -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2e7a0b" aria-hidden="true"><path d="M9 17l3-2.94c-.39-.04-.68-.06-1-.06-2.67 0-8 1.34-8 4v2h9l-3-3zm2-5c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4m4.47 8.5L12 17l1.4-1.41 2.07 2.08 5.13-5.17 1.4 1.41-6.53 6.59z"/></svg></span>
+            <span>Klient</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Mitt byrå</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Klienter</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Avstemming</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny klient</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Klientoppgaver</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Tilganger</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Transaksjoner</a></li>
+          </ul>
+        </li>
+
+        <!-- Timeliste -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2b9a9c" aria-hidden="true"><path d="M15 1H9v2h6V1zm-4 13h2V8h-2v6zm8.03-6.61l1.42-1.42c-.43-.51-.9-.99-1.41-1.41l-1.42 1.42A8.962 8.962 0 0 0 12 4c-4.97 0-9 4.03-9 9s4.02 9 9 9a8.994 8.994 0 0 0 7.03-14.61zM12 20c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/></svg></span>
+            <span>Timeliste</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Timeliste</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Månedsoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Godkjenn timer</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ressursplan (Gammel)</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ressursplan</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Status timeliste</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Timestatistikk</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Timeoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ferie- og fleksisaldo</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lønnsomhetsrapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ferieplan</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Mine feriedager</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Godkjenn ferie</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Reiser og utlegg -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#3b84d9" aria-hidden="true"><path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg></span>
+            <span>Reiser og utlegg</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Oversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Bilag -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link ss-nav__link--active" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#4b64de" aria-hidden="true"><path d="M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2l-1.5 1.5zM19 19c0 .55-.45 1-1 1s-1-.45-1-1v-3H8V5h11v14zM9 7h6v2H9zm7 0h2v2h-2zm-7 3h6v2H9zm7 0h2v2h-2z"/></svg></span>
+            <span>Bilag</span>
+          </button>
+          <ul class="ss-nav__sub is-open">
+            <li><a class="ss-nav__sub-link ss-nav__sub-link--active" href="#">Bilagsmottak</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ikke bokførte bilag</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Attestering</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Bilagsoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Automatisering</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Import</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Eksport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Slettede bilag</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Bank -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#128cca" aria-hidden="true"><path d="M4 10h3v7H4zm6.5 0h3v7h-3zM2 19h20v3H2zm15-9h3v7h-3zm-5-9L2 6v2h20V6z"/></svg></span>
+            <span>Bank</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Dashbord</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Bankavstemming — Automatisk</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Bankavstemming — Manuell</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Kassekreditt</a></li>
+          </ul>
+        </li>
+
+        <!-- Regnskap -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2b8494" aria-hidden="true"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5z"/></svg></span>
+            <span>Regnskap</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Hovedbok</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Saldobalanse</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Saldobalanse (gammel)</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Resultatrapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Balanserapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Reskontro — Kunder</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Reskontro — Leverandører</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Årsregnskap</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Budsjetter</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Saldolister</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Anleggsregister</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Mva-meldinger</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Kontoplan</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Rapporter — no submenu -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2b8494" aria-hidden="true"><path d="M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z"/></svg></span>
+            <span>Rapporter</span>
+          </button>
+        </li>
+
+        <!-- Prosjekt -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#8339a3" aria-hidden="true"><path d="M10 16v-1H3.01L3 19c0 1.11.89 2 2 2h14c1.11 0 2-.89 2-2v-4h-7v1h-4zm10-9h-4.01V5l-2-2h-4l-2 2v2H4c-1.1 0-2 .9-2 2v3c0 1.11.89 2 2 2h6v-2h4v2h6c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-6 0h-4V5h4v2z"/></svg></span>
+            <span>Prosjekt</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Prosjekter</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Opprett prosjekt/tilbud</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Prosjektstatus</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Honorarbudsjett</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Prosjektkategorier</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Import/eksport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Egne kontrollskjemaer</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Faktura -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#d9452b" aria-hidden="true"><path d="M8 16h8v2H8zm0-4h8v2H8zm6-10H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/></svg></span>
+            <span>Faktura</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Prosjektfakturering</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny ordre/faktura</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ordreoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Fakturaoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Nytt tilbud</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Tilbudsoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Fakturajournal</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ordreimport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Fakturaimport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Faktoringeksport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Kunde -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#58a316" aria-hidden="true"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></span>
+            <span>Kunde</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Kunder/leverandører</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny kunde/leverandør</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Kontakter</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny kontakt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Salg per kunde</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Kategorier</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Leveringsadresser</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Import</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Lønn -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#db5c35" aria-hidden="true"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></span>
+            <span>Lønn</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Min lønn</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ansatte</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny lønnsutbetaling</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lønnsoversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lønnsslipper</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Pensjon/sykepenger</a></li>
+            <li><a class="ss-nav__sub-link" href="#">A-melding</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Betaling av aga</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Skattekort</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lønnsrapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Pensjonsrapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Feriepengeliste</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lønnssammenstilling</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Import</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Oppgave -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#d63862" aria-hidden="true"><path d="M16.59 7.58 10 14.17l-3.59-3.58L5 12l5 5 8-8zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></span>
+            <span>Oppgave</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Oppgaver</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny oppgave</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Kategorier</a></li>
+          </ul>
+        </li>
+
+        <!-- Produkt -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#8166c4" aria-hidden="true"><path d="M9.17 6l2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg></span>
+            <span>Produkt</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Logistikk - dashbord</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Produkter</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Salg per produkt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innkjøp</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lageroversikt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lagerbeholdning</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lagerrapport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Lagerkorreksjoner</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Varetellinger</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Import</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Innstillinger</a></li>
+          </ul>
+        </li>
+
+        <!-- Dokument -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#b334a2" aria-hidden="true"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM6 20V4h7v5h5v11H6z"/></svg></span>
+            <span>Dokument</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Dokumentmottak</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Arkiv</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Notater</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Nytt notat</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Maler</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny mal</a></li>
+          </ul>
+        </li>
+
+        <!-- Integrasjoner — no submenu -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2e384d" aria-hidden="true"><path d="M10.5 4.5c.28 0 .5.22.5.5v2h6v6h2c.28 0 .5.22.5.5s-.22.5-.5.5h-2v6h-2.12c-.68-1.75-2.39-3-4.38-3s-3.7 1.25-4.38 3H4v-2.12c1.75-.68 3-2.39 3-4.38 0-1.99-1.24-3.7-2.99-4.38L4 7h6V5c0-.28.22-.5.5-.5m0-2C9.12 2.5 8 3.62 8 5H4c-1.1 0-1.99.9-1.99 2v3.8h.29c1.49 0 2.7 1.21 2.7 2.7s-1.21 2.7-2.7 2.7H2V20c0 1.1.9 2 2 2h3.8v-.3c0-1.49 1.21-2.7 2.7-2.7s2.7 1.21 2.7 2.7v.3H17c1.1 0 2-.9 2-2v-4c1.38 0 2.5-1.12 2.5-2.5S20.38 11 19 11V7c0-1.1-.9-2-2-2h-4c0-1.38-1.12-2.5-2.5-2.5z"/></svg></span>
+            <span>Integrasjoner</span>
+          </button>
+        </li>
+
+        <!-- Selskap -->
+        <li class="ss-nav__item">
+          <button class="ss-nav__link" onclick="ssNavToggle(this)">
+            <span class="ss-nav__icon-wrap"><svg class="ss-icon" viewBox="0 0 24 24" width="24" height="24" fill="#2e384d" aria-hidden="true"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg></span>
+            <span>Selskap</span>
+          </button>
+          <ul class="ss-nav__sub">
+            <li><a class="ss-nav__sub-link" href="#">Selskapsinformasjon</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Regnskapsfører</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Mitt abonnement</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Tripletex-tavla</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Avdelinger</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny avdeling</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ansatte</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ny ansatt</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ansattkategorier</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ressursgrupper</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Ansattimport</a></li>
+            <li><a class="ss-nav__sub-link" href="#">SAF-T-import</a></li>
+            <li><a class="ss-nav__sub-link" href="#">Attesteringsinnstillinger</a></li>
+          </ul>
+        </li>
+
+      </ul>
+    </nav>
+  </aside>
+  <!-- END SIDEBAR -->
+
+
+  <!-- ============================================================
+       MAIN AREA (scrolls independently)
+       ============================================================ -->
+  <div class="ss-main">
+
+    <!-- ============================================================
+         PAGE CONTENT — ONLY MODIFY THIS AREA
+         Always start with <div class="atl-page-header">
+         Set the correct ss-nav__link--active in the sidebar above.
+         ============================================================ -->
+    <main class="ss-content">
+      <!-- Prototype: Attestering 2.0 (Task Fox). Basert på Figma-skissen «Attestering 2.0 – forslag», 2026-12-15.
+           Antakelser: innlogget bruker = «Deg» (Olena Illiashenko i data), dagens dato 2026-12-15, standard sortering på forfallsdato.
+           Radmeldinger (kommentar/flagg/sendt tilbake) er bevisst utelatt – ikke støttet i prod. -->
+      <div class="c-wrap" id="wrap">
+        <div class="c-main">
+          <div class="c-ph">
+            <div class="c-ph__title">Bilagsmottak</div>
+            <div class="c-ph__actions">
+              <button class="c-btn c-btn--secondary" type="button" data-toast="Takk! Tilbakemeldingen er sendt.">Gi tilbakemelding</button>
+              <button class="c-btn c-btn--secondary" type="button" data-toast="Nytt bilag er ikke en del av prototypen.">Nytt bilag
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+              <button class="c-btn c-btn--icon" type="button" aria-label="Flere valg" data-toast="Flere valg er ikke en del av prototypen."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg></button>
+            </div>
+          </div>
+          <p class="c-sub">Dra og slipp filene dine rett på siden eller send dem til taskfoxattestation@ebilag.com</p>
+
+          <div class="c-tabs" role="tablist">
+            <button class="c-tab" type="button" role="tab" data-toast="Innboks er ikke en del av prototypen.">Innboks (63)</button>
+            <button class="c-tab c-tab--active" type="button" role="tab" aria-selected="true" id="tab-att">Attestering (7)</button>
+            <button class="c-tab" type="button" role="tab" data-toast="Siste bokførte er ikke en del av prototypen.">Siste bokførte</button>
+          </div>
+
+          <div class="c-card">
+            <div class="c-toolbar">
+              <button class="c-btn c-btn--secondary" type="button" data-toast="Filtre er ikke en del av prototypen.">Filtre
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg></button>
+              <label class="c-search"><input id="search" type="search" placeholder="Søk…" aria-label="Søk i bilag">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></label>
+              <div class="c-select" id="who-select">
+                <button class="c-select__btn" type="button" aria-haspopup="true" data-menu="who-menu"><span id="who-label">Alle attestanter</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+                <div class="c-menu" id="who-menu" role="menu">
+                  <button class="c-menu__item" type="button" data-who="all">Alle attestanter</button>
+                  <button class="c-menu__item" type="button" data-who="me">Meg selv</button>
+                  <button class="c-menu__item" type="button" data-who="others">Andre</button>
+                </div>
+              </div>
+              <div class="c-seg" role="group" aria-label="Status">
+                <button class="c-seg__btn c-seg__btn--active" type="button" data-status="open">Til attestering</button>
+                <button class="c-seg__btn" type="button" data-status="done">Attestert</button>
+              </div>
+              <span class="c-toolbar__spacer"></span>
+              <button class="c-btn c-btn--icon" type="button" aria-label="Innstillinger for kolonner" data-toast="Kolonnevalg er ikke en del av prototypen."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+            </div>
+
+            <div class="c-bulk" id="bulk">
+              <span class="c-bulk__count" id="bulk-count">0 valgt</span>
+              <span class="c-toolbar__spacer"></span>
+              <button class="c-btn c-btn--secondary" type="button" data-bulk="forward">Send videre</button>
+              <button class="c-btn c-btn--secondary" type="button" data-bulk="add">Legg til attestant</button>
+              <div class="c-split c-split--primary" id="bulk-split">
+                <button class="c-btn c-btn--primary" type="button" data-bulk="approve" id="bulk-approve">Attester</button>
+                <button class="c-btn c-btn--primary" type="button" aria-label="Flere attesteringsvalg" data-menu="bulk-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+                <div class="c-menu" id="bulk-menu" role="menu">
+                  <button class="c-menu__item" type="button" data-bulk="comment">Attester med kommentar</button>
+                  <button class="c-menu__item" type="button" data-bulk="forward">Send videre (erstatt meg)</button>
+                  <button class="c-menu__item" type="button" data-bulk="reject">Avvis</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="c-tablewrap">
+            <table class="c-table" id="table">
+              <colgroup><col style="width:44px"><col style="width:40px"><col><col style="width:136px"><col style="width:104px"><col style="width:124px"><col style="width:148px"><col style="width:216px"></colgroup>
+              <thead><tr>
+                <th class="c-cb"><input type="checkbox" class="c-cbx" id="cb-all" aria-label="Velg alle"></th>
+                <th class="c-exp"></th>
+                <th aria-sort="none" data-col="sup"><button class="c-sort" type="button" data-sort="sup">Leverandør <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg></button></th>
+                <th>Bilagsnummer</th>
+                <th>Prosjekt</th>
+                <th>Attestant nå</th>
+                <th class="is-num" aria-sort="none" data-col="amt"><button class="c-sort" type="button" data-sort="amt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.83 15.17 9l1.41-1.41L12 3 7.41 7.59 8.83 9 12 5.83zm0 12.34L8.83 15l-1.41 1.41L12 21l4.59-4.59L15.17 15 12 18.17z"/></svg> Beløp</button></th>
+                <th></th>
+              </tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+            </div>
+            <div class="c-empty" id="empty">
+              <div class="c-empty__title" id="empty-title">Ingen bilag å vise</div>
+              <div class="c-empty__desc" id="empty-desc">Ingen bilag passer søket ditt.</div>
+              <button class="c-btn c-btn--secondary" type="button" id="reset">Tilbakestill filter</button>
+            </div>
+            <div class="c-legend" aria-label="Tastatursnarveier">
+              <span><kbd>↑</kbd><kbd>↓</kbd>Bla – bilaget følger med</span>
+              <span><kbd>Mellomrom</kbd>Velg</span>
+              <span><kbd>Enter</kbd>Utvid / lukk</span>
+              <span><kbd>A</kbd>Attester</span>
+              <span><kbd>C</kbd>Attester med kommentar</span>
+              <span><kbd>S</kbd>Send videre</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="c-pv" id="pv" aria-label="Forhåndsvisning av bilag">
+          <div class="c-pv__bar">
+            <span class="c-pv__name" id="pv-name">Faktura.pdf</span>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Last ned" data-toast="Last ned er ikke en del av prototypen."><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm14-9h-4V3H9v6H5l7 7 7-7z"/></svg></button>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Skjul vedlegg" id="pv-hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button>
+          </div>
+          <div class="c-pv__scroll"><div class="c-doc" id="doc"></div></div>
+          <button class="c-pv__toggle" type="button" id="pv-show">Vis vedlegg</button>
+        </aside>
+      </div>
+
+      <!-- Modals -->
+      <div class="c-scrim" id="m-comment" role="dialog" aria-modal="true" aria-labelledby="m-comment-t">
+        <div class="c-modal">
+          <div class="c-modal__head"><div class="c-modal__title" id="m-comment-t">Attester med kommentar</div>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Lukk" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+          <div class="c-modal__body">
+            <div class="c-modal__ctx" data-ctx></div>
+            <div><label class="c-field__label" for="comment-text">Kommentar</label>
+              <textarea class="c-textarea" id="comment-text" placeholder="F.eks. «Godkjent, men riktig prosjekt er Hytte»"></textarea>
+              <div class="c-err" id="comment-err">Skriv en kommentar, eller bruk «Attester» uten kommentar.</div></div>
+          </div>
+          <div class="c-modal__foot"><button class="c-btn c-btn--primary" type="button" id="comment-ok">Attester med kommentar</button><button class="c-btn c-btn--secondary" type="button" data-close>Avbryt</button></div>
+        </div>
+      </div>
+
+      <div class="c-scrim" id="m-forward" role="dialog" aria-modal="true" aria-labelledby="m-forward-t">
+        <div class="c-modal">
+          <div class="c-modal__head"><div class="c-modal__title" id="m-forward-t">Send videre</div>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Lukk" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+          <div class="c-modal__body">
+            <div class="c-alert-err" id="forward-alert">Velg hvem bilaget skal sendes til.</div>
+            <div class="c-modal__ctx" data-ctx></div>
+            <div><span class="c-field__label">Send til</span>
+              <div class="c-select"><button class="c-select__btn" type="button" data-menu="fwd-menu" id="fwd-btn" style="width:280px"><span id="fwd-label">Velg ansatt</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+                <div class="c-menu" id="fwd-menu" role="menu" style="min-width:280px">
+                  <button class="c-menu__item" type="button" data-person="Hanne Tveit">Hanne Tveit</button>
+                  <button class="c-menu__item" type="button" data-person="Ola Nordmann">Ola Nordmann</button>
+                  <button class="c-menu__item" type="button" data-person="Kari Christensen">Kari Christensen</button>
+                  <button class="c-menu__item" type="button" data-person="Anders Fjeld">Anders Fjeld</button>
+                </div></div>
+              <div class="c-err" id="fwd-err">Velg en ansatt.</div></div>
+            <label class="c-check"><input type="checkbox" class="c-cbx" id="fwd-remove" checked> Fjern meg fra flyten</label>
+            <div><label class="c-field__label" for="fwd-text">Kommentar (valgfri)</label><textarea class="c-textarea" id="fwd-text"></textarea></div>
+          </div>
+          <div class="c-modal__foot"><button class="c-btn c-btn--primary" type="button" id="fwd-ok">Send videre</button><button class="c-btn c-btn--secondary" type="button" data-close>Avbryt</button></div>
+        </div>
+      </div>
+
+      <div class="c-scrim" id="m-reject" role="dialog" aria-modal="true" aria-labelledby="m-reject-t">
+        <div class="c-modal">
+          <div class="c-modal__head"><div class="c-modal__title" id="m-reject-t">Avvis bilag</div>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Lukk" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+          <div class="c-modal__body">
+            <div class="c-alert-err" id="reject-alert">Du må skrive hvorfor bilaget avvises.</div>
+            <div class="c-modal__ctx" data-ctx></div>
+            <div><label class="c-field__label" for="reject-text">Begrunnelse</label>
+              <textarea class="c-textarea" id="reject-text"></textarea>
+              <div class="c-err" id="reject-err">Skriv en begrunnelse.</div></div>
+          </div>
+          <div class="c-modal__foot"><button class="c-btn c-btn--primary" type="button" id="reject-ok">Avvis bilag</button><button class="c-btn c-btn--secondary" type="button" data-close>Avbryt</button></div>
+        </div>
+      </div>
+
+      <div class="c-scrim" id="m-add" role="dialog" aria-modal="true" aria-labelledby="m-add-t">
+        <div class="c-modal">
+          <div class="c-modal__head"><div class="c-modal__title" id="m-add-t">Legg til attestant</div>
+            <button class="c-btn c-btn--icon" type="button" aria-label="Lukk" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div>
+          <div class="c-modal__body">
+            <div class="c-modal__ctx" data-ctx></div>
+            <div><span class="c-field__label">Attestant</span>
+              <div class="c-select"><button class="c-select__btn" type="button" data-menu="add-menu" style="width:280px"><span id="add-label">Anders Fjeld</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+                <div class="c-menu" id="add-menu" role="menu" style="min-width:280px">
+                  <button class="c-menu__item" type="button" data-add="Anders Fjeld">Anders Fjeld</button>
+                  <button class="c-menu__item" type="button" data-add="Kari Christensen">Kari Christensen</button>
+                  <button class="c-menu__item" type="button" data-add="Hanne Tveit">Hanne Tveit</button>
+                </div></div></div>
+            <div class="c-modal__ctx">Legges inn som neste steg i flyten, etter deg.</div>
+          </div>
+          <div class="c-modal__foot"><button class="c-btn c-btn--primary" type="button" id="add-ok">Legg til attestant</button><button class="c-btn c-btn--secondary" type="button" data-close>Avbryt</button></div>
+        </div>
+      </div>
+
+      <div class="c-toast" id="toast" role="status"><span id="toast-text"></span><button type="button" id="toast-undo">Angre</button></div>
+    </main>
+
+  </div>
+
+</div>
+
+<script>
+  // ── Accordion nav ────────────────────────────────────────────────
+  function ssNavToggle(btn) {
+    var sub = btn.nextElementSibling;
+    var isOpen = btn.classList.contains('ss-nav__link--active');
+    var isMini = document.querySelector('.ss-layout').classList.contains('ss-layout--sidebar-mini');
+
+    // Close all open items
+    document.querySelectorAll('.ss-nav__link--active').forEach(function(el) {
+      el.classList.remove('ss-nav__link--active');
+      var s = el.nextElementSibling;
+      if (s && s.classList.contains('ss-nav__sub')) s.classList.remove('is-open');
+    });
+
+    // Open this one (if it wasn't already open, and not in mini mode)
+    if (!isOpen) {
+      btn.classList.add('ss-nav__link--active');
+      if (!isMini && sub && sub.classList.contains('ss-nav__sub')) {
+        sub.classList.add('is-open');
+      }
+    }
+  }
+
+  // ── Sidebar collapse (hamburger click or "m" key) ─────────────────
+  function ssSidebarToggle() {
+    var layout = document.querySelector('.ss-layout');
+    layout.classList.toggle('ss-layout--sidebar-mini');
+    // Close any open submenu when collapsing
+    if (layout.classList.contains('ss-layout--sidebar-mini')) {
+      document.querySelectorAll('.ss-nav__sub.is-open').forEach(function(s) {
+        s.classList.remove('is-open');
+      });
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var burger = document.querySelector('.ss-topbar__icon-btn[title="Meny"]');
+    if (burger) burger.addEventListener('click', ssSidebarToggle);
+  });
+
+  document.addEventListener('keydown', function(e) {
+    var tag = document.activeElement ? document.activeElement.tagName : '';
+    if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+      ssSidebarToggle();
+    }
+  });
+</script>
+<script>
+(function () {
+  var TODAY = '2026-12-15';
+  var ME = 'Deg';
+  // ---------- data ----------
+  function L(acc, prj, dept, vat, amt, accr) { return { acc: acc, prj: prj, dept: dept, vat: vat, amt: amt, accr: accr || null }; }
+  var DATA = [
+    { id: 1, desc: 'Kontorinventar og varer til prosjekter, oktober', sup: 'VTEST Bravo Handel AS', bil: 'Ikke bokført-357', inv: '11333221', invDate: '2026-09-24', due: '2026-10-24', cur: 'DKK', amt: 31925, nok: 46198.67,
+      bank: '3669 69 25431', kid: '–', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Avdeling', comments: 2,
+      lines: [L('4000 Varekjøp', '6 Hildes project', 'Avdeling', '25 %', 3725), L('4000 Varekjøp', '1 Anders sitt prosjekt', 'Avdeling', '25 %', 10750), L('6540 Inventar', '2 Oles prosjekt', 'Avdeling', '25 %', 17450)],
+      flow: [{ t: 'Prosjektleder', p: ['Maja Milic'], done: '2026-12-12' }, { t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen', 'Mr. Bingo'] }, { t: 'Avdelingsleder', p: ['Mr. Bingo'] }], step: 1 },
+    { id: 2, desc: 'Strøm hytte, november', sup: 'Fjordkraft AS', bil: 'Ikke bokført-198', inv: '1091', invDate: '2026-12-04', due: '2026-12-18', cur: 'NOK', amt: 15625, bank: '1503 22 18822', kid: '2201893300417', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Drift', comments: 1,
+      lines: [L('6340 Lys og varme', 'Hytte', 'Drift', '25 %', 15625)], flow: [{ t: 'Selskapsattestant', p: [ME] }], step: 0 },
+    { id: 3, desc: 'Mobilabonnement, desember', sup: 'Telenor Norge AS', bil: 'Ikke bokført-401', inv: '88412093', invDate: '2026-12-06', due: '2026-12-20', cur: 'NOK', amt: 4312.5, bank: '8200 01 93112', kid: '2049912345', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Administrasjon', comments: 0,
+      lines: [L('6900 Telefon', '–', 'Administrasjon', '25 %', 4312.5)], flow: [{ t: 'Selskapsattestant', p: [ME] }], step: 0 },
+    { id: 4, desc: 'Materialer Bolig Nord og Bolig Sør', sup: 'Byggmakker Oslo AS', bil: '1008-2026', inv: '556201', invDate: '2026-11-26', due: '2026-12-10', cur: 'NOK', amt: 48210, bank: '1607 45 99812', kid: '0099812771', accr: 'Ja, 12 mnd', pay: 'Manuell', vat: '25 %', dept: 'Prosjekt', comments: 0,
+      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Prosjekt', '25 %', 30110, { m: 12, from: '2026-12', to: '2027-11', acc: '1700 Forskuddsbetalt kostnad' }), L('4300 Innkjøp materialer', 'Bolig Sør', 'Prosjekt', '25 %', 18100)],
+      flow: [{ t: 'Leverandørattestant', p: ['Hanne Tveit'] }, { t: 'Selskapsattestant', p: [ME] }], step: 0 },
+    { id: 5, desc: 'Kontorrekvisita, desember', sup: 'Staples Norge AS', bil: 'Ikke bokført-412', inv: '7720011', invDate: '2026-12-14', due: '2026-12-28', cur: 'NOK', amt: 2149, bank: '6011 05 44120', kid: '–', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Administrasjon', comments: 0,
+      lines: [L('6800 Kontorrekvisita', '–', 'Administrasjon', '25 %', 2149)], flow: [{ t: 'Avdelingsleder', p: ['Ola Nordmann'] }, { t: 'Selskapsattestant', p: [ME] }], step: 0 },
+    { id: 6, desc: 'Drivstoff firmabiler, november', sup: 'Circle K Business', bil: '1012-2026', inv: '30098812', invDate: '2026-12-01', due: '2026-12-31', cur: 'NOK', amt: 6870.4, bank: '7058 05 21331', kid: '3009881200128', accr: 'Nei', pay: 'AutoPay', vat: '25 %', dept: 'Transport', comments: 0,
+      lines: [L('7000 Drivstoff', 'Transport', 'Transport', '25 %', 6870.4)], flow: [{ t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen'] }], step: 0 },
+    { id: 8, desc: 'Grunnarbeid og betong, Bolig Nord og Bolig Sør – november', sup: 'Veidekke Entreprenør AS', bil: 'Ikke bokført-433', inv: '2026-118842', invDate: '2026-12-01', due: '2027-01-15', cur: 'NOK', amt: 1248600, bank: '8601 11 22333', kid: '1188420001125', accr: 'Nei', pay: 'Manuell', vat: '25 %', dept: 'Prosjekt', comments: 3,
+      lines: [L('4300 Innkjøp materialer', 'Bolig Nord', 'Prosjekt', '25 %', 612400), L('4300 Innkjøp materialer', 'Bolig Sør', 'Prosjekt', '25 %', 498200), L('4500 Fremmedytelser', 'Bolig Nord', 'Prosjekt', '25 %', 138000)],
+      flow: [{ t: 'Innkjøper', p: ['Per Hansen'], done: '2026-12-02' }, { t: 'Prosjektleder – Bolig Nord', p: ['Maja Milic'], done: '2026-12-03' }, { t: 'Prosjektleder – Bolig Sør', p: ['Anders Fjeld'], done: '2026-12-04' },
+        { t: 'Anleggsleder', p: ['Ole Nordmann'], done: '2026-12-08' }, { t: 'Økonomi – kontroll', p: ['Hanne Tveit'], done: '2026-12-11' }, { t: 'Gruppe hvor 1 må attestere', p: [ME, 'Kari Christensen'] },
+        { t: 'Avdelingsleder Prosjekt', p: ['Mr. Bingo'] }, { t: 'Økonomisjef', p: ['Lise Berg'] }, { t: 'Daglig leder', p: ['Tor Aasen'] }, { t: 'Styreleder (beløp over 1 MNOK)', p: ['Ingrid Moe'] }], step: 5 },
+    { id: 7, desc: 'Hyller til lager og butikk', sup: 'Elkjøp Bedrift AS', bil: 'Ikke bokført-420', inv: '4410992', invDate: '2026-12-08', due: '2027-01-05', cur: 'USD', amt: 2280, nok: 25412.88, bank: '1503 99 01234', kid: '–', accr: 'Ja, 36 mnd', pay: 'Manuell', vat: '25 %', dept: 'Lager', comments: 0,
+      lines: [L('6540 Inventar', 'Lager', 'Lager', '25 %', 1480, { m: 36, from: '2027-01', to: '2029-12', acc: '1700 Forskuddsbetalt kostnad' }), L('6540 Inventar', 'Butikk', 'Lager', '25 %', 800)], flow: [{ t: 'Selskapsattestant', p: [ME] }], step: 0 }
+  ];
+  DATA.forEach(function (d) { d.state = 'open'; });
+
+  // ---------- state ----------
+  var S = { flowAll: {}, status: 'open', who: 'all', q: '', sort: null, dir: 1, sel: {}, exp: {}, focus: null, pvHidden: false };
+  var lastUndo = null;
+
+  // ---------- helpers ----------
+  function fmt(n) { var s = Math.abs(n).toFixed(2).split('.'); return (n < 0 ? '-' : '') + s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1]; }
+  function money(d, n) { return d.cur + ' ' + fmt(n == null ? d.amt : n); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function short(name) { if (name === ME) return ME; var p = name.split(' '); return p.length > 1 && p[1].length > 1 ? p[0] + ' ' + p[1][0] + '.' : name; }
+  function initials(name) { return name.split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2).toUpperCase(); }
+  function current(d) { return d.flow[d.step] ? d.flow[d.step].p : []; }
+  function isMine(d) { return d.state === 'open' && current(d).indexOf(ME) > -1; }
+  function projects(d) { var u = []; d.lines.forEach(function (l) { if (l.prj !== '–' && u.indexOf(l.prj) < 0) u.push(l.prj); }); return u; }
+  var IC = {
+    chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2zM5 19V5h14v9h-5v5H5zm2-12h10v2H7V7zm0 4h6v2H7v-2z"/></svg>',
+    kebab: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>',
+    check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'
+  };
+
+  function visible() {
+    var q = S.q.toLowerCase();
+    var rows = DATA.filter(function (d) {
+      if (S.status === 'open' && d.state !== 'open') return false;
+      if (S.status === 'done' && d.state !== 'done') return false;
+      if (S.status === 'open' && S.who === 'me' && !isMine(d)) return false;
+      if (S.status === 'open' && S.who === 'others' && isMine(d)) return false;
+      if (q) { var hay = [d.sup, d.bil, d.inv, projects(d).join(' '), current(d).join(' '), fmt(d.amt)].join(' ').toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+    rows.sort(function (a, b) {
+      if (!S.sort) return a.due < b.due ? -1 : a.due > b.due ? 1 : 0; // standard: forfallsdato
+      var x = S.sort === 'amt' ? (a.nok || a.amt) : a[S.sort], y = S.sort === 'amt' ? (b.nok || b.amt) : b[S.sort];
+      return (x < y ? -1 : x > y ? 1 : 0) * S.dir;
+    });
+    return rows;
+  }
+
+  // ---------- render ----------
+  function whoCell(d) {
+    if (d.state === 'done') return '<span class="c-muted">Attestert av deg</span>';
+    var p = current(d), mine = p.indexOf(ME) > -1;
+    var first = mine ? ME : p[0], rest = p.length - 1;
+    var title = p.map(function (x) { return x === ME ? 'Deg' : x; }).join(', ');
+    return '<span class="c-who" title="' + esc(title) + '"><span class="c-av' + (first === ME ? ' c-av--me' : '') + '">' + (first === ME ? 'OI' : initials(first)) + '</span>' +
+      '<span class="c-trunc__t' + (first === ME ? ' c-who__name--me' : '') + '">' + esc(short(first)) + '</span>' + (rest > 0 ? '<span class="c-plus">+' + rest + '</span>' : '') + '</span>';
+  }
+  function prjCell(d) {
+    var p = projects(d); if (!p.length) return '<span class="c-dash">–</span>';
+    return '<span class="c-trunc" title="' + esc(p.join(', ')) + '"><span class="c-trunc__t">' + esc(p[0]) + '</span>' + (p.length > 1 ? '<span class="c-plus">+' + (p.length - 1) + '</span>' : '') + '</span>';
+  }
+  function actionCell(d) {
+    var mine = isMine(d), dis = mine ? '' : ' disabled';
+    var tip = mine ? '' : ' title="Ikke din tur – ligger hos ' + esc(current(d).map(short).join(', ')) + '"';
+    var split = d.state === 'done' ? '<span class="c-muted">' + esc(d.doneText || 'Attestert i dag') + '</span>' :
+      '<div class="c-split c-split--secondary"' + tip + '><button class="c-btn c-btn--secondary" type="button" data-act="approve" data-id="' + d.id + '"' + dis + '>Attester</button>' +
+      '<button class="c-btn c-btn--secondary" type="button" aria-label="Flere attesteringsvalg" data-menu="menu-' + d.id + '"' + dis + '>' + IC.chev + '</button>' +
+      '<div class="c-menu" id="menu-' + d.id + '" role="menu"><button class="c-menu__item" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar<span class="c-kbdhint">C</span></button>' +
+      '<button class="c-menu__item" type="button" data-act="forward" data-id="' + d.id + '">Send videre (erstatt meg)<span class="c-kbdhint">S</span></button>' +
+      '<button class="c-menu__item" type="button" data-act="reject" data-id="' + d.id + '">Avvis</button></div></div>';
+    return '<div class="c-actions__wrap">' + split +
+      '<button class="c-btn c-btn--icon c-commentbtn" type="button" aria-label="Kommentarer (' + d.comments + ')" data-toast="Kommentarer er ikke en del av prototypen.">' + IC.note + (d.comments ? '<span class="c-badge">' + d.comments + '</span>' : '') + '</button>' +
+      '<div class="c-split"><button class="c-btn c-btn--icon" type="button" aria-label="Flere valg" data-menu="kmenu-' + d.id + '">' + IC.kebab + '</button>' +
+      '<div class="c-menu" id="kmenu-' + d.id + '" role="menu"><button class="c-menu__item" type="button" data-toast="Åpner bilaget i full visning.">Åpne bilag</button>' +
+      '<button class="c-menu__item" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button></div></div></div>';
+  }
+  // read-only, dropdown or text field. Editable ones show their field on hover/focus with the same 32px footprint.
+  var OPTS = {
+    acc: ['4000 Varekjøp', '4300 Innkjøp materialer', '6340 Lys og varme', '6540 Inventar', '6800 Kontorrekvisita', '6900 Telefon', '7000 Drivstoff'],
+    vat: ['25 %', '15 %', '12 %', '0 % – fritatt'],
+    dept: ['Administrasjon', 'Avdeling', 'Drift', 'Lager', 'Prosjekt', 'Transport'],
+    prj: ['–', '1 Anders sitt prosjekt', '2 Oles prosjekt', '6 Hildes project', 'Bolig Nord', 'Bolig Sør', 'Butikk', 'Hytte', 'Lager', 'Transport'],
+    pay: ['AutoPay', 'Manuell', 'Betal senere']
+  };
+  function field(d, key, val, viewHtml, label, type) {
+    var empty = val == null || val === '' || val === '–';
+    var view = viewHtml || (empty ? '<span class="c-dash">–</span>' : esc(val));
+    if (!type) return '<div class="c-fact__v num">' + view + '</div>';
+    if (type === 'text') return '<div class="c-ed c-ed--text"><span class="c-ed__view">' + (empty ? '<span class="c-placeholder">Legg til beskrivelse</span>' : esc(val)) + '</span><input class="c-ed__input" type="text" value="' + esc(empty ? '' : val) + '" placeholder="Legg til beskrivelse" aria-label="' + esc(label) + '" data-edit="' + d.id + '|' + key + '"></div>';
+    var opt = OPTS[key.replace(/^l\d+\./, '')], mid = 'opt-' + d.id + '-' + key.replace('.', '_');
+    return '<div class="c-ed"><span class="c-ed__view num">' + view + '</span>' +
+      '<button class="c-ed__input c-ed__sel" type="button" aria-haspopup="true" aria-label="' + esc(label) + ': ' + esc(val) + '" data-menu="' + mid + '"><span>' + (empty ? '–' : esc(val)) + '</span>' + IC.chev + '</button>' +
+      '<div class="c-menu c-menu--scroll" id="' + mid + '" role="menu">' + opt.map(function (o) { return '<button class="c-menu__item' + (o === val ? ' is-current' : '') + '" type="button" data-pick="' + d.id + '|' + key + '|' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div></div>';
+  }
+  function setVal(d, key, v) {
+    var m = key.match(/^l(\d+)\.(\w+)$/);
+    if (m) d.lines[+m[1]][m[2]] = v || '–'; else d[key] = v || (key === 'desc' ? '' : '–');
+  }
+  function getVal(d, key) { var m = key.match(/^l(\d+)\.(\w+)$/); return m ? d.lines[+m[1]][m[2]] : d[key]; }
+  function detail(d) {
+    var overdue = d.due < TODAY;
+    // f = [label, key, value, viewHtml, editType]  editType: 'sel' | 'text' | null (read-only)
+    var facts = [['Forfallsdato', 'due', d.due, overdue ? '<span class="c-chip-due" title="Forfalt">' + d.due + '</span>' : null],
+      ['Bankkontonummer', 'bank', d.bank, esc(d.bank) + ' <button class="c-copy" type="button" aria-label="Kopier bankkontonummer" data-copy="' + d.bank + '">' + IC.copy + '</button>'], ['KID', 'kid', d.kid],
+      ['Betaling', 'pay', d.pay, null, 'sel']];
+    if (d.cur !== 'NOK') facts.push(['Beløp i NOK', 'nok', fmt(d.nok)]);
+    var h = '<div class="c-facts" style="--n:' + facts.length + ';--half:' + Math.ceil(facts.length / 2) + '">' + facts.map(function (f) { return '<div><div class="c-fact__l">' + f[0] + '</div>' + field(d, f[1], f[2], f[3], f[0], f[4]) + '</div>'; }).join('') + '</div>';
+    {
+      h += '<div class="c-h3">Kostnader</div><table class="c-lines"><colgroup><col style="width:24%"><col style="width:24%"><col style="width:17%"><col style="width:9%"><col></colgroup><thead><tr><th>Konto</th><th>Prosjekt</th><th>Avdeling</th><th>MVA</th><th class="is-num">Beløp</th></tr></thead><tbody>' +
+        d.lines.map(function (l, i) { return '<tr><td>' + field(d, 'l' + i + '.acc', l.acc, null, 'Konto', 'sel') + '</td><td>' + field(d, 'l' + i + '.prj', l.prj, null, 'Prosjekt', 'sel') + '</td><td>' + field(d, 'l' + i + '.dept', l.dept, null, 'Avdeling', 'sel') + '</td><td>' + field(d, 'l' + i + '.vat', l.vat, null, 'MVA', 'sel') + '</td><td class="is-num num">' + (l.accr ? '<span class="c-accr" tabindex="0" data-tip="Periodiseres over ' + l.accr.m + ' mnd, ' + l.accr.from + ' – ' + l.accr.to + ' (via ' + l.accr.acc + ')" aria-label="Periodisert over ' + l.accr.m + ' måneder">' + IC.cal + l.accr.m + ' mnd</span>' : '') + money(d, l.amt) + '</td></tr>'; }).join('') + '</tbody></table>';
+    }
+    h += '<div class="c-desc"><div class="c-fact__l">Beskrivelse</div>' + field(d, 'desc', d.desc, null, 'Beskrivelse', 'text') + '</div>';
+    // long flows: show previous, current and next step; collapse the rest into expandable gaps
+    var n = d.flow.length, curI = d.state === 'open' ? d.step : n - 1, showAll = S.flowAll[d.id] || n <= 5;
+    var lo = Math.max(0, curI - 1), hi = Math.min(n - 1, curI + 1);
+    function stepLi(s, i) {
+      var st = s.done ? 'done' : (i === d.step && d.state === 'open' ? 'current' : 'pending');
+      var people = s.p.map(function (x) { return x === ME ? '<span class="is-me">Deg</span>' : esc(x); }).join('<br>');
+      if (s.done) people = esc(s.p.join(', ')) + ' · attestert ' + s.done;
+      return '<li class="c-step c-step--' + st + '"><div class="c-step__ind"><span class="c-step__dot">' + (st === 'done' ? IC.check : '') + '</span><span class="c-step__line"></span></div>' +
+        '<div class="c-step__body"><div class="c-step__title">' + esc(s.t) + (st === 'current' ? ' – venter nå' : '') + '</div><div class="c-step__people">' + people + '</div></div></li>';
+    }
+    function gapLi(count, done) {
+      var label = done ? 'Vis ' + count + ' tidligere steg (attestert)' : 'Vis ' + count + ' steg til';
+      return '<li class="c-step c-step--gap' + (done ? ' c-step--gapdone' : '') + '"><div class="c-step__ind"><button class="c-step__more" type="button" data-flow="' + d.id + '" aria-label="' + label + '" title="' + label + '">' + IC.more + '</button><span class="c-step__line"></span></div>' +
+        '<div class="c-step__body"><button class="c-step__gaptext" type="button" data-flow="' + d.id + '" tabindex="-1">' + count + (done ? ' attesterte steg' : ' steg til') + '</button></div></li>';
+    }
+    var items = '';
+    if (showAll) items = d.flow.map(stepLi).join('');
+    else {
+      if (lo > 0) items += gapLi(lo, true);
+      for (var i = lo; i <= hi; i++) items += stepLi(d.flow[i], i);
+      if (hi < n - 1) items += gapLi(n - 1 - hi, false);
+    }
+    h += '<div class="c-h3">Attesteringsflyt <span class="c-muted c-h3__sub">' + (d.state === 'open' ? 'steg ' + (d.step + 1) + ' av ' + n : n + ' steg, ferdig') + '</span></div><ol class="c-steps">' + items + '</ol>' +
+      (n > 5 && showAll ? '<button class="c-btn c-btn--tertiary c-btn--sm c-flowtoggle" type="button" data-flow="' + d.id + '">Vis færre steg</button>' : '');
+    if (d.state === 'open') {
+      var mine = isMine(d), dis = mine ? '' : ' disabled';
+      h += '<div class="c-detail__actions"><div class="c-split c-split--primary"><button class="c-btn c-btn--primary" type="button" data-act="approve" data-id="' + d.id + '"' + dis + '>Attester</button>' +
+        '<button class="c-btn c-btn--primary" type="button" aria-label="Flere attesteringsvalg" data-menu="dmenu-' + d.id + '"' + dis + '>' + IC.chev + '</button>' +
+        '<div class="c-menu" id="dmenu-' + d.id + '" role="menu" style="left:0;right:auto"><button class="c-menu__item" type="button" data-act="comment" data-id="' + d.id + '">Attester med kommentar</button>' +
+        '<button class="c-menu__item" type="button" data-act="forward" data-id="' + d.id + '">Send videre (erstatt meg)</button></div></div>' +
+        '<button class="c-btn c-btn--secondary" type="button" data-act="reject" data-id="' + d.id + '"' + dis + '>Avvis</button>' +
+        '<button class="c-btn c-btn--tertiary" type="button" data-act="add" data-id="' + d.id + '">Legg til attestant</button>' +
+        (mine ? '' : '<span class="c-muted">Ikke din tur – ligger hos ' + esc(current(d).map(short).join(', ')) + '</span>') + '</div>';
+    }
+    return h;
+  }
+  function render() {
+    var rows = visible(), tb = document.getElementById('tbody'), html = '';
+    if (S.focus == null || !rows.some(function (r) { return r.id === S.focus; })) S.focus = rows.length ? rows[0].id : null;
+    rows.forEach(function (d) {
+      var cls = ['c-row']; if (S.sel[d.id]) cls.push('is-selected'); if (S.exp[d.id]) cls.push('is-expanded'); if (S.focus === d.id) cls.push('is-focus');
+      html += '<tr class="' + cls.join(' ') + '" data-row="' + d.id + '" tabindex="-1">' +
+        '<td class="c-cb"><input type="checkbox" class="c-cbx" aria-label="Velg ' + esc(d.sup) + '" data-sel="' + d.id + '"' + (S.sel[d.id] ? ' checked' : '') + '></td>' +
+        '<td class="c-exp"><button class="c-expbtn" type="button" aria-label="Vis detaljer" aria-expanded="' + !!S.exp[d.id] + '" data-exp="' + d.id + '">' + IC.chev + '</button></td>' +
+        '<td title="' + esc(d.sup) + '">' + esc(d.sup) + '</td>' +
+        '<td><a href="#" class="c-link" data-toast="Åpner bilaget i full visning.">' + esc(d.bil) + '</a></td>' +
+        '<td>' + prjCell(d) + '</td><td>' + whoCell(d) + '</td>' +
+        '<td class="is-num num">' + money(d) + '</td><td class="c-actions">' + actionCell(d) + '</td></tr>';
+      if (S.exp[d.id]) html += '<tr class="c-detail"><td colspan="8">' + detail(d) + '</td></tr>';
+    });
+    tb.innerHTML = html;
+    var empty = document.getElementById('empty');
+    empty.classList.toggle('is-visible', rows.length === 0);
+    document.getElementById('empty-title').textContent = S.q ? 'Ingen treff' : (S.status === 'open' ? 'Ingen bilag til attestering' : 'Ingen attesterte bilag ennå');
+    document.getElementById('empty-desc').textContent = S.q ? 'Ingen bilag passer søket ditt.' : (S.status === 'open' ? 'Alt er attestert. Bra jobbet.' : 'Bilag du attesterer vises her.');
+    document.getElementById('reset').style.display = S.q || S.who !== 'all' ? '' : 'none';
+    // select-all + bulk
+    var ids = rows.map(function (r) { return r.id; }), n = ids.filter(function (i) { return S.sel[i]; }).length;
+    var all = document.getElementById('cb-all'); all.checked = n > 0 && n === ids.length; all.indeterminate = n > 0 && n < ids.length;
+    document.getElementById('bulk').classList.toggle('is-visible', n > 0 && S.status === 'open');
+    document.getElementById('bulk-count').textContent = n + ' valgt';
+    var mineSel = ids.filter(function (i) { return S.sel[i] && isMine(byId(i)); }).length;
+    document.getElementById('bulk-approve').textContent = 'Attester (' + mineSel + ')';
+    document.getElementById('bulk-approve').disabled = mineSel === 0;
+    document.getElementById('bulk-approve').title = mineSel < n ? (n - mineSel) + ' av de valgte er ikke din tur og blir ikke attestert' : '';
+    document.getElementById('tab-att').textContent = 'Attestering (' + DATA.filter(function (d) { return d.state === 'open'; }).length + ')';
+    document.querySelectorAll('[data-col]').forEach(function (th) { th.setAttribute('aria-sort', S.sort === th.dataset.col ? (S.dir > 0 ? 'ascending' : 'descending') : 'none'); });
+    renderPreview();
+  }
+  function byId(id) { return DATA.filter(function (d) { return d.id === +id; })[0]; }
+  function renderPreview() {
+    var d = S.focus != null ? byId(S.focus) : null, doc = document.getElementById('doc');
+    document.getElementById('pv-name').textContent = d ? 'Faktura ' + d.inv + ' – ' + d.sup + '.pdf' : 'Ingen bilag valgt';
+    if (!d) { doc.innerHTML = '<p class="c-muted">Velg et bilag for å se vedlegget.</p>'; return; }
+    doc.innerHTML = '<div class="c-doc__top"><div><div class="c-doc__h">' + esc(d.sup) + '</div><div>Org.nr. 991 955 747</div><div>Testveien 1, 0150 Oslo</div></div>' +
+      '<div style="text-align:right"><div class="c-doc__h">FAKTURA</div><div>Fakturanr: ' + esc(d.inv) + '</div><div>Fakturadato: ' + d.invDate + '</div><div>Forfallsdato: ' + d.due + '</div><div>Valuta: ' + d.cur + '</div></div></div>' +
+      '<div>Kunde: TaskFox Attestation AS<br>Kundeveien 2, 0151 Oslo</div>' +
+      '<table><thead><tr><th>Beskrivelse</th><th class="is-num">Beløp eks. mva</th></tr></thead><tbody>' +
+      d.lines.map(function (l) { return '<tr><td>' + esc(l.acc.replace(/^\d+ /, '')) + (l.prj !== '–' ? ' – ' + esc(l.prj) : '') + '</td><td class="is-num num">' + fmt(l.amt * 0.8) + '</td></tr>'; }).join('') +
+      '</tbody></table><div class="c-doc__total"><span>Totalt å betale</span><span class="num">' + money(d) + '</span></div>' +
+      '<div class="c-doc__giro"><div><div class="c-muted">Kontonummer</div>' + d.bank + '</div><div><div class="c-muted">KID</div>' + d.kid + '</div><div><div class="c-muted">Beløp</div>' + money(d) + '</div></div>';
+  }
+
+  // ---------- actions ----------
+  function toast(text, undo) {
+    var t = document.getElementById('toast'); document.getElementById('toast-text').textContent = text;
+    lastUndo = undo || null; document.getElementById('toast-undo').style.display = undo ? '' : 'none';
+    t.classList.add('is-visible'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('is-visible'); }, 4000);
+  }
+  function approve(ids, comment) {
+    ids = ids.filter(function (i) { return isMine(byId(i)); });
+    if (!ids.length) { toast('Ingen av de valgte bilagene venter på deg.'); return; }
+    var snap = ids.map(function (i) { var d = byId(i); return { d: d, step: d.step, state: d.state, flow: JSON.stringify(d.flow) }; });
+    ids.forEach(function (i) {
+      var d = byId(i); d.flow[d.step].done = TODAY; d.flow[d.step].p = [ME]; d.step++;
+      if (d.step >= d.flow.length) { d.state = 'done'; d.doneText = comment ? 'Attestert med kommentar' : 'Attestert i dag'; }
+      else d.state = 'open';
+      delete S.sel[i];
+    });
+    moveFocusAfter(ids);
+    render();
+    toast((ids.length === 1 ? byId(ids[0]).sup + ' er attestert' : ids.length + ' bilag er attestert') + (comment ? ' med kommentar' : '') + '.', function () {
+      snap.forEach(function (s) { s.d.step = s.step; s.d.state = s.state; s.d.flow = JSON.parse(s.flow); }); render();
+    });
+  }
+  function moveFocusAfter(ids) {
+    var rows = visible().filter(function (r) { return ids.indexOf(r.id) < 0 || isMine(r); });
+    if (ids.indexOf(S.focus) > -1) { var all = visible(), idx = all.map(function (r) { return r.id; }).indexOf(S.focus); var next = all.slice(idx + 1).filter(function (r) { return ids.indexOf(r.id) < 0; })[0]; S.focus = next ? next.id : null; }
+  }
+  var pendingIds = [];
+  function openModal(id, ids) {
+    pendingIds = ids;
+    var m = document.getElementById(id);
+    var ctx = ids.length === 1 ? byId(ids[0]).sup + ' · ' + byId(ids[0]).bil + ' · ' + money(byId(ids[0])) : ids.length + ' bilag';
+    m.querySelectorAll('[data-ctx]').forEach(function (c) { c.textContent = ctx; });
+    m.querySelectorAll('.c-err, .c-alert-err').forEach(function (e) { e.classList.remove('is-visible'); });
+    m.querySelectorAll('.is-error').forEach(function (e) { e.classList.remove('is-error'); });
+    m.classList.add('is-open'); var f = m.querySelector('textarea, .c-select__btn, .c-btn--primary'); if (f) f.focus({ preventScroll: true });
+  }
+  function closeModals() { document.querySelectorAll('.c-scrim.is-open').forEach(function (m) { m.classList.remove('is-open'); }); }
+  function selIds() { return visible().filter(function (r) { return S.sel[r.id]; }).map(function (r) { return r.id; }); }
+  function doAct(act, ids) {
+    if (act === 'approve') approve(ids);
+    else if (act === 'comment') openModal('m-comment', ids.filter(function (i) { return isMine(byId(i)); }).length ? ids.filter(function (i) { return isMine(byId(i)); }) : ids);
+    else if (act === 'forward') { fwdPerson = null; document.getElementById('fwd-label').textContent = 'Velg ansatt'; openModal('m-forward', ids); }
+    else if (act === 'reject') openModal('m-reject', ids);
+    else if (act === 'add') openModal('m-add', ids);
+  }
+  var fwdPerson = null, addPerson = 'Anders Fjeld';
+
+  // ---------- events ----------
+  function placeMenu(m, btn) {
+    m.classList.add('is-open');
+    var host = m.closest('td, .c-bulk, .c-toolbar, .c-modal'); if (host) host.classList.add('is-menu-host');
+    var r = btn.getBoundingClientRect(), anchorLeft = !!btn.closest('.c-select') || !!btn.closest('.c-ed') || m.id.indexOf('dmenu') === 0;
+    var host = btn.closest('.c-split') || btn;
+    var hr = host.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+    var left = anchorLeft ? hr.left : hr.right - w; left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+    var top = r.bottom + 4; if (top + h > window.innerHeight - 8) top = hr.top - h - 4;
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+  }
+  function closeMenus(except) { document.querySelectorAll('.c-menu.is-open').forEach(function (m) { if (m !== except) m.classList.remove('is-open'); }); document.querySelectorAll('.is-menu-host').forEach(function (h) { if (!h.querySelector('.c-menu.is-open')) h.classList.remove('is-menu-host'); }); }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var menuBtn = t.closest('[data-menu]');
+    if (menuBtn) { e.stopPropagation(); var m = document.getElementById(menuBtn.dataset.menu); var open = !m.classList.contains('is-open'); closeMenus(); if (open) { placeMenu(m, menuBtn); if (e.detail === 0) { var f = m.querySelector('.c-menu__item'); if (f) f.focus({ preventScroll: true }); } } return; }
+    if (!t.closest('.c-menu')) closeMenus();
+    var tst = t.closest('[data-toast]'); if (tst) { e.preventDefault(); toast(tst.dataset.toast); closeMenus(); return; }
+    var cp = t.closest('[data-copy]'); if (cp) { try { navigator.clipboard.writeText(cp.dataset.copy); } catch (x) {} toast('Bankkontonummer kopiert.'); return; }
+    var sel = t.closest('[data-sel]'); if (sel) { S.sel[sel.dataset.sel] = sel.checked; if (!sel.checked) delete S.sel[sel.dataset.sel]; render(); return; }
+    var ex = t.closest('[data-exp]'); if (ex) { var i = +ex.dataset.exp; S.exp[i] = !S.exp[i]; S.focus = i; render(); return; }
+    var fl = t.closest('[data-flow]'); if (fl) { var fid = +fl.dataset.flow; S.flowAll[fid] = !S.flowAll[fid]; render(); return; }
+    var pick = t.closest('[data-pick]'); if (pick) { var pp = pick.dataset.pick.split('|'), pd = byId(pp[0]), oldv = getVal(pd, pp[1]); closeMenus(); if (oldv !== pp[2]) { setVal(pd, pp[1], pp[2]); render(); toast(pick.closest('.c-ed').querySelector('.c-ed__sel').getAttribute('aria-label').split(':')[0] + ' er endret til ' + pp[2] + '.', function () { setVal(pd, pp[1], oldv); render(); }); } return; }
+    var act = t.closest('[data-act]'); if (act) { closeMenus(); doAct(act.dataset.act, [+act.dataset.id]); return; }
+    var bulk = t.closest('[data-bulk]'); if (bulk) { closeMenus(); var b = bulk.dataset.bulk; doAct(b === 'comment' ? 'comment' : b, selIds()); return; }
+    var srt = t.closest('[data-sort]'); if (srt) { var c = srt.dataset.sort; if (S.sort !== c) { S.sort = c; S.dir = 1; } else if (S.dir === 1) S.dir = -1; else S.sort = null; render(); return; }
+    var w = t.closest('[data-who]'); if (w) { S.who = w.dataset.who; document.getElementById('who-label').textContent = w.textContent; closeMenus(); render(); return; }
+    var st = t.closest('[data-status]'); if (st) { S.status = st.dataset.status; S.sel = {}; document.querySelectorAll('[data-status]').forEach(function (b) { b.classList.toggle('c-seg__btn--active', b === st); }); render(); return; }
+    var per = t.closest('[data-person]'); if (per) { fwdPerson = per.dataset.person; document.getElementById('fwd-label').textContent = fwdPerson; document.getElementById('fwd-btn').classList.remove('is-error'); closeMenus(); return; }
+    var ad = t.closest('[data-add]'); if (ad) { addPerson = ad.dataset.add; document.getElementById('add-label').textContent = addPerson; closeMenus(); return; }
+    if (t.closest('[data-close]') || t.classList.contains('c-scrim')) { closeModals(); return; }
+    var row = t.closest('.c-row'); if (row && !t.closest('a, button, input, .c-menu')) { var rid = +row.dataset.row; S.focus = rid; S.exp[rid] = !S.exp[rid]; render(); return; }
+  });
+  document.addEventListener('focusout', function (e) {
+    var inp = e.target.closest && e.target.closest('[data-edit]'); if (!inp) return;
+    var parts = inp.dataset.edit.split('|'), d = byId(parts[0]), key = parts[1], v = inp.value.trim();
+    var old = getVal(d, key); if ((old === '–' ? '' : old) === v) return;
+    setVal(d, key, v); render(); toast('Endringen er lagret.', function () { setVal(d, key, old); render(); });
+  });
+  document.addEventListener('keydown', function (e) {
+    var inp = e.target.closest && e.target.closest('[data-edit]'); if (!inp) return;
+    if (e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); inp.blur(); }
+    else if (e.key === 'Escape') { e.stopImmediatePropagation(); var p = inp.dataset.edit.split('|'), old = getVal(byId(p[0]), p[1]); inp.value = old === '–' ? '' : old; inp.blur(); }
+  }, true);
+  document.getElementById('cb-all').addEventListener('change', function (e) { visible().forEach(function (r) { if (e.target.checked) S.sel[r.id] = true; else delete S.sel[r.id]; }); render(); });
+  document.getElementById('search').addEventListener('input', function (e) { S.q = e.target.value; render(); });
+  document.getElementById('reset').addEventListener('click', function () { S.q = ''; S.who = 'all'; document.getElementById('search').value = ''; document.getElementById('who-label').textContent = 'Alle attestanter'; render(); });
+  document.getElementById('toast-undo').addEventListener('click', function () { if (lastUndo) lastUndo(); document.getElementById('toast').classList.remove('is-visible'); toast('Angret.'); });
+  document.getElementById('pv-hide').addEventListener('click', function () { document.getElementById('wrap').classList.add('is-pv-hidden'); });
+  document.getElementById('pv-show').addEventListener('click', function () { document.getElementById('wrap').classList.remove('is-pv-hidden'); });
+  document.getElementById('comment-ok').addEventListener('click', function () {
+    var ta = document.getElementById('comment-text'); if (!ta.value.trim()) { ta.classList.add('is-error'); document.getElementById('comment-err').classList.add('is-visible'); return; }
+    closeModals(); var ids = pendingIds; ids.forEach(function (i) { byId(i).comments++; }); ta.value = ''; approve(ids, true);
+  });
+  document.getElementById('fwd-ok').addEventListener('click', function () {
+    if (!fwdPerson) { document.getElementById('forward-alert').classList.add('is-visible'); document.getElementById('fwd-err').classList.add('is-visible'); document.getElementById('fwd-btn').classList.add('is-error'); return; }
+    var remove = document.getElementById('fwd-remove').checked;
+    pendingIds.forEach(function (i) { var d = byId(i), step = d.flow[d.step]; if (remove) step.p = step.p.filter(function (x) { return x !== ME; }); if (step.p.indexOf(fwdPerson) < 0) step.p.unshift(fwdPerson); delete S.sel[i]; });
+    closeModals(); document.getElementById('fwd-text').value = ''; render();
+    toast((pendingIds.length === 1 ? byId(pendingIds[0]).sup : pendingIds.length + ' bilag') + ' er sendt til ' + fwdPerson + (remove ? '. Du er fjernet fra flyten.' : '.'));
+  });
+  document.getElementById('reject-ok').addEventListener('click', function () {
+    var ta = document.getElementById('reject-text'); if (!ta.value.trim()) { ta.classList.add('is-error'); document.getElementById('reject-err').classList.add('is-visible'); document.getElementById('reject-alert').classList.add('is-visible'); return; }
+    var ids = pendingIds.slice(); ids.forEach(function (i) { byId(i).state = 'rejected'; delete S.sel[i]; });
+    closeModals(); ta.value = ''; moveFocusAfter(ids); render();
+    toast((ids.length === 1 ? byId(ids[0]).sup : ids.length + ' bilag') + ' er avvist og sendt tilbake til bilagsmottak.', function () { ids.forEach(function (i) { byId(i).state = 'open'; }); render(); });
+  });
+  document.getElementById('add-ok').addEventListener('click', function () {
+    pendingIds.forEach(function (i) { var d = byId(i); d.flow.splice(d.step + 1, 0, { t: 'Lagt til av deg', p: [addPerson] }); });
+    closeModals(); render(); toast(addPerson + ' er lagt til som neste attestant.');
+  });
+
+  // keyboard
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { closeMenus(); closeModals(); return; }
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (document.querySelector('.c-scrim.is-open') || tag === 'INPUT' && document.activeElement.type !== 'checkbox' || tag === 'TEXTAREA') return;
+    if (document.querySelector('.c-menu.is-open') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) return;
+    var rows = visible(), ids = rows.map(function (r) { return r.id; }), idx = ids.indexOf(S.focus);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!ids.length) return;
+      idx = e.key === 'ArrowDown' ? Math.min(ids.length - 1, idx + 1) : Math.max(0, idx - 1);
+      S.focus = ids[idx]; render();
+      var tr = document.querySelector('[data-row="' + S.focus + '"]'); if (tr) tr.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === ' ' && S.focus != null && tag !== 'BUTTON') {
+      e.preventDefault(); if (S.sel[S.focus]) delete S.sel[S.focus]; else S.sel[S.focus] = true; render();
+    } else if (e.key === 'Enter' && S.focus != null && tag !== 'BUTTON' && tag !== 'A') {
+      e.preventDefault(); S.exp[S.focus] = !S.exp[S.focus]; render();
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && S.focus != null && S.status === 'open') {
+      var k = e.key.toLowerCase();
+      var target = selIds().length ? selIds() : [S.focus];
+      if (k === 'a') { e.preventDefault(); e.stopImmediatePropagation(); approve(target); }
+      else if (k === 'c') { e.preventDefault(); doAct('comment', target); }
+      else if (k === 's') { e.preventDefault(); doAct('forward', target); }
+    }
+  }, true);
+
+  // responsive: collapse sidebar below 1600px, preview below 1280px; pinned action column shadow while scrollable
+  if (window.innerWidth < 1600) document.querySelector('.ss-layout').classList.add('ss-layout--sidebar-mini');
+  if (window.innerWidth < 1280) document.getElementById('wrap').classList.add('is-pv-hidden');
+  var tw = document.querySelector('.c-tablewrap');
+  function overflowCheck() { tw.classList.toggle('is-overflow', tw.scrollWidth - tw.clientWidth - tw.scrollLeft > 1); }
+  tw.addEventListener('scroll', overflowCheck);
+  window.addEventListener('resize', function () { overflowCheck(); closeMenus(); });
+  window.addEventListener('wheel', function (e) { if (!e.target.closest('.c-menu')) closeMenus(); }, { passive: true });
+  var _render = render; render = function () { _render(); overflowCheck(); };
+  document.getElementById('pv-hide').addEventListener('click', function () { setTimeout(overflowCheck, 0); });
+  document.getElementById('pv-show').addEventListener('click', function () { setTimeout(overflowCheck, 0); });
+  render();
+})();
+</script>
+</body>
+</html>
